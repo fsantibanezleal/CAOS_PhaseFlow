@@ -64,7 +64,7 @@ not redistribute per-block data or per-block schedules for MineLib instances.
 
 ## Repository workflow and data roots
 
-The product adopts CAOS Product Template `0.15.014` and pins the published CAOS App Shell `0.26.2`.
+The product adopts CAOS Product Template `0.15.015` and pins the published CAOS App Shell `0.26.3`.
 The numbered PowerShell and Bash entrypoints share the template's receipt-based `scripts/local/workflow.py`;
 the product-specific JSON plan invokes the actual PhaseFlow registry pipeline, stages the trained models,
 computes readiness from staged outputs, and runs PhaseFlow's artifact and document validators. A complete
@@ -96,7 +96,7 @@ The table records every pinned direct dependency of the scientific, development,
 | notebooks | `nbclient` | `0.11.0` | fresh-kernel notebook execution (`notebooks/requirements.txt`) | No substitute is retained; changing this pin requires the named contract and release gates. |
 | notebooks | `nbformat` | `5.11.1` | notebook structure and deterministic serialization (`notebooks/requirements.txt`) | No substitute is retained; changing this pin requires the named contract and release gates. |
 | notebooks | `ipykernel` | `7.4.0` | Python notebook kernel (`notebooks/requirements.txt`) | No substitute is retained; changing this pin requires the named contract and release gates. |
-| frontend | `@fasl-work/caos-app-shell` | `0.26.2` | shared navigation, documentation, compact tab density, settled callout-band measurement, naturally sized plot headers, fitted card-deck semantics, shell gate and workbench/story primitives (`frontend/package-lock.json`); release tag `v0.26.002`, including the chart readout keyboard-crosshair rebuild fix | Product-owned shell primitives would fork shared accessibility and layout fixes. |
+| frontend | `@fasl-work/caos-app-shell` | `0.26.3` | shared navigation, compact tabs, disclosure-based full-width Focus stage, URL-restored view state, settled callouts, stable filling-chart geometry, shell gate and workbench/story primitives (`frontend/package-lock.json`); release tag `v0.26.003` | Product-owned shell primitives would fork shared accessibility and layout fixes. |
 | frontend | `openapi-typescript` | `7.13.0` | generate browser contract types from the versioned JSON Schemas (`frontend/package-lock.json`) | Handwritten TypeScript copies drift from Python-validated artifact schemas. |
 | frontend override | `@redocly/openapi-core` | `1.34.22` | byte-pinned transitive parser used by the contract type generator (`frontend/package.json`) | The generator's compatibility adapter is tested against this exact parser output. |
 | frontend override | `minimatch` | `11.0.1` | byte-pinned transitive path matcher used by the contract type generator (`frontend/package.json`) | The generator's compatibility adapter is tested against this exact matcher output. |
@@ -268,6 +268,7 @@ No single HTTP 200 or green build substitutes for this chain.
 | P-25 | WHEN frontier training inputs or weights are persisted, THEY SHALL remain under the configured device data/training/model roots; CI and deployment SHALL never train. | `scripts/check_base_integrity.py`; training runner tests; `scripts/check_ci_budget.py` |
 | P-26 | WHEN the frontier method is taught, THE EN/ES notebooks SHALL execute the product observation, mask, training and frozen evaluation code and interpret numeric results and failures. | notebook content gate; fresh-kernel execution and byte-stable `--check` |
 | P-27 | WHEN the showcase is enabled, THE App SHALL implement the six-view catalog and four evidence-bound story routes with one case/method/period state, linked scene and panels, accessible controls and reduced-motion behavior. | `docs/design/features/showcase/validation.md`; `npm run verify:showcase`; installed shell G21; EN/ES desktop and mobile visual review |
+| P-28 | WHEN the guided-story check starts its own preview, THE check SHALL use the shared Pages server and its returned URL at configured `VITE_BASE`, including nested mounts; a supplied origin SHALL take precedence; the owned server SHALL close after assertions or browser launch failure. | `tests/browser/story_preview_base.py::test_adversarial_pages_subpaths_and_nested_mounts`; `tests/browser/story_preview_base.py::test_adversarial_supplied_origin_overrides_local_mount`; `tests/browser/story_preview_base.py::test_adversarial_failed_browser_launch_closes_preview`; `npm run gate`; `frontend/scripts/check_story_mode.mjs` |
 
 ## Deploy driver
 

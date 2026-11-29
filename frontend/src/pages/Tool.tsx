@@ -743,7 +743,7 @@ export default function Tool() {
         content: <div className="pf-panel"><h3>{es ? trace.title.es : trace.title.en}</h3><p>{es ? trace.role.es : trace.role.en}</p><p>{es ? 'Fuente:' : 'Source:'} {manifest.real_or_synthetic}; {fmtInt(manifest.instance.n_blocks, st.lang)} {es ? 'bloques' : 'blocks'}; {fmtInt(manifest.instance.n_precedence_arcs, st.lang)} {es ? 'arcos de precedencia' : 'precedence arcs'}.</p><p>{es ? 'Los resultados son los artefactos de este caso y sus controles declarados; los métodos que resuelven otro problema se informan por separado.' : 'Results are this case’s committed artifacts and declared controls; methods that solve a different problem are reported separately.'}</p></div>,
       }}
       noteFit
-      focus
+      focus={{ railLayout: 'disclosure' }}
     />
   );
 }
