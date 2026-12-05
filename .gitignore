@@ -31,6 +31,8 @@ frontend/public/models/
 frontend/public/pyodide/
 # A prior manual TeX invocation wrote auxiliary output to this literal directory name.
 manuscripts/technical-report/$out/
+# A root-level manual TeX invocation can leave the same auxiliary files here.
+/$out/
 *.tsbuildinfo
 
 # --- Secrets / env (public repo : only .env.example is committed) ---
