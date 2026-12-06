@@ -8,6 +8,7 @@ import { fmtDuration, fmtInt, fmtMoney, fmtTonnes, dec, exp, overrunText, resour
 import { largestOverrun } from '../lib/feasibility.ts';
 import { loadManifest } from '../lib/artifacts.ts';
 import { stageLabel, useCase } from '../lib/useCase.ts';
+import { hasComparableCpitBound, methodDisplayName } from '../lib/frontierPolicy.ts';
 import { ScheduleView3D, type StageMode } from '../viz/ScheduleView3D.tsx';
 import { BenchPlan, PitProfile } from '../viz/SectionViews.tsx';
 import { CapacityChart, CoherenceChart, GradeStripChart, MethodBars, ProductionChart } from '../viz/Charts.tsx';
@@ -18,9 +19,11 @@ import { Absent, PanelBoundary } from '../viz/PanelBoundary.tsx';
 import { SensitivitySurface } from '../viz/Sensitivity.tsx';
 import { EngineText } from '../lib/EngineText.tsx';
 import { resolveStorySelection } from '../lib/storySelection.ts';
+import { FrontierPolicyPanel } from '../viz/FrontierPolicyPanel.tsx';
+import type { TraceMethod } from '../lib/contract.types.ts';
 
 function SelectionReadout({ method, period, share, infeasible, provenance }: {
-  method: { npv: number; gapPct: number; rung: string };
+  method: Pick<TraceMethod, 'method' | 'npv' | 'gapPct' | 'rung'>;
   period: { minedTonnes: number } | undefined;
   share: number;
   infeasible: number | null;
@@ -34,7 +37,7 @@ function SelectionReadout({ method, period, share, infeasible, provenance }: {
     dataKey={state?.stateKey}
     items={[
       { label: { en: 'Net present value', es: 'Valor presente neto' }, text: { en: fmtMoney(method.npv), es: fmtMoney(method.npv) }, unitless: true, hint: { en: 'Committed result for the selected method and case.', es: 'Resultado comprometido del método y caso seleccionados.' } },
-      { label: { en: infeasible == null ? 'Gap to bound' : 'Capacity overrun', es: infeasible == null ? 'Brecha a la cota' : 'Exceso de capacidad' }, text: { en: infeasible != null ? `+${dec(infeasible, 1)}%` : method.rung === 'beyond' ? 'another bound' : `${dec(method.gapPct, 2)}%`, es: infeasible != null ? `+${dec(infeasible, 1)}%` : method.rung === 'beyond' ? 'otra cota' : `${dec(method.gapPct, 2)}%` }, unitless: true, hint: { en: 'A gap is reported only for a feasible schedule against its matching CPIT bound; other problem families use another bound.', es: 'La brecha solo se informa para un plan factible frente a su cota CPIT; otras familias de problemas usan otra cota.' }, tone: infeasible == null ? 'neutral' : 'warn' },
+      { label: { en: infeasible == null ? 'Gap to bound' : 'Capacity overrun', es: infeasible == null ? 'Brecha a la cota' : 'Exceso de capacidad' }, text: { en: infeasible != null ? `+${dec(infeasible, 1)}%` : !hasComparableCpitBound(method) ? 'another bound' : `${dec(method.gapPct, 2)}%`, es: infeasible != null ? `+${dec(infeasible, 1)}%` : !hasComparableCpitBound(method) ? 'otra cota' : `${dec(method.gapPct, 2)}%` }, unitless: true, hint: { en: 'A gap is reported only for a feasible schedule against its matching CPIT bound; other problem families use another bound.', es: 'La brecha solo se informa para un plan factible frente a su cota CPIT; otras familias de problemas usan otra cota.' }, tone: infeasible == null ? 'neutral' : 'warn' },
       { label: { en: 'Mined this period', es: 'Extraído este período' }, text: { en: fmtTonnes(period?.minedTonnes ?? 0), es: fmtTonnes(period?.minedTonnes ?? 0) }, unitless: true, hint: { en: 'Material assigned to the current period in the committed schedule.', es: 'Material asignado al período actual en el plan comprometido.' } },
       { label: { en: 'Largest connected component (%)', es: 'Componente conexa mayor (%)' }, text: { en: dec(share * 100, 0), es: dec(share * 100, 0) }, unitless: true, hint: { en: 'Share of this period’s mined blocks in its largest connected component, expressed as a percentage.', es: 'Proporción de los bloques extraídos del período que pertenece a su componente conexa mayor, expresada como porcentaje.' } },
     ]}
@@ -143,7 +146,7 @@ export default function Tool() {
   // The baked controls in older releases included the PCPSP and operability
   // rows in this envelope. Derive the displayed range from comparable CPIT
   // schedules so a stale artifact cannot repeat that misleading comparison.
-  const comparableGaps = trace.methods.filter((m) => m.rung !== 'beyond').map((m) => m.gapPct);
+  const comparableGaps = trace.methods.filter(hasComparableCpitBound).map((m) => m.gapPct);
   const bestGap = comparableGaps.length ? Math.min(...comparableGaps) : null;
   const worstGap = comparableGaps.length ? Math.max(...comparableGaps) : null;
   const northingAt = northing ?? defaultNorthing;
@@ -160,7 +163,7 @@ export default function Tool() {
   const optionSuffix = (m: typeof method): string => {
     const over = largestOverrun(m.periods);
     if (over) return ` (${overrunText(over, resources, true)})`;
-    return m.method === 'beyond' ? '' : ` (${dec(m.gapPct, 2)}%)`;
+    return hasComparableCpitBound(m) ? ` (${dec(m.gapPct, 2)}%)` : '';
   };
 
   const stage = hasBlocks ? (
@@ -186,11 +189,11 @@ export default function Tool() {
         </div>
         <div className="pf-hud-grid">
           <div className="pf-hud-row"><span className="pf-hud-val">{fmtMoney(p?.cumNpv ?? 0)}</span><span className="pf-hud-key">{es ? 'NPV acum' : 'cum NPV'}</span></div>
-          <div className="pf-hud-row"><span className="pf-hud-val">{method.method === 'beyond' ? '-' : fmtMoney(method.bound)}</span><span className="pf-hud-key">{es ? 'cota' : 'bound'}</span></div>
+          <div className="pf-hud-row"><span className="pf-hud-val">{hasComparableCpitBound(method) ? fmtMoney(method.bound) : '-'}</span><span className="pf-hud-key">{hasComparableCpitBound(method) ? (es ? 'cota CPIT' : 'CPIT bound') : (es ? 'cota del problema' : 'problem bound')}</span></div>
           {overrun ? (
             <div className="pf-hud-row pf-warn" data-testid="hud-infeasible"><span className="pf-hud-val">+{dec(overrun.pct, 1)}%</span><span className="pf-hud-key">{es ? 'sobre capacidad' : 'over capacity'}</span></div>
           ) : (
-            <div className="pf-hud-row"><span className="pf-hud-val">{method.method === 'beyond' ? '-' : `${dec(method.gapPct, 2)}%`}</span><span className="pf-hud-key">{es ? 'brecha' : 'gap'}</span></div>
+            <div className="pf-hud-row"><span className="pf-hud-val">{hasComparableCpitBound(method) ? `${dec(method.gapPct, 2)}%` : '-'}</span><span className="pf-hud-key">{es ? 'brecha' : 'gap'}</span></div>
           )}
           <div className="pf-hud-row"><span className="pf-hud-val">{p?.components ?? 0}</span><span className="pf-hud-key">{es ? 'fragmentos' : 'components'}</span></div>
         </div>
@@ -325,7 +328,8 @@ export default function Tool() {
       label: es ? 'Métodos' : 'Methods',
       content: (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <MethodBars rows={trace.methods.filter((m) => !m.method.startsWith('destination-')).map((m) => ({ method: m.method, gapPct: m.gapPct, npv: m.npv, runtimeMs: m.runtimeMs, comparable: m.rung !== 'beyond' }))} />
+          <FrontierPolicyPanel trace={trace} es={es} />
+          <MethodBars rows={trace.methods.filter((m) => !m.method.startsWith('destination-')).map((m) => ({ method: methodDisplayName(m.method, st.lang), gapPct: m.gapPct, npv: m.npv, runtimeMs: m.runtimeMs, comparable: hasComparableCpitBound(m) }))} />
           <Callout variant="note" title={es ? 'Como leer esto' : 'How to read this'}>
             {es
               ? 'La pista es la cota certificada CPIT usada para este caso y el relleno es el NPV capturado por cada plan CPIT. Lo rayado muestra la brecha a la misma escala. La cota no es un plan: BZ aproxima el óptimo LP dentro de su tolerancia cuando converge; en otros casos puede usarse la cota más holgada del Algoritmo 4. min-width es el mejor plan suavizado hacia un ancho operable con las mismas capacidades: un plan CPIT factible, dibujado con su brecha, que por regla no compite por el mejor: suavizar casi siempre cuesta valor y puede ganar un poco donde un bloque absorbido pasa a un período anterior. Los planes con destino resuelven PCPSP contra su propia cota y aparecen solo en la tabla.'
@@ -345,8 +349,8 @@ export default function Tool() {
                   const over = largestOverrun(m.periods);
                   return (
                     <tr key={m.method} data-infeasible={over ? 'true' : undefined}>
-                      <td>{m.method}</td><td>{fmtMoney(m.npv)}</td><td>{m.rung === 'beyond' ? '-' : fmtMoney(m.bound)}</td>
-                      <td className={over ? 'pf-warn' : undefined}>{over ? overrunText(over, resources, true) : m.rung === 'beyond' ? '-' : `${dec(m.gapPct, 2)}%`}</td><td>{fmtDuration(m.runtimeMs)}</td><td>{m.minedBlocks}</td>
+                      <td>{methodDisplayName(m.method, st.lang)}</td><td>{fmtMoney(m.npv)}</td><td>{hasComparableCpitBound(m) ? fmtMoney(m.bound) : '-'}</td>
+                      <td className={over ? 'pf-warn' : undefined}>{over ? overrunText(over, resources, true) : hasComparableCpitBound(m) ? `${dec(m.gapPct, 2)}%` : '-'}</td><td>{fmtDuration(m.runtimeMs)}</td><td>{fmtInt(m.minedBlocks, st.lang)}</td>
                       <td style={{ textAlign: 'left' }} className="pf-cap pf-muted"><EngineText text={m.notes} lang={st.lang} /></td>
                     </tr>
                   );
@@ -630,8 +634,8 @@ export default function Tool() {
           <h4>{es ? 'Método' : 'Method'}</h4>
           <select value={st.methodId} onChange={(e) => st.setMethodId(e.target.value)} aria-label={es ? 'Método' : 'Method'} data-control="method">
             {trace.methods.map((m) => (
-              <option key={m.method} value={m.method} title={`${m.method}${optionSuffix(m)}`}>
-                {m.unreliable ? '! ' : ''}{m.method}
+              <option key={m.method} value={m.method} title={`${methodDisplayName(m.method, st.lang)}${optionSuffix(m)}`}>
+                {m.unreliable ? '! ' : ''}{methodDisplayName(m.method, st.lang)}
               </option>
             ))}
           </select>
