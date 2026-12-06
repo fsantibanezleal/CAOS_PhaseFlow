@@ -362,7 +362,7 @@ The public repository contains the frozen split manifest, evaluation source, evi
 \hspace*{1em}for method diagrams from retained training and validation records; and
 \item \texttt{python} \path{manuscripts/build_artifacts.py} \texttt{--root .} for the shared manuscript figures, generated tables, and input/output hashes.
 \end{itemize}
-The comparison checks thirteen case statuses, assignment counts, objective, bound, gap, runtime, and 110 paired method rows. It reads the committed traces only; it neither loads a checkpoint nor reruns a solver. The historical amended-evaluation digest remains unauthenticated because the original file, timestamp, and two trace digests could not be recovered. These results use the current committed 0.12.000 traces and do not depend on that unavailable artifact.
+The comparison checks thirteen case statuses, assignment counts, objective, bound, gap, runtime, and 110 paired method rows. It reads committed records only; it neither loads a checkpoint nor reruns a solver. The historical amended-evaluation digest remains unauthenticated because the original file, timestamp, and two trace digests could not be recovered. These results use the current committed 0.12.000 traces and do not depend on that unavailable artifact.
 Run \texttt{latexmk -pdf -interaction=nonstopmode}\\\texttt{-halt-on-error main.tex} from the frontier-policy source directory to compile the paper. These commands rebuild public summaries and figures; they do not retrain the policy or recreate restricted input files and weights.
 
 \section{Conclusions}
