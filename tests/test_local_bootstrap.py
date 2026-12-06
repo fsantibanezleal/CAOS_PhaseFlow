@@ -288,6 +288,7 @@ def test_declared_producer_plan_keeps_all_outputs_external(workflow, fixture_rep
     config["generation"] = [{"script": "data-pipeline/run.py", "args": ["all", "--output", "{derived}"]}]
     config["readiness_excludes"] = []  # This output-routing fixture has no contract table.
     config["stage_inputs"] = []  # Actual authored input/admission is covered by the real-pipeline test.
+    config["stage_engine_versions"] = {}  # This generic fixture does not generate the product's frontier receipt.
     config.pop("readiness_check", None)
     config.pop("readiness_exceptions", None)
     write(root / "scripts/local/workflow.json", json.dumps(config))

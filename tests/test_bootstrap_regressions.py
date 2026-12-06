@@ -584,11 +584,10 @@ def test_adversarial_real_product_generation_admission(workflow):
     config = workflow.settings(ROOT)
     ready = json.loads((ROOT / "data/derived/readiness.json").read_text(encoding="utf-8"))
     workflow.check_readiness_inventory(ROOT, config, ready)
-    # This checkout has advanced to 0.12.000 but its committed case index is
-    # still the immutable 0.11.000 baseline. Stale readiness must remain a
-    # release blocker until the full external 0.12.000 rebake completes.
-    with pytest.raises(workflow.Failure, match="Partial readiness"):
-        workflow.check_readiness_states(ROOT, config, ready, ROOT)
+    # The committed 0.12.000 bake now matches its readiness inventory. Keep a
+    # passing baseline here, then prove that corrupting any available state is
+    # still rejected below.
+    workflow.check_readiness_states(ROOT, config, ready, ROOT)
     available = next(row["id"] for row in ready["contracts"] if row["state"] == "available")
     for state in ("missing", None, "dormant", "partial"):
         bad = json.loads(json.dumps(ready))
