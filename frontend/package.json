@@ -12,7 +12,7 @@
     "build": "node scripts/gen-contract-types.mjs --check && tsc --noEmit && vite build",
     "postbuild": "node spa-404.mjs && node scripts/materialize-routes.mjs",
     "preview": "vite preview",
-    "test": "node --test scripts/codegen-compatibility.test.mjs && node --import tsx --test test/contract.test.ts test/copy-data-product.test.ts test/engine-text.test.ts test/feasibility.test.ts test/gershon.test.ts test/guard.test.ts test/learned-keys.test.ts test/live-guard-eligibility.test.ts test/parity.test.ts test/public-json-cache.test.ts test/showcase-adversarial.test.ts test/surrogate-parity.test.ts test/tokens.test.ts && vitest run src/lib/copy-data.test.ts && node --import tsx scripts/check-arch-bounds.mjs && node scripts/check-method-language.mjs",
+    "test": "node --test scripts/codegen-compatibility.test.mjs && node --import tsx --test test/contract.test.ts test/copy-data-product.test.ts test/engine-text.test.ts test/feasibility.test.ts test/frontier-policy.test.ts test/gershon.test.ts test/guard.test.ts test/learned-keys.test.ts test/live-guard-eligibility.test.ts test/parity.test.ts test/public-json-cache.test.ts test/showcase-adversarial.test.ts test/surrogate-parity.test.ts test/tokens.test.ts && vitest run src/lib/copy-data.test.ts && node --import tsx scripts/check-arch-bounds.mjs && node scripts/check-method-language.mjs",
     "check:method-language": "node scripts/check-method-language.mjs",
     "gate": "node scripts/check_story_mode.mjs && node scripts/gate.mjs",
     "check:arch": "node --import tsx scripts/check-arch-bounds.mjs",

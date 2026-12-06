@@ -639,6 +639,10 @@ html, body { overflow-x: clip; }
 }
 .pf-kv dd i { font-style: normal; color: var(--color-fg-subtle); font-size: 0.68rem; margin-left: 1px; }
 .pf-declared { margin: 2px 0 0; }
+.pf-frontier-provenance { border-top: 1px solid var(--color-border); padding-top: 6px; }
+.pf-frontier-provenance > summary { cursor: pointer; color: var(--color-fg-subtle); font-size: 0.72rem; }
+.pf-frontier-provenance[open] > summary { margin-bottom: 4px; }
+.pf-frontier-provenance code { overflow-wrap: anywhere; white-space: normal; }
 
 /* The case blurb is orientation, not reading matter: it should not out-weigh the control under it. */
 .caos-wb-rail .pf-group > .pf-cap { line-height: 1.4; }
