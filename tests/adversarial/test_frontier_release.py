@@ -8,6 +8,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "data-pipeline"))
+sys.path.insert(0, str(ROOT / "scripts"))
 
 from pipeline.model.frontier_release import RECEIPT_SCHEMA, validate_release_receipt, validate_training_members  # noqa: E402
 from build_frontier_release_candidate import _periods  # noqa: E402
