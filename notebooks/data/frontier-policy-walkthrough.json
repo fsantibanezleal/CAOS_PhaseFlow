@@ -1,5 +1,5 @@
 {
-  "schema": "phaseflow.frontier-teaching-walkthrough/v1",
+  "schema": "phaseflow.frontier-teaching-walkthrough/v2",
   "purpose": "single deterministic teaching example; not benchmark evidence",
   "training": {
     "run": "20261111-bs2-ppo-v4",
@@ -124,5 +124,54 @@
     "tonnage_coverage": 0.16670104980935432,
     "positive_value_coverage": 0.2293858818031974,
     "assignment_count": 17
+  },
+  "initial_decision": {
+    "source": "executed frozen-ensemble output from the authorized research archive",
+    "graph_instance_sha256": "62811753b7ba026f665deb4e03f4a517ef902e58b8aa59da40da1456236d1667",
+    "checkpoint_sha256": {
+      "1103": "4753af9ced29a9bc75f64b027529a4c0177d5928c9f4816a50631b33c4d06c63",
+      "2207": "caf1600e8b8fdfd60c26afee124f177d7f381e9a4299119b2b7d0f82e68af31b",
+      "3301": "b6df99794298e5420f221ee57511a6a2f231781ab1e94297258cca2f35ebcb2e",
+      "4409": "61acc411a5e651f40416383e32852fef899230c71d6ab2e901da4690bee1b03b",
+      "5519": "2239297544e7e2b93e9ae92b2a510b1c9edcd470d1ad84e9e5ee80eefae80674"
+    },
+    "feasible_actions": [
+      {
+        "action": "block-0",
+        "member_logits": [
+          -0.8284000158309937,
+          0.6573299765586853,
+          0.7897599935531616,
+          2.0529000759124756,
+          1.264490008354187
+        ],
+        "mean_logit": 0.7872159481048584
+      },
+      {
+        "action": "stop-period",
+        "member_logits": [
+          -1.0890799760818481,
+          0.3870899975299835,
+          0.16359999775886536,
+          0.07037000358104706,
+          -0.3605799973011017
+        ],
+        "mean_logit": -0.16572000086307526
+      },
+      {
+        "action": "stop-schedule",
+        "member_logits": [
+          1.1058000326156616,
+          -2.091059923171997,
+          0.7062900066375732,
+          0.16035999357700348,
+          0.4769200086593628
+        ],
+        "mean_logit": 0.07166202187538147
+      }
+    ],
+    "selected_action": "block-0",
+    "selected_mean_logit": 0.7872159481048584,
+    "note": "This sanitized decision snapshot exposes the real saved ensemble outputs. It cannot reproduce new inference without the restricted checkpoint archive."
   }
 }
