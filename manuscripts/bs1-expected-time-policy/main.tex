@@ -59,13 +59,13 @@ Let $B$ be the blocks in the ultimate pit, $T$ the number of periods, and $A$ th
 \subsection{Scheduling model and objective}
 For a block $b$, let $v_b$ be its undiscounted net value and let $a_{rb}$ denote its contribution to resource $r$. Define $x_{bt}\in\{0,1\}$ as the cumulative extraction decision by the end of period $t$, and $y_{bt}=x_{bt}-x_{b,t-1}$ as the period assignment indicator. The finite-horizon discounted model is
 \begin{align}
-\max \quad & \sum_{b\in B}\sum_{t=1}^{T}\gamma^t v_b y_{bt},\label{eq:npv}\\
+\max \quad & \sum_{b\in B}\sum_{t=1}^{T}\gamma^{t-1} v_b y_{bt},\label{eq:npv}\\
 x_{bt} &\leq x_{b,t+1} && b\in B,\ t<T,\label{eq:monotone}\\
 x_{at} &\geq x_{bt} && (a,b)\in A,\ t=1,\ldots,T,\label{eq:precedence}\\
 \sum_{b\in B} a_{rb}y_{bt} &\leq C_{rt} && r\in R,\ t=1,\ldots,T,\label{eq:capacity}\\
 x_{bt} &\in\{0,1\},\qquad x_{b0}=0,\label{eq:binary}
 \end{align}
-where $\gamma=(1+\eta)^{-1}$, $\eta$ is the discount rate, $A$ is the directed precedence arc set, and $C_{rt}$ is the capacity of resource $r$ in period $t$. A predecessor relation $(a,b)$ means that $a$ must be extracted no later than $b$. Resource use is attached to the period in which a block is extracted; it is not replaced by an average-capacity constraint. The underlying PhaseFlow instance builder supplies the ultimate-pit block set, resource coefficients, and scenario limits. The learned model does not change this feasible region or the objective.
+where $\gamma=(1+\eta)^{-1}$, $\eta$ is the discount rate, $A$ is the directed precedence arc set, and $C_{rt}$ is the capacity of resource $r$ in period $t$. The product convention marks period one undiscounted, so the first extraction has multiplier $\gamma^0=1$; period $t$ uses exponent $t-1$. A predecessor relation $(a,b)$ means that $a$ must be extracted no later than $b$. Resource use is attached to the period in which a block is extracted; it is not replaced by an average-capacity constraint. The underlying PhaseFlow instance builder supplies the ultimate-pit block set, resource coefficients, and scenario limits. The learned model does not change this feasible region or the objective.
 \begin{equation}
 \kappa_r=\frac{\frac{1}{T}\sum_{t=1}^{T}C_{rt}}{\frac{1}{T}\sum_{b\in B}a_{rb}},\qquad r\in R.
 \label{eq:capacity-fraction}
@@ -90,13 +90,13 @@ The prediction target is the normalized fractional expected extraction time $\ta
 f_b=(v_b^{\rm norm}, d_b, s_b^{\rm norm}, q_b^{\rm norm}, g_b^{\rm norm}, r_b, I_b, \eta, \kappa_1, \kappa_2, T^{\rm norm}),
 \label{eq:features}
 \end{equation}
-where the terms encode normalized value, depth, two predecessor-recurrence proxies, normalized grade, radial position, ultimate-pit membership, discount rate, two resource-capacity fractions, and normalized horizon. The serialized contract keys for the recurrence features retain the historical names \texttt{cone\_size\_norm} and \texttt{cone\_value\_norm}; they are not exact transitive-cone cardinality or value. The feature definitions are:
+where the terms encode normalized value, depth, two predecessor-recurrence proxies, normalized grade, radial position, ultimate-pit membership, discount rate, two resource-capacity fractions, and normalized horizon. The serialized contract keys for the recurrence features retain the historical names \texttt{cone\_size\_norm} and \texttt{cone\_value\_norm}; they are not exact transitive-cone cardinality or value. The principal feature definitions are listed below. For depth, the normalized value is zero at the surface and one at the deepest level; when $n_z=5$, levels $0$ and $4$ map to $1$ and $0$, respectively:
 \begin{center}
 \small
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.64\textwidth}}\toprule
 Feature & Definition \\\midrule
 \texttt{value\_norm} & $p_b/\max(1,\max_j|p_j|)$ \\
-\texttt{depth\_frac} & $1-\ell_b/\max(1,n_z-1)$, with level $\ell_b=0$ at the surface \\
+\texttt{depth\_frac} & $1-\ell_b/\max(1,n_z-1)$; level $\ell_b=0$ is deepest and $\ell_b=n_z-1$ is the surface \\
 \texttt{cone\_size\_norm} & $s_b/\max(1,\max_j s_j)$, where $s_b=|P(b)|+\max_{a\in P(b)}s_a$, and $s_b=0$ when $P(b)$ is empty \\
 \texttt{cone\_value\_norm} & $q_b/[v_{\max}\max(1,\max_j s_j)]$, where $q_b=\sum_{a\in P(b)}p_a+\max(0,\max_{a\in P(b)}q_a)$, $q_b=0$ for an empty predecessor set, and $v_{\max}=\max(1,\max_j|p_j|)$ \\
 \texttt{grade\_norm} & $g_b/\max(10^{-9},\max_j g_j)$ \\
@@ -361,7 +361,18 @@ The experiment is reconstructed from the repository revision, the seed and split
 \texttt{export PHASEFLOW\_TRAIN\_CACHE=<external-training-cache>}\\
 \texttt{python scripts/train\_learned.py}
 \end{quote}
-Run the ablation study from the same frozen cache with \texttt{python scripts/run\_expected\_time\_ablations.py --output-dir <external-ablation-dir>}. It writes \texttt{expected-time-ablations.json}; render that record with \texttt{python scripts/render\_expected\_time\_ablations.py --record <external-ablation-dir>/expected-time-ablations.json --output manuscripts/bs1-expected-time-policy/generated\_ablations.tex}. Shared tables and figures are rebuilt with \texttt{python manuscripts/build\_artifacts.py --root .}. Training-only rows, model checkpoints, and the raw ablation record remain outside the public repository. The committed table records the raw JSON SHA-256 \texttt{9da3a73a242c4fac8f14fe4af00f2930ac987f6c004a33ba438fee7ae7504a66}; without a retained copy matching this digest, the ablation numbers cannot be independently regenerated from the repository alone.
+Run the ablation study from the same frozen cache with:
+\begin{quote}\footnotesize\ttfamily\raggedright
+python scripts/run\_expected\_time\_ablations.py\\
+--output-dir <external-ablation-dir>
+\end{quote}
+It writes \texttt{expected-time-ablations.json}. Render that record with:
+\begin{quote}\footnotesize\ttfamily\raggedright
+python scripts/render\_expected\_time\_ablations.py\\
+--record <external-ablation-dir>/expected-time-ablations.json\\
+--output manuscripts/bs1-expected-time-policy/generated\_ablations.tex
+\end{quote}
+Shared tables and figures are rebuilt with \texttt{python manuscripts/build\_artifacts.py --root .}. Training-only rows, model checkpoints, and the raw ablation record remain outside the public repository. The committed table records the raw JSON SHA-256 \texttt{9da3a73a\allowbreak 242c4fac\allowbreak 8f14fe4a\allowbreak f00f2930\allowbreak ac987f6c\allowbreak 004a33ba\allowbreak 438fee7a\allowbreak e7504a66}; without a retained copy matching this digest, the ablation numbers cannot be independently regenerated from the repository alone.
 
 The comparison is deterministic conditional on its inputs, implementation, and solver/runtime behavior. Reproduction first validates source and artifact hashes, then reconstructs the training-only normalization, loads the frozen ensemble, replays the ordering, applies the same feasibility-preserving constructor, and recomputes schedule values. The paired comparator must use the identical case, scenario, horizon, resources, and discount convention. Missing licensed MineLib source is reported as unavailable rather than replaced; a run without that input cannot reproduce its result. Reproduction confirms a computational record, not generalization to a different deposit population.
 

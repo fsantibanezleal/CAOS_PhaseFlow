@@ -51,8 +51,9 @@ def build(root: Path) -> None:
         r'\setlength{\tabcolsep}{1.75pt}',
         r'\caption{Measured outcomes by evaluation set. Synthetic paired differences are frontier minus greedy TopoSort, with a 95\% seed-cluster interval; product win counts are descriptive over supported fixed cases.}',
         r'\label{tab:frontier-measured-summary}',
+        r'\resizebox{\linewidth}{!}{%',
         r'\begin{tabular}{>{\raggedright\arraybackslash}p{0.10\textwidth}r>{\raggedright\arraybackslash}p{0.15\textwidth}rr>{\raggedright\arraybackslash}p{0.37\textwidth}r}',
-        r'\toprule Set & $n$ & Status & Mean NPV & Median NPV & Paired comparison & Wins \\',
+        r'\toprule Set & $n$ & Status & \shortstack{Mean normalized\\NPV} & \shortstack{Median normalized\\NPV} & Paired comparison & Wins \\',
         r'\midrule',
     ]
     for row in rows:
@@ -60,6 +61,7 @@ def build(root: Path) -> None:
     table += [
         r'\bottomrule',
         r'\end{tabular}',
+        r'}',
         r'\vspace{2pt}',
         r'\parbox{0.98\linewidth}{\footnotesize Synthetic statistics use all 500 cases. Product counts cover 11 scored cases; fixed-case counts are descriptive, not a population estimate.}',
         r'\end{table}',

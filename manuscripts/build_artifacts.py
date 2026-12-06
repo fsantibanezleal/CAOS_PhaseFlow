@@ -144,6 +144,16 @@ def build(root: Path) -> None:
             raise SystemExit(f"Trace identity/schema mismatch: {trace_path}")
         traces[case_id] = trace
 
+    trace_version = (root / "VERSION").read_text(encoding="utf-8").strip()
+    manifest_versions = {
+        load(root / "data/derived" / case["manifest_path"]).get("engine", {}).get("version")
+        for case in case_rows
+    }
+    if manifest_versions != {trace_version}:
+        raise SystemExit(
+            f"Registered manifests must all match VERSION {trace_version}; found={sorted(str(v) for v in manifest_versions)}"
+        )
+
     method_names = sorted({m["method"] for t in traces.values() for m in t["methods"]})
     if len(method_names) < 10:
         raise SystemExit(f"Expected a broad schedule-method comparison; found only {len(method_names)} methods")
@@ -510,7 +520,7 @@ def build(root: Path) -> None:
     case_method_rows = [
         r"\begingroup\scriptsize\setlength{\tabcolsep}{2.4pt}",
         r"\begin{longtable}{>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}r r r r r}",
-        r"\caption{Complete recorded outcomes for every registered case and every method observed in the committed 0.11 benchmark traces; missing method rows are shown explicitly and are not imputed.}\label{tab:case-method-outcomes}\\",
+        rf"\caption{{Complete recorded outcomes for every registered case and every method observed in the version-{trace_version} benchmark traces; missing method rows are shown explicitly and are not imputed.}}\label{{tab:case-method-outcomes}}\\",
         r"\toprule Case & Method & Status & \shortstack{NPV\\(case units)} & \shortstack{Bound\\(case units)} & Gap (\%) & Runtime (ms) \\ \midrule\endfirsthead",
         r"\toprule Case & Method & Status & \shortstack{NPV\\(case units)} & \shortstack{Bound\\(case units)} & Gap (\%) & Runtime (ms) \\ \midrule\endhead",
     ]
