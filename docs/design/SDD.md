@@ -130,6 +130,7 @@ PhaseFlow evaluates published scheduling methods and the proposed BS-1 expected-
 - Meagher, Dimitrakopoulos and Avis, geological uncertainty and NPV: https://doi.org/10.1134/S1062739114030132.
 - Kingma and Ba, Adam optimization: https://arxiv.org/abs/1412.6980.
 - Bai et al. (2018), minimum mining width and pushback design: https://doi.org/10.17159/2411-9717/2018/v118n5a8.
+- Badakhshan, Afraei and Shahriar (2026), deposit-specific MINLP with environmental costs, royalties and production-deviation penalties: https://doi.org/10.1038/s41598-026-55975-y. This changes the literature boundary for objective scope, but is not a matched comparator for PhaseFlow's current fixed-destination CPIT contract.
 
 ## Resources
 
