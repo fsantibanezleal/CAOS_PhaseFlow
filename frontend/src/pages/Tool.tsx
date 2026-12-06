@@ -328,8 +328,8 @@ export default function Tool() {
       label: es ? 'Métodos' : 'Methods',
       content: (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <FrontierPolicyPanel trace={trace} es={es} />
           <MethodBars rows={trace.methods.filter((m) => !m.method.startsWith('destination-')).map((m) => ({ method: methodDisplayName(m.method, st.lang), gapPct: m.gapPct, npv: m.npv, runtimeMs: m.runtimeMs, comparable: hasComparableCpitBound(m) }))} />
+          <FrontierPolicyPanel trace={trace} es={es} />
           <Callout variant="note" title={es ? 'Como leer esto' : 'How to read this'}>
             {es
               ? 'La pista es la cota certificada CPIT usada para este caso y el relleno es el NPV capturado por cada plan CPIT. Lo rayado muestra la brecha a la misma escala. La cota no es un plan: BZ aproxima el óptimo LP dentro de su tolerancia cuando converge; en otros casos puede usarse la cota más holgada del Algoritmo 4. min-width es el mejor plan suavizado hacia un ancho operable con las mismas capacidades: un plan CPIT factible, dibujado con su brecha, que por regla no compite por el mejor: suavizar casi siempre cuesta valor y puede ganar un poco donde un bloque absorbido pasa a un período anterior. Los planes con destino resuelven PCPSP contra su propia cota y aparecen solo en la tabla.'
