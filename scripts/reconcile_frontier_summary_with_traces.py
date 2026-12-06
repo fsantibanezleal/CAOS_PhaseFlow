@@ -155,7 +155,7 @@ def main() -> int:
         if not output.is_file() or output.read_text(encoding="utf-8") != rendered:
             print("frontier summary reconciliation: FAIL: committed report is stale; rebuild it from saved traces", file=sys.stderr)
             return 1
-        print(f"frontier summary reconciliation: OK; 13 cases, 110 paired rows; historical receipt explicitly unauthenticated")
+        print("frontier summary reconciliation: OK; 13 cases, 110 paired rows; historical receipt explicitly unauthenticated")
         return 0
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
