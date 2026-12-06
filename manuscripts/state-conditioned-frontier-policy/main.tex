@@ -82,7 +82,7 @@ For each period, resource use is $u_{rt}(S)=\sum_{(i,t)\in S}a_{ri}$. Feasibilit
 
 At decision step $k$, the state is $s_k=(t_k,y_k,q_k,z_k)$, where $t_k$ is the current period, $y_k$ is the vector of assigned periods with a sentinel for unassigned blocks, $q_k$ is residual capacity in the current period, and $z_k$ contains the normalized accumulated value and feasible-frontier size. The graph is $G=(B,A)$ with node-feature matrix $X\in\mathbb R^{|B|\times d}$. The admissible block set is
 \begin{equation}
-\mathcal F(s_k)=\{i\in B:y_{ki}=\bot,\; j\in\operatorname{pred}(i)\Rightarrow y_{kj}\leq t_k,\; a_{ri}\leq q_{kr}\;\forall r\in R\}.
+\mathcal F(s_k)=\{i\in B:y_{ki}=\bot,\; \forall j\in\operatorname{pred}(i),\ y_{kj}\neq\bot \land y_{kj}\leq t_k,\; a_{ri}\leq q_{kr}\;\forall r\in R\}.
 \label{eq:frontier}
 \end{equation}
 Equation~\ref{eq:frontier} combines precedence readiness and all current resource constraints. The two stop actions are always admissible. A stop-period action advances to the next period unless the horizon is complete; a stop-schedule action terminates immediately. The action space therefore has $|B|+2$ indices and a Boolean mask with true entries only for $\mathcal F(s_k)$ and the stop actions.
