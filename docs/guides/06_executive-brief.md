@@ -71,7 +71,7 @@ a title and an https link.
 
 ## 4. The data file
 
-`content/executive.json`, English and Spanish together, valid against the shell's `executive.schema.json` 2.0.0 (installed
+`content/executive.json`, English and Spanish together, valid against the shell's `executive.schema.json` 2.1.0 (installed
 by `npm ci` at `frontend/node_modules/@fasl-work/caos-app-shell/src/content/executive.schema.json`). These fields and nothing
 else; every text is `{ "en": ..., "es": ... }`.
 
@@ -79,7 +79,7 @@ else; every text is `{ "en": ..., "es": ... }`.
 |---|---|---|
 | landing | `title`, `key_statement` | One sentence; one or two sentences |
 | landing | `headline_figures` | 2 or 3: `heading`, `value`, `unit`, `source` (a source id) |
-| 1 | `pain` | `key_message`; `paragraphs` (2 or 3); `bearers` (3 to 5: `who`, `cost`, `measure`; flip cards, a carousel at 5); `figures` (2 to 4, as above); `causes` (3 to 5: `cause`, `weight` a whole percent, adding to at most 100) |
+| 1 | `pain` | `key_message`; `paragraphs` (2 or 3); `bearers` (3 to 5: `who`, `cost`, `measure`; flip cards, a carousel at 5); `figures` (2 to 4, as above); `causes` (3 to 5: `cause`, `weight` a measured whole percent or `null`; when null, add a bilingual `weight_note` of 8 to 30 words per language explaining why no defensible share is available; known weights add to at most 100) |
 | 2 | `context` | `key_message`; `paragraphs` (1 or 2); `setting`; `forces` (3 or 4: `force`, `direction` rising, easing or steady); `evidence` (1 to 4: `statement`, `source`) |
 | 3 | `situation` | `key_message`; `roles` (3 to 5: `role`, `decides`, `needs`); `interaction`; `state_of_the_art` (3 to 5: `approach`, `achieves`, `falls_short`, `source`); `status` (`heading`, `value`, `unit`, `date`, `source`) |
 | 4 | `trends` | `key_message`; `items` (3 to 5: `trend`, `kind`, `direction`, `horizon`, `signal` with `statement` and `source`, `effect`, `confidence`) |

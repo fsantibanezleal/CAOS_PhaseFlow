@@ -119,6 +119,13 @@ def edit(root: Path, lang: str, rel: str, change) -> None:
     write_json(path, doc)
 
 
+def add_method_ladder(root: Path, rows: str = "") -> None:
+    sdd = root / "docs/design/SDD.md"
+    sdd.write_text(sdd.read_text(encoding="utf-8") + "\n## Method ladder\n\n"
+                   "| id | tier | method | acceptance criterion | gate |\n|---|---|---|---|---|\n" + rows,
+                   encoding="utf-8")
+
+
 def found(root: Path, *needles: str) -> bool:
     """True when one finding holds every needle (a file and the rule or its words)."""
     return any(all(n in f for n in needles) for f in CHECK.form_findings(root))
@@ -255,6 +262,58 @@ def test_extra_metadata_is_found(repo: Path) -> None:
     assert found(repo, "01-basics/02-note.ipynb", "cell 2 metadata beyond tags")
     edit(repo, "en", "02-advanced/01-note.ipynb", lambda d: d["cells"][1]["metadata"].update(tags=["note"]))
     assert not found(repo, "02-advanced/01-note.ipynb", "metadata beyond")
+
+
+@pytest.mark.parametrize("cell_type", ["markdown", "code"])
+@pytest.mark.parametrize("as_array", [False, True])
+def test_adversarial_decoded_notebook_controls_are_refused(repo: Path, cell_type: str, as_array: bool) -> None:
+    path = repo / "notebooks/en/01-basics/01-note.ipynb"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    index = next(i for i, cell in enumerate(doc["cells"]) if cell["cell_type"] == cell_type)
+    source = CHECK.text_of(doc["cells"][index]["source"]) + "\nInvisible control: " + chr(0x000B)
+    doc["cells"][index]["source"] = [source[:12], source[12:]] if as_array else source
+    write_json(path, doc)
+    assert chr(0x000B).encode("utf-8") not in path.read_bytes()
+    assert found(repo, "01-note.ipynb", f"cell {index + 1}", "U+000B", "decoded control")
+
+
+def test_adversarial_published_classical_comparison_metadata_is_allowed(repo: Path) -> None:
+    sdd = repo / "docs/design/SDD.md"
+    sdd.write_text(sdd.read_text(encoding="utf-8") + "\n## Method ladder\n\n| id | tier | method | acceptance criterion | gate |\n|---|---|---|---|---|\n| M-1 | classical | Constructive schedule | Feasible schedule | `tests/test_x.py::test_a` |\n| M-2 | sota | Sliding-window solver | Reference parity | `tests/test_x.py::test_b` |\n", encoding="utf-8")
+    for lang in ("en", "es"):
+        edit(repo, lang, "02-advanced/03-note.ipynb", lambda d: d["metadata"]["caos"].update(methods=["M-1", "M-2"]))
+    assert CHECK.form_findings(repo) == []
+
+
+def test_adversarial_unknown_and_proposed_comparison_methods_are_rejected(repo: Path) -> None:
+    add_method_ladder(repo, "| M-2 | sota | Sliding-window solver | Reference parity | `tests/test_x.py::test_b` |\n"
+                           "| BS-1 | beyond | Proposed actor | Held-out evaluation | `tests/test_x.py::test_b` |\n")
+    for lang in ("en", "es"):
+        edit(repo, lang, "02-advanced/03-note.ipynb", lambda d: d["metadata"]["caos"].update(methods=["M-2", "BS-1"]))
+    assert found(repo, "02-advanced/03-note.ipynb", "BS-1", "not a published method")
+
+
+def test_adversarial_current_methods_are_named_in_both_level_three_notebooks(repo: Path) -> None:
+    add_method_ladder(repo, "| M-2 | sota | Sliding-window solver | Reference parity | `tests/test_x.py::test_b` |\n")
+    for lang in ("en", "es"):
+        edit(repo, lang, "02-advanced/03-note.ipynb", lambda d: d["metadata"]["caos"].update(methods=[]))
+    assert found(repo, "02-advanced/03-note.ipynb", "lists the published methods")
+    for lang in ("en", "es"):
+        edit(repo, lang, "02-advanced/03-note.ipynb", lambda d: d["metadata"]["caos"].update(methods=["M-2"]))
+    assert not found(repo, "02-advanced/03-note.ipynb", "no level 3 notebook")
+
+
+def test_adversarial_method_metadata_is_level_three_list_and_mirrored(repo: Path) -> None:
+    add_method_ladder(repo, "| M-1 | classical | Constructive schedule | Feasible schedule | `tests/test_x.py::test_a` |\n"
+                           "| M-2 | sota | Sliding-window solver | Reference parity | `tests/test_x.py::test_b` |\n")
+    edit(repo, "en", "02-advanced/02-note.ipynb", lambda d: d["metadata"]["caos"].update(methods=["M-1"]))
+    assert found(repo, "02-advanced/02-note.ipynb", "only a level 3 notebook")
+    edit(repo, "en", "02-advanced/02-note.ipynb", lambda d: d["metadata"]["caos"].update(methods=[]))
+    edit(repo, "en", "02-advanced/03-note.ipynb", lambda d: d["metadata"]["caos"].update(methods="M-2"))
+    assert found(repo, "02-advanced/03-note.ipynb", "caos.methods is not a list")
+    edit(repo, "en", "02-advanced/03-note.ipynb", lambda d: d["metadata"]["caos"].update(methods=["M-1", "M-2"]))
+    edit(repo, "es", "02-advanced/03-note.ipynb", lambda d: d["metadata"]["caos"].update(methods=["M-2"]))
+    assert found(repo, "02-advanced/03-note.ipynb", "caos.methods differs")
 
 
 def test_execution_counts_must_run_in_order(repo: Path) -> None:
