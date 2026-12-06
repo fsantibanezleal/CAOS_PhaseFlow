@@ -23,7 +23,7 @@ def invoke(root, config, code):
                           text=True, check=False)
 
 
-def test_product_provider_does_not_need_the_template_engine(tmp_path):
+def test_adversarial_product_provider_does_not_need_the_template_engine(tmp_path):
     (tmp_path / "complete.json").write_text("{}", encoding="utf-8")
     code = 'def validate(root):\n    assert (root / "complete.json").is_file(), "missing complete payload"\n'
     result = invoke(tmp_path, {"readiness_provider": "scripts/local/provider.py"}, code)

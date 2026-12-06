@@ -5,6 +5,8 @@ Versions are `X.XX.XXX` (major.minor.patch, zero-padded); the manifests carry th
 
 ## [0.12.000] - Unreleased
 
+- Adopt Product Template 0.15.016 tracked-text control-character guard and adversarial tests; map readiness-provider and content-integrity requirements RP-032/RP-033 to explicit checks.
+
 Approved development line for the state-conditioned frontier scheduler. This candidate now includes the frozen
 frontier-policy receipt and all thirteen product-case outcomes, while the exact 0.11.000/OreBlocks 0.6.6 artifacts
 remain the comparison baseline. It is not a release; publication and deployment gates remain open.
