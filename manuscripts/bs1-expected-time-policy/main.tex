@@ -153,7 +153,7 @@ At each construction step, the score is consulted only among blocks whose preced
 b_{k+1}\in\arg\min_{b\in\mathcal{F}_k}\hat E_b,
 \label{eq:frontier-selection}
 \end{equation}
-with the implementation's stable tie rule, followed by the declared period-capacity check. The candidate can be deferred or rejected by the constructor if no allowed period can accept its resource use. This keeps priority ranking and feasibility enforcement separate and makes the source of any failure inspectable.
+with the implementation's stable tie rule, followed by a scan of periods from the latest predecessor period forward. If the block does not fit any remaining period, it stays unmined; descendants that require an unmined predecessor also stay unmined. The constructor returns this feasible partial schedule, and the study caller reports its coverage and assigns the case status. It does not defer a block and revisit it later. This separates priority ranking from feasibility enforcement while making incomplete coverage explicit.
 
 \subsection{Why the prediction is evaluated through a schedule}
 Squared error is a training loss, not the decision objective. The downstream ranking uses only relative order, so a uniform change in predicted scale would leave most decisions unchanged, while a small prediction error near a ranking tie can exchange two blocks and alter downstream eligibility. Conversely, a numerically imperfect prediction can still produce the same ordering and the same plan. We therefore retain block-level rank correlation and target error as diagnostics, but evaluate utility with the paired schedule value
