@@ -6,7 +6,7 @@
   "release_receipt_sha256": "cdbd1b39ecac7b705036fb535d7a8d49c910eefe4642638f981f666ed1233221",
   "case_index_identity_sha256": "5b3de7165b024bfb5c6cabd95b01f43eec17d11624ac4673ab04482388d4346c",
   "case_index_file_sha256": "bcc085bb724ebc0b4ef19603ff2206af529c529d4feda3bd9463e32ada732c2a",
-  "summary_sha256": "2978cd919c86cab5213a70865e369731a14d04a30be76541bc3a4d37d8ecac0d",
+  "summary_sha256": "09df29c0604d3c4f45b2467c50a489268ea3dccd399e590207e9e39278659819",
   "historical_amended_receipt": {
     "declared_sha256": "d023db6d67823ee189e944b16d0b9ed0e0aaba302d6754a127beb3ac91916bb2",
     "authenticated": false,

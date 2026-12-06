@@ -18,7 +18,9 @@ DECLARED_LEGACY_RECEIPT = "d023db6d67823ee189e944b16d0b9ed0e0aaba302d6754a127beb
 
 
 def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # The hashed inputs are JSON text. Normalize checkout line endings so a
+    # Windows CRLF worktree and the LF bytes in Git produce the same receipt.
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def close(label: str, observed: object, expected: object, *, tolerance: float = 1e-5) -> None:
