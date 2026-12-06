@@ -25,10 +25,13 @@ def sha256(path: Path) -> str:
 
 
 def build_record(model_root: Path) -> dict:
+    import numpy as np
+
     sys.path.insert(0, str(ROOT / "data-pipeline"))
     from pipeline.model.frontier_data import FEATURE_NAMES, GENERATOR_VERSION, generate_graph
-    from pipeline.model.frontier_ppo import load_checkpoint, replay_frontier_ensemble
+    from pipeline.model.frontier_ppo import FrontierPolicyEnv, load_checkpoint, replay_frontier_ensemble
     from pipeline.model.frontier_policy import validate_schedule
+    from pipeline.model.frontier_ppo import select_ensemble_action
 
     records = ROOT / "docs/design/features/learned-frontier/records"
     summary = json.loads((records / "training-summary.json").read_text(encoding="utf-8"))
@@ -48,6 +51,28 @@ def build_record(model_root: Path) -> dict:
         member_receipts.append({"seed": row["seed"], "checkpoint_sha256": digest})
 
     graph = generate_graph(SEED, FAMILY, SIZE, periods=PERIODS)
+    policy_env = FrontierPolicyEnv(graph.instance, graph.node_features)
+    observation = policy_env.observation()
+    member_logits = []
+    for model in models:
+        model.eval()
+        member_logits.append(model(observation, apply_mask=False)[0].detach().cpu().numpy())
+    mean_logits = np.mean(np.stack(member_logits), axis=0)
+    feasible_actions = np.flatnonzero(observation.admissible.cpu().numpy())
+    action_names = {
+        len(graph.instance.values): "stop-period",
+        len(graph.instance.values) + 1: "stop-schedule",
+    }
+    feasible_action_rows = [
+        {
+            "action": action_names.get(int(index), f"block-{index}"),
+            "member_logits": [float(row[index]) for row in member_logits],
+            "mean_logit": float(mean_logits[index]),
+        }
+        for index in feasible_actions
+    ]
+    selected_action, masked_logits = select_ensemble_action(models, observation)
+    selected_name = action_names.get(selected_action, f"block-{selected_action}")
     result = replay_frontier_ensemble(graph.instance, graph.node_features, models, tonnage=graph.tonnage)
     independent_npv = validate_schedule(graph.instance, result.assignments)
     if abs(independent_npv - result.npv) > 1e-10:
@@ -66,7 +91,7 @@ def build_record(model_root: Path) -> dict:
         json.dumps(fingerprint_payload, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
     return {
-        "schema": "phaseflow.frontier-teaching-walkthrough/v1",
+        "schema": "phaseflow.frontier-teaching-walkthrough/v2",
         "purpose": "single deterministic teaching example; not benchmark evidence",
         "training": {
             "run": summary["run"],
@@ -84,6 +109,15 @@ def build_record(model_root: Path) -> dict:
             "periods": PERIODS,
             "feature_names": list(FEATURE_NAMES),
             "instance_sha256": fingerprint,
+        },
+        "initial_decision": {
+            "source": "executed frozen-ensemble output from the authorized research archive",
+            "graph_instance_sha256": fingerprint,
+            "checkpoint_sha256": {str(row["seed"]): row["checkpoint_sha256"] for row in member_receipts},
+            "feasible_actions": feasible_action_rows,
+            "selected_action": selected_name,
+            "selected_mean_logit": float(masked_logits[selected_action]),
+            "note": "This sanitized decision snapshot exposes the real saved ensemble outputs. It cannot reproduce new inference without the restricted checkpoint archive.",
         },
         "outcome": {
             "assignments": [{"block": a.block, "period": a.period} for a in result.assignments],
