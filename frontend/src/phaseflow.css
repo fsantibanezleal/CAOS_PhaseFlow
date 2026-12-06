@@ -274,6 +274,7 @@
 .pf-scroll-x { overflow-x: auto; min-width: 0; }
 
 .pf-methodbars { display: flex; flex-direction: column; gap: 3px; }
+.pf-method-mobile { display: none; }
 
 /* The sub column carried "273.8 M · 40648 ms" in 14ch and wrapped "ms" onto a second line, which made
  * two rows in the ladder twice as tall as the rest for no reason. Widen it and forbid the wrap. */
@@ -756,7 +757,38 @@ html, body { overflow-x: clip; }
  * squeezed the 3D stage to 180px while the footer occupied a quarter of the screen. Let the page
  * grow vertically, reserve a real instrument height, and let the footer follow the work. */
 @media (max-width: 900px) {
-  .pf-method-chart { min-height: 0; }
+  .pf-method-chart--desktop { display: none; }
+  .pf-method-mobile {
+    display: table; width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 5px;
+    font-size: 0.84rem;
+  }
+  .pf-method-mobile caption {
+    padding: 6px 8px 10px; color: var(--color-fg-subtle); text-align: left; line-height: 1.4;
+  }
+  .pf-method-mobile-group { background: var(--color-surface-2); }
+  .pf-method-mobile-heading th, .pf-method-mobile-heading td {
+    border: 0; padding: 7px 9px 3px; line-height: 1.25;
+  }
+  .pf-method-mobile-heading th {
+    overflow-wrap: anywhere; text-align: left; font-weight: 650;
+  }
+  .pf-method-mobile-heading td { text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
+  .pf-method-mobile-unit { color: var(--color-fg-subtle); font: 0.68rem system-ui, sans-serif; }
+  .pf-method-mobile-result td { border: 0; padding: 4px 9px 8px; }
+  .pf-method-mobile-track {
+    position: relative; height: 13px; overflow: hidden; border-radius: 999px;
+    background: color-mix(in srgb, var(--color-fg-subtle) 18%, transparent);
+  }
+  .pf-method-mobile-fill { position: absolute; inset: 0 auto 0 0; background: var(--color-accent); }
+  .pf-method-mobile-gap {
+    position: absolute; inset-block: 0;
+    background: repeating-linear-gradient(135deg,
+      color-mix(in srgb, var(--color-fg-subtle) 34%, transparent) 0 2px, transparent 2px 5px);
+  }
+  .pf-method-mobile-meta {
+    display: flex; justify-content: space-between; gap: 5px; padding-top: 3px;
+    color: var(--color-fg-subtle); font-size: 0.7rem; line-height: 1.25;
+  }
   html, body, #root { height: auto; min-height: 100%; }
   /* Match the shell's fixed.contain selector specificity: prose routes need document scrolling at
      tablet widths so tall tab panels can be brought below the sticky header by pointer navigation. */
