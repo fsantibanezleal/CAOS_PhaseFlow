@@ -253,7 +253,8 @@ def cells(language: str) -> list[nbf.NotebookNode]:
              "    axes[resource].bar(periods, usage[:, resource], color='#176B87')\n" +
              "    axes[resource].plot(periods, trained_graph.instance.capacities[:, resource],\n" +
              "                        color='#B84444', linestyle='--', marker='o', label=capacity_label)\n" +
-             "    axes[resource].set(title=f'{label} load by period', xlabel=period_label, ylabel=units_label)\n" +
+             ("    title = f'{label} load by period' if english else f'Carga de {label.lower()} por período'\n" +
+              "    axes[resource].set(title=title, xlabel=period_label, ylabel=units_label)\n") +
              "    axes[resource].legend(frameon=False)\n" +
              "    axes[resource].grid(axis='y', alpha=.25)\nplt.show()"),
         md(("### Compare with a transparent state-aware score\n\nThe value-only score below is not the learned actor or a benchmark baseline. It exercises the same public feasibility and stop contract with a deliberately transparent callback, giving you an inspectable reference before studying the trained decisions." if english else "### Compara con una puntuación transparente condicionada al estado\n\nLa puntuación basada solo en valor no es el actor aprendido ni una referencia de benchmark. Usa el mismo contrato público de factibilidad y detención con una función deliberadamente transparente, como referencia inspeccionable para estudiar las decisiones entrenadas.")),
@@ -293,7 +294,9 @@ def cells(language: str) -> list[nbf.NotebookNode]:
         code(("# Plot paired values and their frozen seed-cluster interval.\n" if english else "# Grafica valores pareados y su intervalo congelado por grupos.\n") +
              "policy_npv = np.asarray([r['normalized_npv'] for r in synthetic])\ngreedy_npv = np.asarray([r['classical_normalized_npv'] for r in synthetic])\n" +
              "fig, axes = plt.subplots(1, 2, figsize=(10, 4), constrained_layout=True)\n" +
-             "axes[0].boxplot([greedy_npv, policy_npv], tick_labels=['Greedy', 'Frontier'], showmeans=True)\naxes[0].axhline(0, color='#B84444', linewidth=1)\n" +
+             ("axes[0].boxplot([greedy_npv, policy_npv], tick_labels=['Greedy', 'Frontier'], showmeans=True)\n" if english else
+              "axes[0].boxplot([greedy_npv, policy_npv], tick_labels=['Voraz', 'Frontera'], showmeans=True)\n") +
+             "axes[0].axhline(0, color='#B84444', linewidth=1)\n" +
              ("axes[0].set(ylabel='Normalized NPV', title='Same 500 generated cases')\n" if english else "axes[0].set(ylabel='NPV normalizado', title='Mismos 500 casos generados')\n") +
              "axes[1].errorbar([0], [paired.mean()], yerr=[[paired.mean()-paired_ci['lower']], [paired_ci['upper']-paired.mean()]], fmt='o', capsize=6, color='#176B87')\naxes[1].axhline(0, color='#B84444', linestyle='--')\n" +
              ("axes[1].set(xlim=(-0.5, 0.5), ylabel='Frontier minus greedy', title='Seed-cluster 95% interval')\n" if english else "axes[1].set(xlim=(-0.5, 0.5), ylabel='Frontera menos greedy', title='Intervalo 95% por semilla')\n") +
