@@ -166,28 +166,44 @@
           "en": "Slope precedence couples extraction decisions across blocks and periods",
           "es": "La precedencia de talud acopla decisiones de extracción entre bloques y períodos"
         },
-        "weight": 35
+          "weight": null,
+          "weight_note": {
+            "en": "Published precedence constraints establish this mechanism but do not estimate its share of the overall problem.",
+            "es": "Las restricciones de precedencia publicadas establecen este mecanismo, pero no estiman su proporción del problema global."
+          }
       },
       {
         "cause": {
           "en": "Mine and plant capacities must hold separately in every period",
           "es": "Las capacidades de mina y planta deben cumplirse por separado en cada período"
         },
-        "weight": 30
+          "weight": null,
+          "weight_note": {
+            "en": "Capacity limits define feasibility in the cited formulations; their contribution is not reported as a percentage.",
+            "es": "Los límites de capacidad definen la factibilidad en las formulaciones citadas; su aporte no se informa como porcentaje."
+          }
       },
       {
         "cause": {
           "en": "Large instances make exact multi-period optimisation computationally demanding",
           "es": "Las instancias grandes hacen que la optimización multiperíodo exacta sea computacionalmente exigente"
         },
-        "weight": 25
+          "weight": null,
+          "weight_note": {
+            "en": "Instance-size and runtime evidence describe computational burden, not a quantified causal share.",
+            "es": "La evidencia sobre tamaño de instancias y tiempo describe el costo computacional, no una proporción causal cuantificada."
+          }
       },
       {
         "cause": {
           "en": "Published methods may solve different objectives and require problem-specific bounds",
           "es": "Los métodos publicados pueden resolver objetivos distintos y requieren cotas específicas del problema"
         },
-        "weight": 10
+          "weight": null,
+          "weight_note": {
+            "en": "The reviewed methods use different objectives; the sources do not quantify their share of this problem.",
+            "es": "Los métodos revisados usan objetivos distintos; las fuentes no cuantifican su proporción en este problema."
+          }
       }
     ]
   },
@@ -727,8 +743,8 @@
       },
       "url": "https://doi.org/10.1007/s10479-012-1258-3",
       "note": {
-        "en": "Defines a public library spanning three classical open-pit problem classes.",
-        "es": "Define una biblioteca pública que abarca tres clases clásicas de problemas de rajo abierto."
+        "en": "Defines a public library spanning three established open-pit problem classes.",
+        "es": "Define una biblioteca pública que abarca tres clases establecidas de problemas de rajo abierto."
       }
     },
     {

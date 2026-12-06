@@ -1,0 +1,128 @@
+{
+  "schema": "phaseflow.frontier-teaching-walkthrough/v1",
+  "purpose": "single deterministic teaching example; not benchmark evidence",
+  "training": {
+    "run": "20261111-bs2-ppo-v4",
+    "product_version": "0.12.000",
+    "training_source_commit": "4aa49f4e72b2563d652a5636f69c2c5a5582db00",
+    "split_sha256": "18860c8a361576ba924ec95fd5dfe9d58c8a37a3466a1c17bb9765ddfc81350c",
+    "members": [
+      {
+        "seed": 1103,
+        "checkpoint_sha256": "4753af9ced29a9bc75f64b027529a4c0177d5928c9f4816a50631b33c4d06c63"
+      },
+      {
+        "seed": 2207,
+        "checkpoint_sha256": "caf1600e8b8fdfd60c26afee124f177d7f381e9a4299119b2b7d0f82e68af31b"
+      },
+      {
+        "seed": 3301,
+        "checkpoint_sha256": "b6df99794298e5420f221ee57511a6a2f231781ab1e94297258cca2f35ebcb2e"
+      },
+      {
+        "seed": 4409,
+        "checkpoint_sha256": "61acc411a5e651f40416383e32852fef899230c71d6ab2e901da4690bee1b03b"
+      },
+      {
+        "seed": 5519,
+        "checkpoint_sha256": "2239297544e7e2b93e9ae92b2a510b1c9edcd470d1ad84e9e5ee80eefae80674"
+      }
+    ]
+  },
+  "graph": {
+    "generator": "frontier-graphs/1.0.0",
+    "family_parameters": "frontier-graphs/1.0.0:crosscut:size=96:periods=8:v1",
+    "seed": 20261206,
+    "family": "crosscut",
+    "size": 96,
+    "periods": 8,
+    "feature_names": [
+      "value_norm",
+      "tonnage_norm",
+      "plant_use_fraction",
+      "grade_norm",
+      "depth_fraction",
+      "predecessor_count",
+      "successor_count"
+    ],
+    "instance_sha256": "62811753b7ba026f665deb4e03f4a517ef902e58b8aa59da40da1456236d1667"
+  },
+  "outcome": {
+    "assignments": [
+      {
+        "block": 0,
+        "period": 0
+      },
+      {
+        "block": 1,
+        "period": 0
+      },
+      {
+        "block": 2,
+        "period": 0
+      },
+      {
+        "block": 3,
+        "period": 0
+      },
+      {
+        "block": 4,
+        "period": 0
+      },
+      {
+        "block": 13,
+        "period": 0
+      },
+      {
+        "block": 5,
+        "period": 1
+      },
+      {
+        "block": 14,
+        "period": 1
+      },
+      {
+        "block": 6,
+        "period": 1
+      },
+      {
+        "block": 7,
+        "period": 1
+      },
+      {
+        "block": 15,
+        "period": 1
+      },
+      {
+        "block": 16,
+        "period": 1
+      },
+      {
+        "block": 8,
+        "period": 1
+      },
+      {
+        "block": 17,
+        "period": 2
+      },
+      {
+        "block": 9,
+        "period": 2
+      },
+      {
+        "block": 10,
+        "period": 2
+      },
+      {
+        "block": 12,
+        "period": 2
+      }
+    ],
+    "stop_reason": "stop-schedule",
+    "npv": 15.311069056395112,
+    "independent_npv": 15.311069056395112,
+    "tonnage_coverage": 0.16670104980935432,
+    "positive_value_coverage": 0.2293858818031974,
+    "assignment_count": 17
+  }
+}

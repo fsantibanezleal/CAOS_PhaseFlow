@@ -1,0 +1,13 @@
+{
+  "kind": "manuscript",
+  "title_support": [
+    "fig:validation-history",
+    "fig:validation-replay",
+    "tab:validation-diagnostic",
+    "fig:evidence-boundary",
+    "tab:result-boundary"
+  ],
+  "claims": {
+    "BS-2": "sec:proposed-method"
+  }
+}

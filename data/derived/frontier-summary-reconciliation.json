@@ -1,0 +1,108 @@
+{
+  "schema": "phaseflow.frontier-summary-reconciliation/v2",
+  "method": "read-only comparison of saved summary rows with the current committed traces",
+  "product_version": "0.12.000",
+  "evaluation_source_commit": "4a106eae922c696856f4aff6f977d0f881d6c29a",
+  "release_receipt_sha256": "cdbd1b39ecac7b705036fb535d7a8d49c910eefe4642638f981f666ed1233221",
+  "case_index_identity_sha256": "5b3de7165b024bfb5c6cabd95b01f43eec17d11624ac4673ab04482388d4346c",
+  "case_index_file_sha256": "bcc085bb724ebc0b4ef19603ff2206af529c529d4feda3bd9463e32ada732c2a",
+  "summary_sha256": "09df29c0604d3c4f45b2467c50a489268ea3dccd399e590207e9e39278659819",
+  "historical_amended_receipt": {
+    "declared_sha256": "d023db6d67823ee189e944b16d0b9ed0e0aaba302d6754a127beb3ac91916bb2",
+    "authenticated": false,
+    "note": "The original amended receipt was not recovered; this reconciliation does not authenticate it."
+  },
+  "cases": [
+    {
+      "case_id": "ctrl-abundant",
+      "status": "partial",
+      "trace_sha256": "2f6be1900d8919e68d070304714b791acc3662d767ba25679c071447071445a6",
+      "frontier_metrics_match": true,
+      "paired_method_rows_checked": 10
+    },
+    {
+      "case_id": "ctrl-degenerate",
+      "status": "failed",
+      "failure_reason_matches": true
+    },
+    {
+      "case_id": "kd-declared",
+      "status": "partial",
+      "trace_sha256": "ad0f44e7953cc4f9329572a458efbcacbe082c9e26644abcf135a7ce9144e40b",
+      "frontier_metrics_match": true,
+      "paired_method_rows_checked": 10
+    },
+    {
+      "case_id": "newman1-published",
+      "status": "partial",
+      "trace_sha256": "cc32b97d73825c92fb33ca143450256e5eebabbd2de323c1347454be69af3b15",
+      "frontier_metrics_match": true,
+      "paired_method_rows_checked": 10
+    },
+    {
+      "case_id": "regime-high-discount",
+      "status": "partial",
+      "trace_sha256": "cedbba178b41dfb6d0ce239646a5c9a8790fec7f1d97073b260ac866d76f31d1",
+      "frontier_metrics_match": true,
+      "paired_method_rows_checked": 10
+    },
+    {
+      "case_id": "regime-mill-bound",
+      "status": "partial",
+      "trace_sha256": "2f142388466fd30ab0187a9c939802373adc52e3aabec726f994953a8b18d25f",
+      "frontier_metrics_match": true,
+      "paired_method_rows_checked": 10
+    },
+    {
+      "case_id": "regime-mining-bound",
+      "status": "partial",
+      "trace_sha256": "bbff58ad4062f88d3000b89b9c3a4dde29ded7986879108a2f66b750ee527a1b",
+      "frontier_metrics_match": true,
+      "paired_method_rows_checked": 10
+    },
+    {
+      "case_id": "twin-core-halo",
+      "status": "partial",
+      "trace_sha256": "513cf1515b031c36f81b3b886a4d8c1988624c9dd0430755fcce1b322b88b5a8",
+      "frontier_metrics_match": true,
+      "paired_method_rows_checked": 10
+    },
+    {
+      "case_id": "twin-layered",
+      "status": "partial",
+      "trace_sha256": "3d5a3f2a8d6371b6550092f6ec1f4f2bab0ee9836cc082165f89f816e9dffb3b",
+      "frontier_metrics_match": true,
+      "paired_method_rows_checked": 10
+    },
+    {
+      "case_id": "twin-porphyry-l",
+      "status": "partial",
+      "trace_sha256": "0f430bd3739628402d119a8677f16edca42489f98eb42b2cc3fb334f6eb464d7",
+      "frontier_metrics_match": true,
+      "paired_method_rows_checked": 10
+    },
+    {
+      "case_id": "twin-porphyry-s",
+      "status": "partial",
+      "trace_sha256": "6ca67c872983da02f83e107cc5b41a4ab22f7bb7b731a4c53696319bbbb3954f",
+      "frontier_metrics_match": true,
+      "paired_method_rows_checked": 10
+    },
+    {
+      "case_id": "twin-vein",
+      "status": "partial",
+      "trace_sha256": "cac9015ca43e6691613f9582a71f1978c6a736257b1287a350f35b5bb9f6455d",
+      "frontier_metrics_match": true,
+      "paired_method_rows_checked": 10
+    },
+    {
+      "case_id": "zuck-small-declared",
+      "status": "failed",
+      "failure_reason_matches": true
+    }
+  ],
+  "summary_cases": 13,
+  "scored_trace_cases": 11,
+  "paired_method_rows_checked": 110,
+  "result": "saved summary rows match the committed receipt and case traces"
+}
