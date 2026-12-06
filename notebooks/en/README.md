@@ -33,7 +33,7 @@ The level-3 lesson executes deterministic scenario re-planning as described in t
 - 04-learned-surrogates/04-frontier-data-splits-and-normalization.ipynb : level 2: rebuild the frozen synthetic seed/family partitions, fit and hash a train-only normalizer, and inspect family and size sensitivity without using held-out records.
 - 04-learned-surrogates/05-frontier-policy-mechanics.ipynb : level 2: trace named features, train-only normalization, state-dependent precedence and capacity masks, deterministic replay, and independent schedule validation.
 - 04-learned-surrogates/06-frontier-training-evidence.ipynb : level 2: rebuild the frozen partition, process all saved training and validation records, and interpret sparse coverage without presenting reused validation as a test.
-- 04-learned-surrogates/07-frontier-heldout-evidence.ipynb : level 4: execute a separately labeled actor-mask-replay fixture, validate the sanitized summary, and analyze the disjoint 500-seed and thirteen-case results with denominators and limits.
+- 04-learned-surrogates/07-frontier-heldout-evidence.ipynb : level 4: rebuild and validate a hash-bound schedule from five selected frozen checkpoints, then analyze the disjoint 500-seed and thirteen-case results with denominators and limits.
 
 The mechanics and training lessons teach the executable scheduling contract and post-selection records. The held-out evidence lesson processes the completed disjoint test and all thirteen product cases, keeps partial and failed outcomes in the denominator, and explains why feasibility and a positive paired mean do not establish useful coverage.
 

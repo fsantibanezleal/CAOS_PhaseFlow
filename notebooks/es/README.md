@@ -33,7 +33,7 @@ El notebook de nivel 3 ejecuta replanificación determinista por escenario, como
 - 04-learned-surrogates/04-frontier-data-splits-and-normalization.ipynb : nivel 2: reconstruir particiones sintéticas congeladas por semilla y familia, ajustar y resumir un normalizador solo con entrenamiento e inspeccionar sensibilidad sin usar filas reservadas.
 - 04-learned-surrogates/05-frontier-policy-mechanics.ipynb : nivel 2: recorrer variables con nombre, normalización solo de entrenamiento, máscaras de precedencia y capacidad condicionadas por el estado, reproducción determinista y validación independiente del plan.
 - 04-learned-surrogates/06-frontier-training-evidence.ipynb : nivel 2: reconstruir la partición congelada, procesar todos los registros guardados de entrenamiento y validación e interpretar la cobertura escasa sin presentar la validación reutilizada como prueba.
-- 04-learned-surrogates/07-frontier-heldout-evidence.ipynb : nivel 4: ejecutar un ejemplo separado de actor-máscara-reproducción, validar el resumen sanitizado y analizar la prueba disjunta de 500 semillas y trece casos con denominadores y límites.
+- 04-learned-surrogates/07-frontier-heldout-evidence.ipynb : nivel 4: reconstruir y validar un plan vinculado por hash a cinco checkpoints seleccionados, y analizar la prueba disjunta de 500 semillas y trece casos con denominadores y límites.
 
 Las lecciones de mecánica y entrenamiento enseñan el contrato ejecutable de planificación y los registros posteriores a la selección. La lección de evidencia reservada procesa la prueba disjunta completada y los trece casos de producto, conserva resultados parciales y fallidos en el denominador y explica por qué la factibilidad y una media pareada positiva no demuestran cobertura útil.
 
