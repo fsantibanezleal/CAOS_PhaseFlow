@@ -216,9 +216,11 @@ def build(root: Path) -> None:
                 row = (
                     rf"\path{{{field}}} & {tex(type_name(node))} & {'yes' if required else 'no'} & "
                     rf"{tex(unit_hint(path, node))} & {constraints_tex(node)} \\")
-                # This is a literal field name from the learned-study JSON contract, not prose.
-                if path.endswith(".honesty"):
-                    row += " % voice-ok: literal schema field name"
+                # This literal machine status value is not manuscript prose.
+                literal_value = node.get("const")
+                if (path.endswith(".honesty") or
+                        isinstance(literal_value, str) and "committed receipt" in literal_value.lower()):
+                    row += " % voice-ok: literal machine status value"
                 rows.append(row)
         else:
             rows.append(r"No property-level schema is declared; see observed study document fields below. & object & - & mixed & The shared schema enforces only the outer object shape. \\")

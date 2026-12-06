@@ -4,7 +4,7 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\newcommand{\doctype}{Working manuscript}
+\newcommand{\doctype}{Preprint}
 \newcommand{\docversion}{v0.01}
 \newcommand{\docdate}{6 December 2026}
 \newcommand{\versiondoi}{10.5281/zenodo.24888488}
@@ -362,7 +362,7 @@ The public repository contains the frozen split manifest, evaluation source, evi
 \hspace*{1em}for method diagrams from retained training and validation records; and
 \item \texttt{python} \path{manuscripts/build_artifacts.py} \texttt{--root .} for the shared manuscript figures, generated tables, and input/output hashes.
 \end{itemize}
-The trace check matches all thirteen case statuses, assignments, objective/bound/gap/runtime fields, and 110 paired method rows without loading a checkpoint or rerunning a solver. The digest assigned to an earlier amended evaluation artifact remains unauthenticated: its file, exact timestamp, and two historical trace digests were not recovered. The case comparisons use the current committed traces and do not depend on that unavailable historical artifact.
+The trace check matches all thirteen case statuses, assignment counts, objective/bound/gap/runtime fields, and 110 paired method rows without loading a checkpoint or rerunning a solver. The digest assigned to an earlier amended evaluation artifact remains unauthenticated: its file, exact timestamp, and two historical trace digests were not recovered. The case comparisons use the current committed traces and do not depend on that unavailable historical artifact.
 Run \texttt{latexmk -pdf -interaction=nonstopmode}\\\texttt{-halt-on-error main.tex} from the frontier-policy source directory to compile the paper. These commands rebuild public summaries and figures; they do not retrain the policy or recreate restricted input files and weights.
 
 \section{Conclusions}

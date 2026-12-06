@@ -194,7 +194,7 @@ From the repository root, run \texttt{python manuscripts/build\_contract\_refere
 \texttt{python data-pipeline/run.py all --learned}\\
 \texttt{--jobs 3 --output <external-stage>/data/derived}
 \end{quote}
-The product-case summary is also checked against the current version-consistent trace bake by \texttt{python scripts/reconcile\_frontier\_summary\_with\_traces.py --check}. This read-only check matches all thirteen case statuses, stored assignments, objective/bound/gap/runtime fields, and 110 paired method rows; it does not run a solver or reopen an evaluation. The digest assigned to an earlier amended evaluation artifact remains unauthenticated: its file, exact timestamp, and two historical trace digests were not recovered. The results reported here rely on the current committed 0.12.000 traces; they do not depend on that unavailable historical artifact.
+The product-case summary is also checked against the current version-consistent trace bake by \texttt{python scripts/reconcile\_frontier\_summary\_with\_traces.py --check}. This read-only check matches all thirteen case statuses, stored assignment counts, objective/bound/gap/runtime fields, and 110 paired method rows; it does not run a solver or reopen an evaluation. The digest assigned to an earlier amended evaluation artifact remains unauthenticated: its file, exact timestamp, and two historical trace digests were not recovered. The results reported here rely on the current committed 0.12.000 traces; they do not depend on that unavailable historical artifact.
 Validate that external tree with:
 \begin{quote}\footnotesize
 \texttt{python scripts/check\_artifacts.py}\\

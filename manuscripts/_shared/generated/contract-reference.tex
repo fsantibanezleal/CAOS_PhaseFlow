@@ -325,7 +325,7 @@ Table~\ref{tab:contract-schedule-trace} lists the versioned fields and structura
 \path{learned.guard.validation_worst_unflagged} & number & no & units not specified & no additional range declared \\
 \path{learned.guard.live_available} & boolean & no & no physical unit & no additional range declared \\
 \path{learned.guard.live_unavailable_reason} & string & no & no physical unit & no additional range declared \\
-\path{learned.honesty} & string & no & no physical unit & no additional range declared \\ % voice-ok: literal schema field name
+\path{learned.honesty} & string & no & no physical unit & no additional range declared \\ % voice-ok: literal machine status value
 \path{contract} & object & yes & units not specified & no additional range declared \\
 \path{contract.accepted} & boolean & yes & no physical unit & no additional range declared \\
 \path{contract.flags} & array & yes & units not specified & no additional range declared \\
@@ -509,7 +509,7 @@ Table~\ref{tab:contract-frontier-summary-reconciliation} lists the versioned fie
 \path{summary_cases} & constant & yes & no physical unit & const: 13 \\
 \path{scored_trace_cases} & integer & yes & count & minimum: 0; maximum: 13 \\
 \path{paired_method_rows_checked} & integer & yes & count & minimum: 0 \\
-\path{result} & constant & yes & no physical unit & const: "saved summary rows match the committed receipt and case traces" \\
+\path{result} & constant & yes & no physical unit & const: "saved summary rows match the committed receipt and case traces" \\ % voice-ok: literal machine status value
 \bottomrule\end{longtable}
 \noindent\textbf{Implementation:} \path{scripts/reconcile_frontier_summary_with_traces.py}.\par
 \noindent\textbf{Data provider:} \path{simulator:scripts/reconcile_frontier_summary_with_traces.py}.\par
