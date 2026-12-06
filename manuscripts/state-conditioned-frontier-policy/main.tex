@@ -6,15 +6,15 @@
 \usepackage{lmodern}
 \newcommand{\doctype}{Working manuscript}
 \newcommand{\docversion}{v0.01}
-\newcommand{\docdate}{11 November 2026}
-\newcommand{\versiondoi}{not assigned}
-\newcommand{\conceptdoi}{not assigned}
+\newcommand{\docdate}{6 December 2026}
+\newcommand{\versiondoi}{10.5281/zenodo.24888488}
+\newcommand{\conceptdoi}{10.5281/zenodo.24888487}
 \newcommand{\docrepo}{github.com/fsantibanezleal/CAOS\_PhaseFlow}
 \newcommand{\headerblock}{\begin{center}\fbox{\parbox{0.94\textwidth}{\small\raggedright
 \textbf{\doctype}\quad$\cdot$\quad\docversion, \docdate\quad$\cdot$\quad Licence CC BY 4.0\\
 CAOS Research, PhaseFlow open-pit production scheduling\\
 Version DOI \texttt{\versiondoi}\quad$\cdot$\quad Concept DOI (always latest) \texttt{\conceptdoi}\\
-Draft for independent review. No Zenodo record has been assigned.\\
+Unpublished Zenodo draft; the reserved record is not a publication.\\
 Not peer reviewed. Source code and research records: \href{https://\docrepo}{\texttt{\docrepo}}
 }}\end{center}\vspace{4pt}}
 \title{A State-Conditioned Feasible-Frontier Policy for Open-Pit Scheduling: Design and Low-Coverage Evaluation Results}
@@ -362,7 +362,7 @@ The public repository contains the frozen split manifest, evaluation source, evi
 \hspace*{1em}for method diagrams from retained training and validation records; and
 \item \texttt{python} \path{manuscripts/build_artifacts.py} \texttt{--root .} for the shared manuscript figures, generated tables, and input/output hashes.
 \end{itemize}
-The trace check matches all thirteen case statuses, assignments, objective/bound/gap/runtime fields, and 110 paired method rows without loading a checkpoint or rerunning a solver. The earlier protocol note's amended-receipt digest remains an unauthenticated declaration: its file, exact timestamp, and two historical trace digests were not recovered. This manuscript relies on the current committed traces for its case comparisons and does not claim to authenticate the missing historical receipt.
+The trace check matches all thirteen case statuses, assignments, objective/bound/gap/runtime fields, and 110 paired method rows without loading a checkpoint or rerunning a solver. The digest assigned to an earlier amended evaluation artifact remains unauthenticated: its file, exact timestamp, and two historical trace digests were not recovered. The case comparisons use the current committed traces and do not depend on that unavailable historical artifact.
 Run \texttt{latexmk -pdf -interaction=nonstopmode}\\\texttt{-halt-on-error main.tex} from the frontier-policy source directory to compile the paper. These commands rebuild public summaries and figures; they do not retrain the policy or recreate restricted input files and weights.
 
 \section{Conclusions}

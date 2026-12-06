@@ -7,16 +7,16 @@
 \usepackage{lmodern}
 \newcommand{\doctype}{Technical report}
 \newcommand{\docversion}{v0.12.000}
-\newcommand{\docdate}{11 November 2026}
-\newcommand{\versiondoi}{not assigned}
-\newcommand{\conceptdoi}{not assigned}
+\newcommand{\docdate}{6 December 2026}
+\newcommand{\versiondoi}{10.5281/zenodo.24888480}
+\newcommand{\conceptdoi}{10.5281/zenodo.24888479}
 \newcommand{\docrepo}{github.com/fsantibanezleal/CAOS\_PhaseFlow}
 \newcommand{\headerblock}{\begin{center}\fbox{\parbox{0.94\textwidth}{\small\raggedright
 \textbf{\doctype}\quad$\cdot$\quad\docversion, \docdate\quad$\cdot$\quad Licence CC BY 4.0\\
 CAOS Research, PhaseFlow open-pit production scheduling\\
 Version DOI \texttt{\versiondoi}\\[2pt]
 Concept DOI (always latest) \texttt{\conceptdoi}\\[2pt]
-Unsubmitted technical-report draft. No Zenodo record has been assigned.\\
+Unpublished Zenodo draft; the reserved record is not a publication.\\
 Not peer reviewed. Source code, data and computational records:\\
 \href{https://\docrepo}{\texttt{\docrepo}}
 }}\end{center}\vspace{4pt}}
@@ -194,7 +194,7 @@ From the repository root, run \texttt{python manuscripts/build\_contract\_refere
 \texttt{python data-pipeline/run.py all --learned}\\
 \texttt{--jobs 3 --output <external-stage>/data/derived}
 \end{quote}
-The product-case summary is also checked against the current version-consistent trace bake by \texttt{python scripts/reconcile\_frontier\_summary\_with\_traces.py --check}. This read-only check matches all thirteen case statuses, stored assignments, objective/bound/gap/runtime fields, and 110 paired method rows; it does not run a solver or reopen an evaluation. The historical amended-receipt digest declared in an earlier protocol note is not authenticated: the amended file, its exact timestamp, and two historical trace digests were not recovered. The results reported here rely on the current committed 0.12.000 traces, not on that missing historical receipt.
+The product-case summary is also checked against the current version-consistent trace bake by \texttt{python scripts/reconcile\_frontier\_summary\_with\_traces.py --check}. This read-only check matches all thirteen case statuses, stored assignments, objective/bound/gap/runtime fields, and 110 paired method rows; it does not run a solver or reopen an evaluation. The digest assigned to an earlier amended evaluation artifact remains unauthenticated: its file, exact timestamp, and two historical trace digests were not recovered. The results reported here rely on the current committed 0.12.000 traces; they do not depend on that unavailable historical artifact.
 Validate that external tree with:
 \begin{quote}\footnotesize
 \texttt{python scripts/check\_artifacts.py}\\

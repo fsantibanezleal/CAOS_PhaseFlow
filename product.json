@@ -59,8 +59,9 @@
   },
   "manuscripts": [
     {
-      "title": "PhaseFlow: Methods and Results for Multi-Period Open-Pit Production Scheduling",
       "kind": "technical-report",
+      "concept_doi": "10.5281/zenodo.24888479",
+      "title": "PhaseFlow: Methods and Results for Multi-Period Open-Pit Production Scheduling",
       "version": "0.12.000",
       "covers": [
         "BS-1",
@@ -68,18 +69,19 @@
       ]
     },
     {
-      "title": "Expected-Time Approximation for Open-Pit Scheduling: Deposit-Disjoint Synthetic Results and Two MineLib Cases",
       "kind": "manuscript",
+      "concept_doi": "10.5281/zenodo.24888483",
+      "title": "Expected-Time Approximation for Open-Pit Scheduling: Deposit-Disjoint Synthetic Results and Two MineLib Cases",
       "version": "0.01",
       "covers": [
         "BS-1"
       ]
     },
     {
-      "title": "A State-Conditioned Feasible-Frontier Policy for Open-Pit Scheduling: Design and Low-Coverage Evaluation Results",
       "kind": "manuscript",
+      "concept_doi": "10.5281/zenodo.24888487",
+      "title": "A State-Conditioned Feasible-Frontier Policy for Open-Pit Scheduling: Design and Low-Coverage Evaluation Results",
       "version": "0.01",
-      "concept_doi": null,
       "covers": [
         "BS-2"
       ]
