@@ -107,6 +107,24 @@ def test_adversarial_check_writes_only_under_the_temp_root_and_removes_it(produc
     assert set(Path(tempfile.gettempdir()).glob("run-notebooks-*")) == system_before, "never the system temp folder"
 
 
+def test_check_copy_includes_repository_scripts_invoked_by_a_notebook(product: Path, tmp_path: Path,
+                                                                       monkeypatch: pytest.MonkeyPatch) -> None:
+    script = product / "scripts" / "reconcile_frontier_summary_with_traces.py"
+    script.write_text("print('read-only reconciliation')\n", encoding="utf-8")
+    observed: dict[str, str] = {}
+
+    def execute(src: Path, dest: Path) -> str | None:
+        copied_repo = src.parents[3]
+        observed["script"] = (copied_repo / "scripts" / script.name).read_text(encoding="utf-8")
+        dest.write_bytes((product / REL).read_bytes())
+        return None
+
+    monkeypatch.setattr(RUNNER, "execute", execute)
+
+    assert run(monkeypatch, "--check", "--tmp", str(tmp_path / "temp-root")) == 0
+    assert observed["script"] == script.read_text(encoding="utf-8")
+
+
 def test_adversarial_the_environment_variable_names_the_temp_root(product: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     paths = stand_in(monkeypatch, product)
     env_root, cli_root = tmp_path / "env-root", tmp_path / "cli-root"
