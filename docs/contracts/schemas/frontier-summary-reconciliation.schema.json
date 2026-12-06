@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "phaseflow.frontier-summary-reconciliation/v2",
+  "title": "PhaseFlow frontier summary reconciliation",
+  "description": "Read-only proof that saved product-case summary rows match the committed release receipt and case traces, while preserving the unauthenticated historical receipt boundary.",
+  "type": "object",
+  "required": [
+    "schema",
+    "method",
+    "product_version",
+    "evaluation_source_commit",
+    "release_receipt_sha256",
+    "case_index_identity_sha256",
+    "case_index_file_sha256",
+    "summary_sha256",
+    "historical_amended_receipt",
+    "cases",
+    "summary_cases",
+    "scored_trace_cases",
+    "paired_method_rows_checked",
+    "result"
+  ],
+  "properties": {
+    "schema": { "const": "phaseflow.frontier-summary-reconciliation/v2" },
+    "method": { "const": "read-only comparison of saved summary rows with the current committed traces" },
+    "product_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]{2}\\.[0-9]{3}$" },
+    "evaluation_source_commit": { "$ref": "#/$defs/commit" },
+    "release_receipt_sha256": { "$ref": "#/$defs/sha256" },
+    "case_index_identity_sha256": { "$ref": "#/$defs/sha256" },
+    "case_index_file_sha256": { "$ref": "#/$defs/sha256" },
+    "summary_sha256": { "$ref": "#/$defs/sha256" },
+    "historical_amended_receipt": {
+      "type": "object",
+      "required": ["declared_sha256", "authenticated", "note"],
+      "properties": {
+        "declared_sha256": { "$ref": "#/$defs/sha256" },
+        "authenticated": { "const": false },
+        "note": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 13,
+      "maxItems": 13,
+      "items": { "$ref": "#/$defs/case" }
+    },
+    "summary_cases": { "const": 13 },
+    "scored_trace_cases": { "type": "integer", "minimum": 0, "maximum": 13 },
+    "paired_method_rows_checked": { "type": "integer", "minimum": 0 },
+    "result": { "const": "saved summary rows match the committed receipt and case traces" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "commit": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+    "case": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["case_id", "status", "trace_sha256", "frontier_metrics_match", "paired_method_rows_checked"],
+          "properties": {
+            "case_id": { "type": "string", "minLength": 1 },
+            "status": { "enum": ["complete", "partial"] },
+            "trace_sha256": { "$ref": "#/$defs/sha256" },
+            "frontier_metrics_match": { "const": true },
+            "paired_method_rows_checked": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["case_id", "status", "failure_reason_matches"],
+          "properties": {
+            "case_id": { "type": "string", "minLength": 1 },
+            "status": { "enum": ["failed", "unavailable"] },
+            "failure_reason_matches": { "const": true }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

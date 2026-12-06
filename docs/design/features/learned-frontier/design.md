@@ -1,6 +1,6 @@
 # State-conditioned frontier policy: design
 
-Status: design approved by Felipe for this method direction. The isolated feasibility mask, deterministic replay, coverage accounting and independent validator primitives have partial implementation and adversarial unit coverage; actor training, pipeline integration and empirical evaluation remain pending. See the [versioned SDD amendment](SDD-amendment-0.12.000.md) for the formal schedule definition, research transfer limits, frozen evaluation, compute cap and release boundary.
+Status: design approved by Felipe for this method direction. The feasibility mask, deterministic replay, coverage accounting, independent validator, training pipeline, and frozen evaluations are implemented with adversarial and contract coverage. The 500-case synthetic test and 13 product-case outcomes are retained; all product results have a 0.12.000 trace reconciliation. The declared historical amended receipt is not authenticated, four component ablations remain unmeasured, and the policy has near-zero median coverage. The method is not recommended as a schedule selector. See the [versioned SDD amendment](SDD-amendment-0.12.000.md) and [release-provenance audit](training-protocol-amendment-06-release-provenance.md) for the evidence boundaries and release gates.
 
 ## Decision flow
 

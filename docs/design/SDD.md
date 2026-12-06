@@ -305,15 +305,17 @@ The product template's CI runs static and scientific contract checks on every ch
 | Responsive behavior | Route sizes, charts and navigation are measured across supported viewports. |
 | Design before new work | New feature designs name requirements, implementation boundaries and adversarial verification gates. |
 | Shared base adoption | Shell behavior comes from an exact released package pin; defects are resolved in that shared package. |
-| Frontier scheduler | Offline actor training and evaluation are specified by `features/learned-frontier/SDD-amendment-0.12.000.md`; five v4 members and the 500-case synthetic plus 13-case product evaluations are retained. Coverage is near zero and two product cases fail closed. A structural candidate passes artifact checks; fresh all-method rebake, content review and deployment remain open. |
+| Frontier scheduler | Offline actor training and evaluation are specified by `features/learned-frontier/SDD-amendment-0.12.000.md`; five v4 members, the 500-case synthetic evaluation, and the 13-case product bake are retained. Coverage is near zero and two product cases fail closed. The current 0.12.000 summary reconciles against its committed traces; the declared historical amended receipt is unauthenticated. Four component ablations remain unmeasured, and the manuscript DOI and deployment gates remain open. |
 
 ## Convergence record
 
-This SDD backfills a shipped product and is awaiting independent review.
-The existing requirements are checked by the named gates above.
-Feature records name their approval and implementation state individually. The frontier
-policy direction is approved, its SDD amendment fixes the implementation and evaluation
-boundary, and the code and training are present. The second recovery sample and all product
-cases now have retained outcomes. The very low coverage, two unsupported cases, stale
-committed artifacts, and manuscript/notebook shortfalls keep app replay and release closed.
-The completed evaluation is evidence of those results, not a claim of useful schedule quality.
+This SDD backfills a shipped product. The research manuscripts and bilingual teaching notebooks
+have completed independent content review; the app and release gates are tracked separately.
+The existing requirements are checked by the named gates above. Feature
+records name their approval and implementation state individually. The frontier policy
+direction is approved, its SDD amendment fixes the implementation and evaluation boundary,
+and the code and training are present. The second recovery sample and all product cases have
+retained outcomes. Current 0.12.000 trace-backed summary rows reconcile; the earlier amended
+receipt digest remains unauthenticated. The very low coverage, two unsupported cases, and
+unmeasured ablations remain release limitations. The completed evaluation is evidence of
+those results, not a claim of useful schedule quality.

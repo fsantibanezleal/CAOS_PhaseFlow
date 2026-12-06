@@ -40,6 +40,9 @@
     "frontier-release": [
       "04-learned-surrogates/04-frontier-data-splits-and-normalization.ipynb"
     ],
+    "frontier-summary-reconciliation": [
+      "04-learned-surrogates/07-frontier-heldout-evidence.ipynb"
+    ],
     "readiness": [
       "05-operability/01-coherence-and-width.ipynb"
     ]

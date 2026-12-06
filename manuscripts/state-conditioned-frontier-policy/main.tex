@@ -350,8 +350,9 @@ Statistical validity is limited to the predeclared seed-cluster bootstrap on the
 The generator itself constrains external validity. It produces reproducible topological graphs and controlled capacity regimes, but it does not estimate a conditional distribution from geological drilling, reconciliation data, or mine operations. The validation rows measure behavior on that generator's support only. The product set adds Newman1, KD and synthetic twins; MineLib schedules are represented by permitted aggregates, not redistributed block assignments. A field study would require licensed source data, mine-specific provenance, and a constraint audit; the present study does not establish an operational mine scheduler.
 
 \section{Reproducibility and evidence preservation}
-The public repository contains the frozen split manifest, evaluation source, evidence schemas, sanitized case outcomes, analysis code, and vector figure builder. The row-level summary at \path{notebooks/data/frontier-evaluation-summary.json} has one row per synthetic seed and one per registered product case, retaining paired outcomes and coverage. Before use, the validator checks row identities, outcome counts, metric ranges, arithmetic differences, and digest formats. From the repository root, the public analysis and generated displays can be rebuilt with:
+The public repository contains the frozen split manifest, evaluation source, evidence schemas, sanitized case outcomes, analysis code, and vector figure builder. The row-level summary at \path{notebooks/data/frontier-evaluation-summary.json} has one row per synthetic seed and one per registered product case, retaining paired outcomes and coverage. Before use, the validator checks row identities, outcome counts, metric ranges, arithmetic differences, and digest formats. From the repository root, run these analysis and validation commands:
 \begin{itemize}
+\item \texttt{python} \path{scripts/reconcile_frontier_summary_with_traces.py} \texttt{-{}-check} for the current product-case trace comparison;
 \item \texttt{python} \path{scripts/run_notebooks.py} \texttt{--only}\\
 \hspace*{1em}\path{notebooks/en/04-learned-surrogates/07-frontier-heldout-evidence.ipynb}\\
 \hspace*{1em}for the English worked analysis;
@@ -361,6 +362,7 @@ The public repository contains the frozen split manifest, evaluation source, evi
 \hspace*{1em}for method diagrams from retained training and validation records; and
 \item \texttt{python} \path{manuscripts/build_artifacts.py} \texttt{--root .} for the shared manuscript figures, generated tables, and input/output hashes.
 \end{itemize}
+The trace check matches all thirteen case statuses, assignments, objective/bound/gap/runtime fields, and 110 paired method rows without loading a checkpoint or rerunning a solver. The earlier protocol note's amended-receipt digest remains an unauthenticated declaration: its file, exact timestamp, and two historical trace digests were not recovered. This manuscript relies on the current committed traces for its case comparisons and does not claim to authenticate the missing historical receipt.
 Run \texttt{latexmk -pdf -interaction=nonstopmode}\\\texttt{-halt-on-error main.tex} from the frontier-policy source directory to compile the paper. These commands rebuild public summaries and figures; they do not retrain the policy or recreate restricted input files and weights.
 
 \section{Conclusions}

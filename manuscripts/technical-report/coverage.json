@@ -20,6 +20,7 @@
     "learned-model": "sec:data-model",
     "learned-study": "sec:data-study",
     "readiness": "sec:data-readiness",
-    "frontier-release": "sec:data-frontier-release"
+    "frontier-release": "sec:data-frontier-release",
+    "frontier-summary-reconciliation": "sec:data-frontier-summary-reconciliation"
   }
 }

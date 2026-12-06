@@ -19,6 +19,11 @@
     "schema": "docs/contracts/schemas/frontier-release.schema.json",
     "sha256": "8e3a9b5b631d20900986575f9aaf0c5244c9507fe085489cad7d5aefd4fb7651"
   },
+  "frontier-summary-reconciliation": {
+    "version": "2.0.0",
+    "schema": "docs/contracts/schemas/frontier-summary-reconciliation.schema.json",
+    "sha256": "894501ba344068525cb32c64e47ee7d457874df785545d61b4715ee9d8f5749a"
+  },
   "learned-model": {
     "version": "1.0.0",
     "schema": "docs/contracts/schemas/learned-model.schema.json",
