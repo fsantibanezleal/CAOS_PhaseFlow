@@ -82,11 +82,13 @@ def tex_identifier(value: str) -> str:
 
 
 def file_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
+    data = path.read_bytes()
+    # Git stores repository text with LF even when a Windows checkout uses
+    # CRLF. Hash the canonical text bytes so the receipt agrees across hosts;
+    # keep rendered PDFs byte-exact.
+    if path.suffix.lower() != ".pdf":
+        data = data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def savefig(fig: plt.Figure, out: Path) -> None:
@@ -452,7 +454,7 @@ def build(root: Path) -> None:
         vals = [float(r["vs_true"]) for r in holdout_rows if r["archetype"] == a]
         rows.append(f"{tex_escape(a)} & {len(vals)} & {median(vals):.4f} & {np.mean(vals):.4f} & {np.quantile(vals, .1):.4f} & {min(vals):.4f} & {sum(v < .9 for v in vals)}/{len(vals)} " + r"\\")
     rows.extend([r"\bottomrule\end{longtable}"])
-    (generated / "learned-by-archetype.tex").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    (generated / "learned-by-archetype.tex").write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
 
     rows = [
         r"\begin{table}[htbp]\centering",
@@ -465,7 +467,7 @@ def build(root: Path) -> None:
         f"False positives & {guard['false_positive']} & reported, not silently discounted " + r"\\",
         r"\bottomrule\end{tabular}\end{table}",
     ]
-    (generated / "guard-validation.tex").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    (generated / "guard-validation.tex").write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
 
     rows = [
         r"\begin{table}[htbp]\centering",
@@ -476,7 +478,7 @@ def build(root: Path) -> None:
         item = real[name]
         rows.append(f"{tex_escape(name)} & {item['learned_over_exact_exts']:.4f} & {item['spearman_in_pit']:.4f} & {'yes' if item['scored'] else 'no'} " + r"\\")
     rows.extend([r"\bottomrule\end{tabular}\end{table}"])
-    (generated / "real-holdout.tex").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    (generated / "real-holdout.tex").write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
 
     rows = [
         r"\begingroup\small\setlength{\tabcolsep}{3pt}",
@@ -491,7 +493,7 @@ def build(root: Path) -> None:
         n_cases = sum(any(m["method"] == name for m in traces[c["case_id"]]["methods"]) for c in case_rows)
         rows.append(f"\\path{{{name}}} & {n_cases} & {median(gaps):.4f} & {median(times):.1f} & {max(times):.1f} " + r"\\")
     rows.extend([r"\bottomrule\end{longtable}\endgroup"])
-    (generated / "method-summary.tex").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    (generated / "method-summary.tex").write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
 
     if set(method_names) != set(METHOD_IMPLEMENTATIONS):
         raise SystemExit(
@@ -512,7 +514,7 @@ def build(root: Path) -> None:
             rf"{tex_identifier(name)} & \path{{{source}}} & {tex_escape(controls)} " + r"\\"
         )
     implementation_rows.extend([r"\bottomrule\end{longtable}\endgroup"])
-    (generated / "method-implementation-map.tex").write_text("\n".join(implementation_rows) + "\n", encoding="utf-8")
+    (generated / "method-implementation-map.tex").write_text("\n".join(implementation_rows) + "\n", encoding="utf-8", newline="\n")
 
     # Preserve the complete case-by-method evidence matrix. A missing method
     # row is represented explicitly; it is never converted into a zero result.
@@ -542,7 +544,7 @@ def build(root: Path) -> None:
                 f"{tex_identifier(case_id)} & {tex_identifier(method_name)} & recorded & " + " & ".join(values) + " " + r"\\"
             )
     case_method_rows.extend([r"\bottomrule\end{longtable}\endgroup"])
-    (generated / "case-method-outcomes.tex").write_text("\n".join(case_method_rows) + "\n", encoding="utf-8")
+    (generated / "case-method-outcomes.tex").write_text("\n".join(case_method_rows) + "\n", encoding="utf-8", newline="\n")
 
     input_paths = [root / "manuscripts/build_artifacts.py", root / "manuscripts/build_contract_reference.py", root / "scripts/build_frontier_manuscript_table.py", root / "data-pipeline/pipeline/stages/solve.py", root / "data-pipeline/pipeline/model/learned.py", root / "notebooks/data/frontier-evaluation-summary.json", root / "docs/contracts/catalog.md", root / "docs/contracts/versions.lock.json", *sorted((root / "docs/contracts/schemas").glob("*.json")), *(root / "models" / name for name in ("training-report.json", "guard-validation.json", "expected-time.json", "learned-failure-modes.json", "surrogate-parity.json", "learned-preview-timing.json")), root / "data/derived/manifests/index.json", *(root / "data/derived" / c["case_id"] / "trace.json" for c in case_rows), root / "docs/design/features/deposit-statistics-guard/proposal.md"]
     output_paths = [*report_fig.glob("*.pdf"), *bs1_fig.glob("*.pdf"), *generated.glob("*.tex"), root / "manuscripts/state-conditioned-frontier-policy/generated_frontier_summary.tex"]
@@ -559,7 +561,7 @@ def build(root: Path) -> None:
         "guard_validation_rows": len(guard["rows"]),
         "predictors": len(model.get("members", [])) + 1,
     }
-    (generated / "build-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    (generated / "build-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     print(f"Built {len(list(report_fig.glob('*.pdf')))} report figures and {len(list(bs1_fig.glob('*.pdf')))} expected-time-policy figures from {len(traces)} registered traces.")
     print(f"Generated {len(list(generated.glob('*.tex')))} artifact-derived TeX tables.")
