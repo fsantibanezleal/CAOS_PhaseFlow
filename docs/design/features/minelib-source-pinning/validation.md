@@ -26,5 +26,6 @@ On 2026-12-12, `scripts/fetch_minelib.py` fetched `newman1` into the external ac
 - `scripts/check_documents.py`: passed, 37 documents valid (two ONNX files are outside JSON validation by design).
 - `scripts/check_sdd.py`: passed, SDD complete, 81 live requirements with real gates.
 - `scripts/check_doc_paths.py`: passed, every named path exists.
-- The first exact-head CI run, `49007574487` on `c7dcdb4`, correctly failed on em dashes in this validation file and the obsolete MLP-004 test name. Both documentation defects are fixed in the follow-up; the relevant local content and SDD guards now pass.
-- Complete CI on the PR head and independent PR review remain required before merge.
+- The first full CI run, `49007574487` on `c7dcdb4`, exposed two documentation defects: typographic em dashes rejected by the content guard and a stale MLP-004 test name. Both were corrected in the follow-up commit.
+- Complete CI run `49008449691` passed all jobs on PR head `ab9168f69664895680a037f18d2841ae6b95fa5b`: `guards`, `web`, and `checks`. This includes the adversarial guard suite, contract/artifact checks, notebook and manuscript depth checks, and the frontend build and tests.
+- PR review and final repository merge gate remain required before promotion to `develop`.
