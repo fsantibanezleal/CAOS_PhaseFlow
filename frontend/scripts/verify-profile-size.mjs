@@ -100,9 +100,16 @@ try {
     if (width === 390) {
       await page.locator('button').filter({ hasText: /^en$/ }).click();
       await page.getByRole('tab', { name: 'Perfil y planta' }).click();
-      await page.getByRole('tab', { name: 'Escenario' }).click();
-      check(await measure(page), width, height, '390x844 Spanish profile');
+      // The current shell presents Scenario as a case-view tab. Earlier deployed
+      // releases keep the same content in a collapsible workbench details panel.
+      const scenarioTab = page.getByRole('tab', { name: 'Escenario' });
+      if (await scenarioTab.count()) await scenarioTab.click();
       const scenario = page.locator('.pf-scenario');
+      assert.equal(await scenario.count(), 1, 'Spanish scenario content must be present');
+      if (!(await scenario.evaluate((element) => element.open === true))) {
+        await scenario.locator('summary').click();
+      }
+      check(await measure(page), width, height, '390x844 Spanish profile');
       const resourceLabels = (await scenario.locator('dt').allTextContents()).map((label) => label.trim());
       assert.ok(resourceLabels.includes('mina') && resourceLabels.includes('planta'),
         'Spanish scenario uses translated resource names');
