@@ -40,3 +40,36 @@ def test_missing_index_fails_closed_for_trace_evidence(tmp_path: Path) -> None:
     traces = next(item for item in snapshot["contracts"] if item["id"] == "schedule-trace")
     assert traces["state"] == "missing"
     assert traces["missing"] == ["data/derived/manifests/index.json"]
+
+
+def test_staged_static_documents_are_resolved_from_the_trusted_checkout(tmp_path: Path) -> None:
+    """A staged copy cannot supply repository-static evidence that is absent from the trusted source checkout."""
+    stage = tmp_path / "stage"
+    shutil.copytree(ROOT / "docs/contracts", stage / "docs/contracts")
+    (stage / "VERSION").write_text(VERSION + "\n", encoding="utf-8")
+    catalog = stage / "docs/contracts/catalog.md"
+    lines = catalog.read_text(encoding="utf-8").splitlines()
+    for index, line in enumerate(lines):
+        if line.startswith("|") and line.split("|")[1].strip() == "expected-time-ablation":
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            cells[5] = "manuscripts/static-evidence.json"
+            lines[index] = "| " + " | ".join(cells) + " |"
+            break
+    else:
+        raise AssertionError("the catalog has no expected-time-ablation row")
+    catalog.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    staged_document = stage / "manuscripts/static-evidence.json"
+    staged_document.parent.mkdir(parents=True)
+    staged_document.write_text("{}\n", encoding="utf-8")
+    trusted = tmp_path / "trusted-source"
+    snapshot = compute(stage, static_root=trusted)
+    row = next(item for item in snapshot["contracts"] if item["id"] == "expected-time-ablation")
+    assert row["state"] == "missing"
+
+    trusted_document = trusted / "manuscripts/static-evidence.json"
+    trusted_document.parent.mkdir(parents=True)
+    trusted_document.write_text("{}\n", encoding="utf-8")
+    snapshot = compute(stage, static_root=trusted)
+    row = next(item for item in snapshot["contracts"] if item["id"] == "expected-time-ablation")
+    assert row["state"] == "available"

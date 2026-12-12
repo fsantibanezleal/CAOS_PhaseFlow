@@ -26,6 +26,7 @@ def main() -> int:
             repo_root=stage,
             derived_root=stage / "data/derived",
             models_dir=stage / "models",
+            static_root=root,
         )
         write(stage / "data/derived", readiness)
         return 0
