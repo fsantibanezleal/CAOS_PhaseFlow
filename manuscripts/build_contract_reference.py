@@ -71,31 +71,54 @@ def constraints_tex(schema: dict[str, Any]) -> str:
 
 
 def unit_hint(path: str, schema: dict[str, Any]) -> str:
+    schema_type = type_name(schema)
+    if schema_type in {"boolean", "string", "enum", "constant", "object", "array", "null"}:
+        return "not applicable"
     description = schema.get("description")
     if isinstance(description, str) and re.search(r"\b(unit|seconds?|milliseconds?|tonnes?|tons?|grade|NPV|currency|USD|dollars?)\b", description, re.I):
         return description
     name = path.lower()
-    if "sha256" in name or "digest" in name:
+    leaf = name.rsplit(".", 1)[-1].replace("[]", "")
+    if "surrogate-parity.json" in name:
+        if ".rows" in name:
+            return "block-row index"
+        if leaf in {"x", "values"}:
+            return "normalized model input features"
+        if leaf in {"y", "prediction"}:
+            return "dimensionless model target or prediction"
+    if "sha256" in leaf or "digest" in leaf:
         return "64-character lowercase hexadecimal digest"
-    if "bytes" in name:
+    if "bytes" in leaf:
         return "bytes"
-    if name.endswith("_ms") or "runtime_ms" in name:
+    if leaf.endswith("_ms") or leaf.endswith("ms"):
         return "milliseconds"
-    if name.endswith("_seconds") or name.endswith("_s"):
+    if leaf.endswith("_seconds") or leaf.endswith("_s") or leaf == "seconds":
         return "seconds"
-    if any(key in name for key in ("npv", "value", "revenue", "cost")):
+    if any(key in leaf for key in ("pct", "percent", "ratio", "fraction", "coverage", "precision", "recall", "probability", "probabilities", "rate", "normalized", "spearman", "correlation", "rel_err", "gap", "share", "mipgap", "vs_true", "vs_exact", "over_exact")):
+        return "dimensionless ratio or percentage as named"
+    if any(key in leaf for key in ("runtime", "elapsed", "seconds")):
+        return "time; unit follows field suffix or description"
+    if any(key in leaf for key in ("tonnage", "tonnes", "tons", "capacity", "resourceuse", "resourcelimit", "cap_mining", "cap_processing", "limit_per_period")):
+        return "case-specific resource unit"
+    if "grade" in leaf:
+        return "case/source grade unit"
+    if leaf in {"seed", "seeds", "seedbase"}:
+        return "integer seed identifier"
+    if any(key in leaf for key in ("period", "horizon")):
+        return "planning-period index or count"
+    if any(key in leaf for key in ("n_blocks", "nblocks", "n_cases", "n_rows", "n_arcs", "n_precedence", "count", "iterations", "solves", "nodes", "edges", "rounds", "realisation", "realization", "components", "minwidthblocks")) or leaf in {"n", "rows", "flagged", "failures", "false_positive", "false_negative", "true_positive", "true_negative"}:
+        return "count"
+    if leaf in {"x", "y", "level", "index", "indices"} and any(key in name for key in ("blocks.", "instance.dims")):
+        return "block-grid index"
+    if any(key in leaf for key in ("mean_absolute_error", "_mae")):
+        return "target unit; normalized target where specified"
+    if any(key in leaf for key in ("npv", "value", "revenue", "cost", "bound", "algorithm4", "upit_optimum", "best_known", "dualitybounderror", "orderinvarianceerror")):
         return "case economic unit"
+    if "seed" in name:
+        return "integer seed identifier"
     if type_name(schema) == "integer":
         return "count"
-    if type_name(schema) in {"boolean", "string", "enum", "constant"}:
-        return "no physical unit"
-    if any(key in name for key in ("tonnage", "capacity", "resource", "tonnes", "tons")):
-        return "resource-specific input unit"
-    if "grade" in name:
-        return "input grade unit"
-    if any(key in name for key in ("ratio", "fraction", "coverage", "rate", "normalized", "probability")):
-        return "dimensionless"
-    return "units not specified"
+    return "numeric field; unit is not declared by this schema"
 
 
 def schema_fields(schema: dict[str, Any]) -> list[tuple[str, dict[str, Any], bool]]:
@@ -122,7 +145,9 @@ def schema_fields(schema: dict[str, Any]) -> list[tuple[str, dict[str, Any], boo
         fields.append((prefix, node, required))
         for branch_key in ("allOf", "oneOf", "anyOf"):
             for index, branch in enumerate(node.get(branch_key, [])):
-                walk(branch, f"{prefix} ({branch_key} {index + 1})", required, frozenset(visited))
+                branch_name = branch.get("title") or f"({branch_key} {index + 1})"
+                branch_prefix = f"{prefix}.{branch_name}" if prefix else branch_name
+                walk(branch, branch_prefix, required, frozenset(visited))
         req = set(node.get("required", []))
         for key, child in node.get("properties", {}).items():
             walk(child, f"{prefix}.{key}" if prefix else key, key in req, frozenset(visited))
@@ -134,7 +159,8 @@ def schema_fields(schema: dict[str, Any]) -> list[tuple[str, dict[str, Any], boo
             walk(child, key, key in set(schema.get("required", [])), frozenset())
         for branch_key in ("allOf", "oneOf", "anyOf"):
             for index, branch in enumerate(schema.get(branch_key, [])):
-                walk(branch, f"$ ({branch_key} {index + 1})", True, frozenset())
+                branch_name = branch.get("title") or f"$ ({branch_key} {index + 1})"
+                walk(branch, branch_name, True, frozenset())
         if isinstance(schema.get("items"), dict):
             walk(schema["items"], "$[]", False, frozenset())
     else:
@@ -230,6 +256,7 @@ def build(root: Path) -> None:
                     row += " % voice-ok: literal source field name"
                 rows.append(row)
         metadata_line = (
+            rf"\textbf{{Schema:}} \path{{{schema_rel}}}; contract identifier {tex(version)}. "
             rf"\textbf{{Documents:}} \path{{{documents}}}. \textbf{{Producer check:}} \path{{{catalog_row[6]}}}. "
             rf"\textbf{{Consumer check:}} \path{{{catalog_row[7]}}}. \textbf{{Missing-data behavior:}} {tex(missing)}."
         )
