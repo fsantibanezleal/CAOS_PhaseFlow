@@ -1,8 +1,2487 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "phaseflow.learned-study/v1",
-  "title": "PhaseFlow learned-model study",
-  "description": "Persisted evaluation evidence for training, parity, failure analysis, guard validation, and preview timing.",
-  "type": "object",
-  "minProperties": 1
+  "$id": "phaseflow.learned-study/v2",
+  "title": "PhaseFlow learned-model study evidence",
+  "description": "Typed nested structure for the five committed study documents; numeric units and analysis limits are described in the technical report.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "archetypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "bound": {
+          "type": "object",
+          "properties": {
+            "holdout_max_rel_err": {
+              "type": "number"
+            },
+            "holdout_mean_rel_err": {
+              "type": "number"
+            },
+            "holdout_p90_rel_err": {
+              "type": "number"
+            },
+            "holdout_seeds": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "monotone_capacity_rate": {
+              "type": "number"
+            },
+            "monotone_note": {
+              "type": "string"
+            },
+            "monotone_rate_rate": {
+              "type": "number"
+            },
+            "n_holdout_rows": {
+              "type": "integer"
+            },
+            "n_train_rows": {
+              "type": "integer"
+            },
+            "split": {
+              "type": "string"
+            },
+            "train_seeds": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          },
+          "required": [
+            "holdout_max_rel_err",
+            "holdout_mean_rel_err",
+            "holdout_p90_rel_err",
+            "holdout_seeds",
+            "monotone_capacity_rate",
+            "monotone_note",
+            "monotone_rate_rate",
+            "n_holdout_rows",
+            "n_train_rows",
+            "split",
+            "train_seeds"
+          ],
+          "additionalProperties": false
+        },
+        "expected_time": {
+          "type": "object",
+          "properties": {
+            "ensemble_seeds": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "epochs": {
+              "type": "integer"
+            },
+            "failure_below": {
+              "type": "number"
+            },
+            "failure_rate": {
+              "type": "number"
+            },
+            "failure_rule": {
+              "type": "string"
+            },
+            "failure_rule_flagged_share": {
+              "type": "number"
+            },
+            "failure_rule_precision": {
+              "type": "number"
+            },
+            "failure_rule_rate_at_least": {
+              "type": "number"
+            },
+            "failure_rule_recall": {
+              "type": "number"
+            },
+            "failure_rule_worst_unflagged": {
+              "type": "number"
+            },
+            "holdout_beats_greedy_rate": {
+              "type": "number"
+            },
+            "holdout_mae_fraction": {
+              "type": "number"
+            },
+            "holdout_npv_vs_exact_exts_mean": {
+              "type": "number"
+            },
+            "holdout_npv_vs_exact_exts_median": {
+              "type": "number"
+            },
+            "holdout_npv_vs_exact_exts_median_by_size": {
+              "type": "object",
+              "properties": {
+                "1008": {
+                  "type": "number"
+                },
+                "6912": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "1008",
+                "6912"
+              ],
+              "additionalProperties": false
+            },
+            "holdout_npv_vs_exact_exts_min": {
+              "type": "number"
+            },
+            "holdout_npv_vs_exact_exts_p10": {
+              "type": "number"
+            },
+            "holdout_seeds": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "holdout_spearman": {
+              "type": "number"
+            },
+            "holdout_worst_case": {
+              "type": "string"
+            },
+            "n_holdout_rows": {
+              "type": "integer"
+            },
+            "n_train_rows": {
+              "type": "integer"
+            },
+            "real_holdout": {
+              "type": "object",
+              "properties": {
+                "kd-declared": {
+                  "type": "object",
+                  "properties": {
+                    "learned_over_exact_exts": {
+                      "type": "number"
+                    },
+                    "members_learned_over_exact_exts": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "scored": {
+                      "type": "boolean"
+                    },
+                    "spearman_in_pit": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "learned_over_exact_exts",
+                    "members_learned_over_exact_exts",
+                    "scored",
+                    "spearman_in_pit"
+                  ],
+                  "additionalProperties": false
+                },
+                "newman1-published": {
+                  "type": "object",
+                  "properties": {
+                    "learned_over_exact_exts": {
+                      "type": "number"
+                    },
+                    "members_learned_over_exact_exts": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "scored": {
+                      "type": "boolean"
+                    },
+                    "spearman_in_pit": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "learned_over_exact_exts",
+                    "members_learned_over_exact_exts",
+                    "scored",
+                    "spearman_in_pit"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "kd-declared",
+                "newman1-published"
+              ],
+              "additionalProperties": false
+            },
+            "refuted": {
+              "type": "string"
+            },
+            "sizes": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "split": {
+              "type": "string"
+            },
+            "target_relaxation": {
+              "type": "string"
+            },
+            "train_seeds": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "worst_unflagged": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "ensemble_seeds",
+            "epochs",
+            "failure_below",
+            "failure_rate",
+            "failure_rule",
+            "failure_rule_flagged_share",
+            "failure_rule_precision",
+            "failure_rule_rate_at_least",
+            "failure_rule_recall",
+            "failure_rule_worst_unflagged",
+            "holdout_beats_greedy_rate",
+            "holdout_mae_fraction",
+            "holdout_npv_vs_exact_exts_mean",
+            "holdout_npv_vs_exact_exts_median",
+            "holdout_npv_vs_exact_exts_median_by_size",
+            "holdout_npv_vs_exact_exts_min",
+            "holdout_npv_vs_exact_exts_p10",
+            "holdout_seeds",
+            "holdout_spearman",
+            "holdout_worst_case",
+            "n_holdout_rows",
+            "n_train_rows",
+            "real_holdout",
+            "refuted",
+            "sizes",
+            "split",
+            "target_relaxation",
+            "train_seeds",
+            "worst_unflagged"
+          ],
+          "additionalProperties": false
+        },
+        "expected_time_per_case": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "archetype": {
+                "type": "string"
+              },
+              "beats_greedy": {
+                "type": "boolean"
+              },
+              "cap_mining": {
+                "type": "number"
+              },
+              "cap_processing": {
+                "type": "number"
+              },
+              "case": {
+                "type": "string"
+              },
+              "exact_exts_npv": {
+                "type": "number"
+              },
+              "greedy_npv": {
+                "type": "number"
+              },
+              "learned_npv": {
+                "type": "number"
+              },
+              "n_blocks": {
+                "type": "integer"
+              },
+              "periods": {
+                "type": "integer"
+              },
+              "rate": {
+                "type": "number"
+              },
+              "seed": {
+                "type": "integer"
+              },
+              "vs_true": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "archetype",
+              "beats_greedy",
+              "cap_mining",
+              "cap_processing",
+              "case",
+              "exact_exts_npv",
+              "greedy_npv",
+              "learned_npv",
+              "n_blocks",
+              "periods",
+              "rate",
+              "seed",
+              "vs_true"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "honesty": {
+          "type": "string"
+        },
+        "scenarios": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "capacity_fraction": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "periods": {
+                "type": "integer"
+              },
+              "rate": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "capacity_fraction",
+              "periods",
+              "rate"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "sizes": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "required": [
+        "archetypes",
+        "bound",
+        "expected_time",
+        "expected_time_per_case",
+        "honesty",
+        "scenarios",
+        "sizes"
+      ],
+      "additionalProperties": false,
+      "description": "Observed committed field structure for training-report.json; nested types and required fields are validated.",
+      "title": "models/training-report.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "failure_below": {
+          "type": "number"
+        },
+        "failures": {
+          "type": "integer"
+        },
+        "false_negative": {
+          "type": "integer"
+        },
+        "false_positive": {
+          "type": "integer"
+        },
+        "flagged": {
+          "type": "integer"
+        },
+        "holdout_for_comparison": {
+          "type": "object",
+          "properties": {
+            "precision": {
+              "type": "number"
+            },
+            "recall": {
+              "type": "number"
+            },
+            "worst_unflagged": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "precision",
+            "recall",
+            "worst_unflagged"
+          ],
+          "additionalProperties": false
+        },
+        "holdout_seeds": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "median": {
+          "type": "number"
+        },
+        "median_by_size": {
+          "type": "object",
+          "properties": {
+            "1008": {
+              "type": "number"
+            },
+            "6912": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "1008",
+            "6912"
+          ],
+          "additionalProperties": false
+        },
+        "n": {
+          "type": "integer"
+        },
+        "p10": {
+          "type": "number"
+        },
+        "precision": {
+          "type": "number"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "recall": {
+          "type": "number"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "archetype": {
+                "type": "string"
+              },
+              "case": {
+                "type": "string"
+              },
+              "failed": {
+                "type": "boolean"
+              },
+              "flagged": {
+                "type": "boolean"
+              },
+              "n_blocks": {
+                "type": "integer"
+              },
+              "periods": {
+                "type": "integer"
+              },
+              "rate": {
+                "type": "number"
+              },
+              "seed": {
+                "type": "integer"
+              },
+              "vs_true": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "archetype",
+              "case",
+              "failed",
+              "flagged",
+              "n_blocks",
+              "periods",
+              "rate",
+              "seed",
+              "vs_true"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rule": {
+          "type": "string"
+        },
+        "train_seeds": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "true_negative": {
+          "type": "integer"
+        },
+        "true_positive": {
+          "type": "integer"
+        },
+        "validation_seeds": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "worst_overall": {
+          "type": "number"
+        },
+        "worst_unflagged": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "failure_below",
+        "failures",
+        "false_negative",
+        "false_positive",
+        "flagged",
+        "holdout_for_comparison",
+        "holdout_seeds",
+        "median",
+        "median_by_size",
+        "n",
+        "p10",
+        "precision",
+        "purpose",
+        "recall",
+        "rows",
+        "rule",
+        "train_seeds",
+        "true_negative",
+        "true_positive",
+        "validation_seeds",
+        "worst_overall",
+        "worst_unflagged"
+      ],
+      "additionalProperties": false,
+      "description": "Observed committed field structure for guard-validation.json; nested types and required fields are validated.",
+      "title": "models/guard-validation.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "failure_below": {
+          "type": "number"
+        },
+        "holdout": {
+          "type": "object",
+          "properties": {
+            "by_archetype": {
+              "type": "object",
+              "properties": {
+                "core_halo": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "layered": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "porphyry": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "vein": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "core_halo",
+                "layered",
+                "porphyry",
+                "vein"
+              ],
+              "additionalProperties": false
+            },
+            "by_periods": {
+              "type": "object",
+              "properties": {
+                "10": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "12": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "6": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "8": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "10",
+                "12",
+                "6",
+                "8"
+              ],
+              "additionalProperties": false
+            },
+            "by_rate": {
+              "type": "object",
+              "properties": {
+                "0.05": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "0.1": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "0.15": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "0.2": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "0.05",
+                "0.1",
+                "0.15",
+                "0.2"
+              ],
+              "additionalProperties": false
+            },
+            "by_size": {
+              "type": "object",
+              "properties": {
+                "1008": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "6912": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "1008",
+                "6912"
+              ],
+              "additionalProperties": false
+            },
+            "failures": {
+              "type": "integer"
+            },
+            "n": {
+              "type": "integer"
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "archetype": {
+                    "type": "string"
+                  },
+                  "beats_greedy": {
+                    "type": "boolean"
+                  },
+                  "cap_mining": {
+                    "type": "number"
+                  },
+                  "cap_processing": {
+                    "type": "number"
+                  },
+                  "case": {
+                    "type": "string"
+                  },
+                  "exact_exts_npv": {
+                    "type": "number"
+                  },
+                  "greedy_npv": {
+                    "type": "number"
+                  },
+                  "learned_npv": {
+                    "type": "number"
+                  },
+                  "n_blocks": {
+                    "type": "integer"
+                  },
+                  "periods": {
+                    "type": "integer"
+                  },
+                  "rate": {
+                    "type": "number"
+                  },
+                  "seed": {
+                    "type": "integer"
+                  },
+                  "vs_true": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "archetype",
+                  "beats_greedy",
+                  "cap_mining",
+                  "cap_processing",
+                  "case",
+                  "exact_exts_npv",
+                  "greedy_npv",
+                  "learned_npv",
+                  "n_blocks",
+                  "periods",
+                  "rate",
+                  "seed",
+                  "vs_true"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "by_archetype",
+            "by_periods",
+            "by_rate",
+            "by_size",
+            "failures",
+            "n",
+            "rows"
+          ],
+          "additionalProperties": false
+        },
+        "refuted": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "object",
+          "properties": {
+            "aggressive-scenario": {
+              "type": "object",
+              "properties": {
+                "holdout": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "false_negative": {
+                      "type": "integer"
+                    },
+                    "false_positive": {
+                      "type": "integer"
+                    },
+                    "flagged": {
+                      "type": "integer"
+                    },
+                    "precision": {
+                      "type": "null"
+                    },
+                    "recall": {
+                      "type": "number"
+                    },
+                    "true_negative": {
+                      "type": "integer"
+                    },
+                    "true_positive": {
+                      "type": "integer"
+                    },
+                    "worst_unflagged": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "false_negative",
+                    "false_positive",
+                    "flagged",
+                    "precision",
+                    "recall",
+                    "true_negative",
+                    "true_positive",
+                    "worst_unflagged"
+                  ],
+                  "additionalProperties": false
+                },
+                "statement": {
+                  "type": "string"
+                },
+                "train": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "false_negative": {
+                      "type": "integer"
+                    },
+                    "false_positive": {
+                      "type": "integer"
+                    },
+                    "flagged": {
+                      "type": "integer"
+                    },
+                    "precision": {
+                      "type": "null"
+                    },
+                    "recall": {
+                      "type": "number"
+                    },
+                    "true_negative": {
+                      "type": "integer"
+                    },
+                    "true_positive": {
+                      "type": "integer"
+                    },
+                    "worst_unflagged": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "false_negative",
+                    "false_positive",
+                    "flagged",
+                    "precision",
+                    "recall",
+                    "true_negative",
+                    "true_positive",
+                    "worst_unflagged"
+                  ],
+                  "additionalProperties": false
+                },
+                "why": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "holdout",
+                "statement",
+                "train",
+                "why"
+              ],
+              "additionalProperties": false
+            },
+            "archetype": {
+              "type": "object",
+              "properties": {
+                "holdout": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "false_negative": {
+                      "type": "integer"
+                    },
+                    "false_positive": {
+                      "type": "integer"
+                    },
+                    "flagged": {
+                      "type": "integer"
+                    },
+                    "precision": {
+                      "type": "number"
+                    },
+                    "recall": {
+                      "type": "number"
+                    },
+                    "true_negative": {
+                      "type": "integer"
+                    },
+                    "true_positive": {
+                      "type": "integer"
+                    },
+                    "worst_unflagged": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "false_negative",
+                    "false_positive",
+                    "flagged",
+                    "precision",
+                    "recall",
+                    "true_negative",
+                    "true_positive",
+                    "worst_unflagged"
+                  ],
+                  "additionalProperties": false
+                },
+                "statement": {
+                  "type": "string"
+                },
+                "train": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "false_negative": {
+                      "type": "integer"
+                    },
+                    "false_positive": {
+                      "type": "integer"
+                    },
+                    "flagged": {
+                      "type": "integer"
+                    },
+                    "precision": {
+                      "type": "number"
+                    },
+                    "recall": {
+                      "type": "number"
+                    },
+                    "true_negative": {
+                      "type": "integer"
+                    },
+                    "true_positive": {
+                      "type": "integer"
+                    },
+                    "worst_unflagged": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "false_negative",
+                    "false_positive",
+                    "flagged",
+                    "precision",
+                    "recall",
+                    "true_negative",
+                    "true_positive",
+                    "worst_unflagged"
+                  ],
+                  "additionalProperties": false
+                },
+                "why": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "holdout",
+                "statement",
+                "train",
+                "why"
+              ],
+              "additionalProperties": false
+            },
+            "archetype-only": {
+              "type": "object",
+              "properties": {
+                "holdout": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "false_negative": {
+                      "type": "integer"
+                    },
+                    "false_positive": {
+                      "type": "integer"
+                    },
+                    "flagged": {
+                      "type": "integer"
+                    },
+                    "precision": {
+                      "type": "number"
+                    },
+                    "recall": {
+                      "type": "number"
+                    },
+                    "true_negative": {
+                      "type": "integer"
+                    },
+                    "true_positive": {
+                      "type": "integer"
+                    },
+                    "worst_unflagged": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "false_negative",
+                    "false_positive",
+                    "flagged",
+                    "precision",
+                    "recall",
+                    "true_negative",
+                    "true_positive",
+                    "worst_unflagged"
+                  ],
+                  "additionalProperties": false
+                },
+                "statement": {
+                  "type": "string"
+                },
+                "train": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "false_negative": {
+                      "type": "integer"
+                    },
+                    "false_positive": {
+                      "type": "integer"
+                    },
+                    "flagged": {
+                      "type": "integer"
+                    },
+                    "precision": {
+                      "type": "number"
+                    },
+                    "recall": {
+                      "type": "number"
+                    },
+                    "true_negative": {
+                      "type": "integer"
+                    },
+                    "true_positive": {
+                      "type": "integer"
+                    },
+                    "worst_unflagged": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "false_negative",
+                    "false_positive",
+                    "flagged",
+                    "precision",
+                    "recall",
+                    "true_negative",
+                    "true_positive",
+                    "worst_unflagged"
+                  ],
+                  "additionalProperties": false
+                },
+                "why": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "holdout",
+                "statement",
+                "train",
+                "why"
+              ],
+              "additionalProperties": false
+            },
+            "discounting": {
+              "type": "object",
+              "properties": {
+                "holdout": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "false_negative": {
+                      "type": "integer"
+                    },
+                    "false_positive": {
+                      "type": "integer"
+                    },
+                    "flagged": {
+                      "type": "integer"
+                    },
+                    "precision": {
+                      "type": "number"
+                    },
+                    "recall": {
+                      "type": "number"
+                    },
+                    "true_negative": {
+                      "type": "integer"
+                    },
+                    "true_positive": {
+                      "type": "integer"
+                    },
+                    "worst_unflagged": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "false_negative",
+                    "false_positive",
+                    "flagged",
+                    "precision",
+                    "recall",
+                    "true_negative",
+                    "true_positive",
+                    "worst_unflagged"
+                  ],
+                  "additionalProperties": false
+                },
+                "statement": {
+                  "type": "string"
+                },
+                "train": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "false_negative": {
+                      "type": "integer"
+                    },
+                    "false_positive": {
+                      "type": "integer"
+                    },
+                    "flagged": {
+                      "type": "integer"
+                    },
+                    "precision": {
+                      "type": "number"
+                    },
+                    "recall": {
+                      "type": "number"
+                    },
+                    "true_negative": {
+                      "type": "integer"
+                    },
+                    "true_positive": {
+                      "type": "integer"
+                    },
+                    "worst_unflagged": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "false_negative",
+                    "false_positive",
+                    "flagged",
+                    "precision",
+                    "recall",
+                    "true_negative",
+                    "true_positive",
+                    "worst_unflagged"
+                  ],
+                  "additionalProperties": false
+                },
+                "why": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "holdout",
+                "statement",
+                "train",
+                "why"
+              ],
+              "additionalProperties": false
+            },
+            "dominant-archetype": {
+              "type": "object",
+              "properties": {
+                "holdout": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "false_negative": {
+                      "type": "integer"
+                    },
+                    "false_positive": {
+                      "type": "integer"
+                    },
+                    "flagged": {
+                      "type": "integer"
+                    },
+                    "precision": {
+                      "type": "number"
+                    },
+                    "recall": {
+                      "type": "number"
+                    },
+                    "true_negative": {
+                      "type": "integer"
+                    },
+                    "true_positive": {
+                      "type": "integer"
+                    },
+                    "worst_unflagged": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "false_negative",
+                    "false_positive",
+                    "flagged",
+                    "precision",
+                    "recall",
+                    "true_negative",
+                    "true_positive",
+                    "worst_unflagged"
+                  ],
+                  "additionalProperties": false
+                },
+                "statement": {
+                  "type": "string"
+                },
+                "train": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "false_negative": {
+                      "type": "integer"
+                    },
+                    "false_positive": {
+                      "type": "integer"
+                    },
+                    "flagged": {
+                      "type": "integer"
+                    },
+                    "precision": {
+                      "type": "number"
+                    },
+                    "recall": {
+                      "type": "number"
+                    },
+                    "true_negative": {
+                      "type": "integer"
+                    },
+                    "true_positive": {
+                      "type": "integer"
+                    },
+                    "worst_unflagged": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "false_negative",
+                    "false_positive",
+                    "flagged",
+                    "precision",
+                    "recall",
+                    "true_negative",
+                    "true_positive",
+                    "worst_unflagged"
+                  ],
+                  "additionalProperties": false
+                },
+                "why": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "holdout",
+                "statement",
+                "train",
+                "why"
+              ],
+              "additionalProperties": false
+            },
+            "none": {
+              "type": "object",
+              "properties": {
+                "holdout": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "false_negative": {
+                      "type": "integer"
+                    },
+                    "false_positive": {
+                      "type": "integer"
+                    },
+                    "flagged": {
+                      "type": "integer"
+                    },
+                    "precision": {
+                      "type": "null"
+                    },
+                    "recall": {
+                      "type": "number"
+                    },
+                    "true_negative": {
+                      "type": "integer"
+                    },
+                    "true_positive": {
+                      "type": "integer"
+                    },
+                    "worst_unflagged": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "false_negative",
+                    "false_positive",
+                    "flagged",
+                    "precision",
+                    "recall",
+                    "true_negative",
+                    "true_positive",
+                    "worst_unflagged"
+                  ],
+                  "additionalProperties": false
+                },
+                "statement": {
+                  "type": "string"
+                },
+                "train": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "false_negative": {
+                      "type": "integer"
+                    },
+                    "false_positive": {
+                      "type": "integer"
+                    },
+                    "flagged": {
+                      "type": "integer"
+                    },
+                    "precision": {
+                      "type": "null"
+                    },
+                    "recall": {
+                      "type": "number"
+                    },
+                    "true_negative": {
+                      "type": "integer"
+                    },
+                    "true_positive": {
+                      "type": "integer"
+                    },
+                    "worst_unflagged": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "false_negative",
+                    "false_positive",
+                    "flagged",
+                    "precision",
+                    "recall",
+                    "true_negative",
+                    "true_positive",
+                    "worst_unflagged"
+                  ],
+                  "additionalProperties": false
+                },
+                "why": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "holdout",
+                "statement",
+                "train",
+                "why"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "aggressive-scenario",
+            "archetype",
+            "archetype-only",
+            "discounting",
+            "dominant-archetype",
+            "none"
+          ],
+          "additionalProperties": false
+        },
+        "shipped_caveat": {
+          "type": "string"
+        },
+        "shipped_rule": {
+          "type": "string"
+        },
+        "train": {
+          "type": "object",
+          "properties": {
+            "by_archetype": {
+              "type": "object",
+              "properties": {
+                "core_halo": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "layered": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "porphyry": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "vein": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "core_halo",
+                "layered",
+                "porphyry",
+                "vein"
+              ],
+              "additionalProperties": false
+            },
+            "by_periods": {
+              "type": "object",
+              "properties": {
+                "10": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "12": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "6": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "8": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "10",
+                "12",
+                "6",
+                "8"
+              ],
+              "additionalProperties": false
+            },
+            "by_rate": {
+              "type": "object",
+              "properties": {
+                "0.05": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "0.1": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "0.15": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "0.2": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "0.05",
+                "0.1",
+                "0.15",
+                "0.2"
+              ],
+              "additionalProperties": false
+            },
+            "by_size": {
+              "type": "object",
+              "properties": {
+                "1008": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                },
+                "6912": {
+                  "type": "object",
+                  "properties": {
+                    "failures": {
+                      "type": "integer"
+                    },
+                    "median": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "p10": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failures",
+                    "median",
+                    "min",
+                    "n",
+                    "p10"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "1008",
+                "6912"
+              ],
+              "additionalProperties": false
+            },
+            "failures": {
+              "type": "integer"
+            },
+            "n": {
+              "type": "integer"
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "archetype": {
+                    "type": "string"
+                  },
+                  "beats_greedy": {
+                    "type": "boolean"
+                  },
+                  "cap_mining": {
+                    "type": "number"
+                  },
+                  "cap_processing": {
+                    "type": "number"
+                  },
+                  "case": {
+                    "type": "string"
+                  },
+                  "exact_exts_npv": {
+                    "type": "number"
+                  },
+                  "greedy_npv": {
+                    "type": "number"
+                  },
+                  "learned_npv": {
+                    "type": "number"
+                  },
+                  "n_blocks": {
+                    "type": "integer"
+                  },
+                  "periods": {
+                    "type": "integer"
+                  },
+                  "rate": {
+                    "type": "number"
+                  },
+                  "seed": {
+                    "type": "integer"
+                  },
+                  "vs_true": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "archetype",
+                  "beats_greedy",
+                  "cap_mining",
+                  "cap_processing",
+                  "case",
+                  "exact_exts_npv",
+                  "greedy_npv",
+                  "learned_npv",
+                  "n_blocks",
+                  "periods",
+                  "rate",
+                  "seed",
+                  "vs_true"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "by_archetype",
+            "by_periods",
+            "by_rate",
+            "by_size",
+            "failures",
+            "n",
+            "rows"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "failure_below",
+        "holdout",
+        "refuted",
+        "rules",
+        "shipped_caveat",
+        "shipped_rule",
+        "train"
+      ],
+      "additionalProperties": false,
+      "description": "Observed committed field structure for learned-failure-modes.json; nested types and required fields are validated.",
+      "title": "models/learned-failure-modes.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "bound": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "y": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "expectedTime": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "y": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "features": {
+          "type": "object",
+          "properties": {
+            "capacityFraction": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "case": {
+              "type": "string"
+            },
+            "prediction": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "required": [
+            "capacityFraction",
+            "case",
+            "prediction",
+            "rows",
+            "values"
+          ],
+          "additionalProperties": false
+        },
+        "note": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "bound",
+        "expectedTime",
+        "features",
+        "note",
+        "schema"
+      ],
+      "additionalProperties": false,
+      "description": "Observed committed field structure for surrogate-parity.json; nested types and required fields are validated.",
+      "title": "models/surrogate-parity.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "measured": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "case": {
+                "type": "string"
+              },
+              "exactMs": {
+                "type": "integer"
+              },
+              "extsGapPct": {
+                "type": "number"
+              },
+              "nBlocks": {
+                "type": "integer"
+              },
+              "previewGapPct": {
+                "type": "number"
+              },
+              "previewMs": {
+                "type": "integer"
+              },
+              "share": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "case",
+              "exactMs",
+              "extsGapPct",
+              "nBlocks",
+              "previewGapPct",
+              "previewMs",
+              "share"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "runtime": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "measured",
+        "note",
+        "rows",
+        "runtime",
+        "schema"
+      ],
+      "additionalProperties": false,
+      "description": "Observed committed field structure for learned-preview-timing.json; nested types and required fields are validated.",
+      "title": "models/learned-preview-timing.json"
+    }
+  ]
 }

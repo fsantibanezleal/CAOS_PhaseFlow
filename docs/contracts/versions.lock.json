@@ -30,9 +30,9 @@
     "sha256": "4ea79e85706381829cabd9f79c543de172b97a96c52af6ec87cecc7700335ca2"
   },
   "learned-study": {
-    "version": "1.0.0",
+    "version": "2.0.1",
     "schema": "docs/contracts/schemas/learned-study.schema.json",
-    "sha256": "dd204807978f86c37186894c68cb7f2108fa4068c66bad5af37d05d35b9199d5"
+    "sha256": "32bf48ade30dc887e62db0983c308f2390348d10810d7b20fdd16cb4b223a46d"
   },
   "readiness": {
     "version": "1.0.0",

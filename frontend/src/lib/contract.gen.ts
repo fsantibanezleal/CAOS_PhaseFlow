@@ -206,10 +206,579 @@ export interface components {
             [key: string]: unknown;
         };
         /**
-         * PhaseFlow learned-model study
-         * @description Persisted evaluation evidence for training, parity, failure analysis, guard validation, and preview timing.
+         * PhaseFlow learned-model study evidence
+         * @description Typed nested structure for the five committed study documents; numeric units and analysis limits are described in the technical report.
          */
-        LearnedStudy: Record<string, never>;
+        LearnedStudy: {
+            archetypes: string[];
+            bound: {
+                holdout_max_rel_err: number;
+                holdout_mean_rel_err: number;
+                holdout_p90_rel_err: number;
+                holdout_seeds: number[];
+                monotone_capacity_rate: number;
+                monotone_note: string;
+                monotone_rate_rate: number;
+                n_holdout_rows: number;
+                n_train_rows: number;
+                split: string;
+                train_seeds: number[];
+            };
+            expected_time: {
+                ensemble_seeds: number[];
+                epochs: number;
+                failure_below: number;
+                failure_rate: number;
+                failure_rule: string;
+                failure_rule_flagged_share: number;
+                failure_rule_precision: number;
+                failure_rule_rate_at_least: number;
+                failure_rule_recall: number;
+                failure_rule_worst_unflagged: number;
+                holdout_beats_greedy_rate: number;
+                holdout_mae_fraction: number;
+                holdout_npv_vs_exact_exts_mean: number;
+                holdout_npv_vs_exact_exts_median: number;
+                holdout_npv_vs_exact_exts_median_by_size: {
+                    1008: number;
+                    6912: number;
+                };
+                holdout_npv_vs_exact_exts_min: number;
+                holdout_npv_vs_exact_exts_p10: number;
+                holdout_seeds: number[];
+                holdout_spearman: number;
+                holdout_worst_case: string;
+                n_holdout_rows: number;
+                n_train_rows: number;
+                real_holdout: {
+                    "kd-declared": {
+                        learned_over_exact_exts: number;
+                        members_learned_over_exact_exts: number[];
+                        scored: boolean;
+                        spearman_in_pit: number;
+                    };
+                    "newman1-published": {
+                        learned_over_exact_exts: number;
+                        members_learned_over_exact_exts: number[];
+                        scored: boolean;
+                        spearman_in_pit: number;
+                    };
+                };
+                refuted: string;
+                sizes: number[][];
+                split: string;
+                target_relaxation: string;
+                train_seeds: number[];
+                worst_unflagged: number;
+            };
+            expected_time_per_case: {
+                archetype: string;
+                beats_greedy: boolean;
+                cap_mining: number;
+                cap_processing: number;
+                case: string;
+                exact_exts_npv: number;
+                greedy_npv: number;
+                learned_npv: number;
+                n_blocks: number;
+                periods: number;
+                rate: number;
+                seed: number;
+                vs_true: number;
+            }[];
+            honesty: string;
+            scenarios: {
+                capacity_fraction: number[];
+                periods: number;
+                rate: number;
+            }[];
+            sizes: number[][];
+        } | {
+            failure_below: number;
+            failures: number;
+            false_negative: number;
+            false_positive: number;
+            flagged: number;
+            holdout_for_comparison: {
+                precision: number;
+                recall: number;
+                worst_unflagged: number;
+            };
+            holdout_seeds: number[];
+            median: number;
+            median_by_size: {
+                1008: number;
+                6912: number;
+            };
+            n: number;
+            p10: number;
+            precision: number;
+            purpose: string;
+            recall: number;
+            rows: {
+                archetype: string;
+                case: string;
+                failed: boolean;
+                flagged: boolean;
+                n_blocks: number;
+                periods: number;
+                rate: number;
+                seed: number;
+                vs_true: number;
+            }[];
+            rule: string;
+            train_seeds: number[];
+            true_negative: number;
+            true_positive: number;
+            validation_seeds: number[];
+            worst_overall: number;
+            worst_unflagged: number;
+        } | {
+            failure_below: number;
+            holdout: {
+                by_archetype: {
+                    core_halo: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    layered: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    porphyry: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    vein: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                };
+                by_periods: {
+                    6: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    8: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    10: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    12: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                };
+                by_rate: {
+                    0.05: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    0.1: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    0.15: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    0.2: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                };
+                by_size: {
+                    1008: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    6912: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                };
+                failures: number;
+                n: number;
+                rows: {
+                    archetype: string;
+                    beats_greedy: boolean;
+                    cap_mining: number;
+                    cap_processing: number;
+                    case: string;
+                    exact_exts_npv: number;
+                    greedy_npv: number;
+                    learned_npv: number;
+                    n_blocks: number;
+                    periods: number;
+                    rate: number;
+                    seed: number;
+                    vs_true: number;
+                }[];
+            };
+            refuted: string;
+            rules: {
+                "aggressive-scenario": {
+                    holdout: {
+                        failures: number;
+                        false_negative: number;
+                        false_positive: number;
+                        flagged: number;
+                        precision: null;
+                        recall: number;
+                        true_negative: number;
+                        true_positive: number;
+                        worst_unflagged: number;
+                    };
+                    statement: string;
+                    train: {
+                        failures: number;
+                        false_negative: number;
+                        false_positive: number;
+                        flagged: number;
+                        precision: null;
+                        recall: number;
+                        true_negative: number;
+                        true_positive: number;
+                        worst_unflagged: number;
+                    };
+                    why: string;
+                };
+                archetype: {
+                    holdout: {
+                        failures: number;
+                        false_negative: number;
+                        false_positive: number;
+                        flagged: number;
+                        precision: number;
+                        recall: number;
+                        true_negative: number;
+                        true_positive: number;
+                        worst_unflagged: null;
+                    };
+                    statement: string;
+                    train: {
+                        failures: number;
+                        false_negative: number;
+                        false_positive: number;
+                        flagged: number;
+                        precision: number;
+                        recall: number;
+                        true_negative: number;
+                        true_positive: number;
+                        worst_unflagged: null;
+                    };
+                    why: string;
+                };
+                "archetype-only": {
+                    holdout: {
+                        failures: number;
+                        false_negative: number;
+                        false_positive: number;
+                        flagged: number;
+                        precision: number;
+                        recall: number;
+                        true_negative: number;
+                        true_positive: number;
+                        worst_unflagged: null;
+                    };
+                    statement: string;
+                    train: {
+                        failures: number;
+                        false_negative: number;
+                        false_positive: number;
+                        flagged: number;
+                        precision: number;
+                        recall: number;
+                        true_negative: number;
+                        true_positive: number;
+                        worst_unflagged: null;
+                    };
+                    why: string;
+                };
+                discounting: {
+                    holdout: {
+                        failures: number;
+                        false_negative: number;
+                        false_positive: number;
+                        flagged: number;
+                        precision: number;
+                        recall: number;
+                        true_negative: number;
+                        true_positive: number;
+                        worst_unflagged: number;
+                    };
+                    statement: string;
+                    train: {
+                        failures: number;
+                        false_negative: number;
+                        false_positive: number;
+                        flagged: number;
+                        precision: number;
+                        recall: number;
+                        true_negative: number;
+                        true_positive: number;
+                        worst_unflagged: number;
+                    };
+                    why: string;
+                };
+                "dominant-archetype": {
+                    holdout: {
+                        failures: number;
+                        false_negative: number;
+                        false_positive: number;
+                        flagged: number;
+                        precision: number;
+                        recall: number;
+                        true_negative: number;
+                        true_positive: number;
+                        worst_unflagged: number;
+                    };
+                    statement: string;
+                    train: {
+                        failures: number;
+                        false_negative: number;
+                        false_positive: number;
+                        flagged: number;
+                        precision: number;
+                        recall: number;
+                        true_negative: number;
+                        true_positive: number;
+                        worst_unflagged: number;
+                    };
+                    why: string;
+                };
+                none: {
+                    holdout: {
+                        failures: number;
+                        false_negative: number;
+                        false_positive: number;
+                        flagged: number;
+                        precision: null;
+                        recall: number;
+                        true_negative: number;
+                        true_positive: number;
+                        worst_unflagged: number;
+                    };
+                    statement: string;
+                    train: {
+                        failures: number;
+                        false_negative: number;
+                        false_positive: number;
+                        flagged: number;
+                        precision: null;
+                        recall: number;
+                        true_negative: number;
+                        true_positive: number;
+                        worst_unflagged: number;
+                    };
+                    why: string;
+                };
+            };
+            shipped_caveat: string;
+            shipped_rule: string;
+            train: {
+                by_archetype: {
+                    core_halo: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    layered: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    porphyry: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    vein: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                };
+                by_periods: {
+                    6: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    8: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    10: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    12: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                };
+                by_rate: {
+                    0.05: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    0.1: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    0.15: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    0.2: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                };
+                by_size: {
+                    1008: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                    6912: {
+                        failures: number;
+                        median: number;
+                        min: number;
+                        n: number;
+                        p10: number;
+                    };
+                };
+                failures: number;
+                n: number;
+                rows: {
+                    archetype: string;
+                    beats_greedy: boolean;
+                    cap_mining: number;
+                    cap_processing: number;
+                    case: string;
+                    exact_exts_npv: number;
+                    greedy_npv: number;
+                    learned_npv: number;
+                    n_blocks: number;
+                    periods: number;
+                    rate: number;
+                    seed: number;
+                    vs_true: number;
+                }[];
+            };
+        } | {
+            bound: {
+                x: number[][];
+                y: number[];
+            };
+            expectedTime: {
+                x: number[][];
+                y: number[];
+            };
+            features: {
+                capacityFraction: number[];
+                case: string;
+                prediction: number[];
+                rows: number[];
+                values: number[][];
+            };
+            note: string;
+            schema: string;
+        } | {
+            measured: string;
+            note: string;
+            rows: {
+                case: string;
+                exactMs: number;
+                extsGapPct: number;
+                nBlocks: number;
+                previewGapPct: number;
+                previewMs: number;
+                share: number;
+            }[];
+            runtime: string;
+            schema: string;
+        };
         /**
          * PhaseFlow evidence readiness
          * @description Derived snapshot of the catalogued documents and the repository version; the checker recomputes it before release.
