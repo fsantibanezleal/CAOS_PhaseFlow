@@ -267,7 +267,7 @@ export function MethodBars({
 
   return (
     <div className="pf-methodbars" data-testid="method-bars">
-      <svg className="pf-method-chart" viewBox={`0 0 1000 ${Math.max(760, rowTop + rows.length * rowHeight + 92)}`} role="img"
+      <svg className="pf-method-chart pf-method-chart--desktop" viewBox={`0 0 1000 ${Math.max(760, rowTop + rows.length * rowHeight + 92)}`} role="img"
         aria-label={es ? 'Valor neto presente capturado por método frente a la cota CPIT certificada' : 'Net present value captured by method against the certified CPIT bound'}>
         <title>{es ? 'Comparación de métodos contra una cota común' : 'Method comparison against a common bound'}</title>
         <desc>{es ? 'Cada barra muestra la fracción de la cota CPIT común alcanzada por un plan factible. El tramo rayado es la brecha; las etiquetas indican el NPV, la brecha y el tiempo.' : 'Each bar shows the share of the common CPIT bound reached by a feasible schedule. The hatched remainder is the gap; labels give NPV, gap, and runtime.'}</desc>
@@ -303,6 +303,38 @@ export function MethodBars({
         })}
         <g transform="translate(24 728)"><rect width="13" height="13" rx="3" fill="var(--color-accent)" /><text x="44" y="11" className="pf-mc-legend">{es ? 'valor del plan factible' : 'feasible schedule value'}</text><rect x="280" width="13" height="13" fill="url(#pf-gap-hatch)" stroke="var(--color-border)" /><text x="300" y="11" className="pf-mc-legend">{es ? 'brecha a la cota' : 'gap to the bound'}</text></g>
       </svg>
+      <table className="pf-method-mobile" aria-label={es ? 'Comparación de métodos contra una cota común' : 'Method comparison against a common bound'}>
+        <caption>{es
+          ? 'NPV de cada plan CPIT frente a la cota certificada común; la parte vacía de la barra es la brecha.'
+          : 'Each CPIT plan’s NPV against the same certified bound; the unfilled part of each bar is the gap.'}</caption>
+        {rows.map((r) => {
+            const off = r.comparable === false;
+            const captured = off ? 0 : Math.max(0, Math.min(100, 100 - r.gapPct));
+            const gap = 100 - captured;
+            const meterLabel = off
+              ? `${r.method}: ${es ? 'no comparable con la cota CPIT' : 'not comparable with the CPIT bound'}`
+              : `${r.method}: ${dec(captured, 1)}% ${es ? 'de la cota' : 'of bound'}, ${dec(gap, 1)}% ${es ? 'de brecha' : 'gap'}`;
+            return <tbody key={r.method} className="pf-method-mobile-group">
+              <tr className="pf-method-mobile-heading">
+                <th scope="row">{r.method}</th>
+                <td>{fmtMillions(r.npv)}<span className="pf-method-mobile-unit"> NPV</span></td>
+              </tr>
+              <tr className="pf-method-mobile-result">
+                <td colSpan={2}>
+                  <div className="pf-method-mobile-track" role="img" aria-label={meterLabel}>
+                    {!off && <span className="pf-method-mobile-fill" style={{ width: `${captured}%` }} />}
+                    {!off && gap > 0 && <span className="pf-method-mobile-gap" style={{ left: `${captured}%`, width: `${gap}%` }} />}
+                  </div>
+                  <div className="pf-method-mobile-meta">
+                    <span>{off ? (es ? 'otra cota' : 'other bound') : `${dec(captured, 1)}% ${es ? 'capturado' : 'captured'}`}</span>
+                    <span>{off ? (es ? 'no comparable' : 'not comparable') : `${dec(r.gapPct, 2)}% ${es ? 'brecha' : 'gap'}`}</span>
+                    <span>{fmtDuration(r.runtimeMs)}</span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>;
+        })}
+      </table>
     </div>
   );
 }
