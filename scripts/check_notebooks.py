@@ -689,6 +689,13 @@ def check_notebook(root: Path, lang: str, topic: str, name: str, nb: dict, pins:
             if RUNS_PIP.search(without_comments(code)):
                 findings.append(f"{rel}: anatomy: code cell {i} runs pip or conda: a notebook never runs pip itself (convention section 4); "
                                 "the Setup text shows the install command")
+            tree = parse_code(code)
+            if tree is not None:
+                for node in ast.walk(tree):
+                    if (isinstance(node, ast.IfExp) and isinstance(node.test, ast.Constant)
+                            and isinstance(node.test.value, bool)):
+                        findings.append(f"{rel}: anatomy: code cell {i} has a constant-condition conditional expression "
+                                        f"(`if {node.test.value} else`); remove the dead branch")
             for copied in sorted(defined_names(code) & engine):
                 findings.append(f"{rel}: engine: code cell {i} defines {copied!r}, which the pipeline's engine or oracle modules already define; "
                                 "import it instead of re-implementing it")

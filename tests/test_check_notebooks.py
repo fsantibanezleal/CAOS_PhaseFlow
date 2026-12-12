@@ -135,6 +135,22 @@ def test_a_clean_repository_passes(repo: Path) -> None:
     assert CHECK.form_findings(repo) == []
 
 
+def test_a_boolean_literal_ternary_in_notebook_code_is_found(repo: Path) -> None:
+    def add_dead_branch(doc: dict) -> None:
+        cell = next(c for c in doc["cells"] if c["cell_type"] == "code")
+        cell["source"] += "\nlabel = 'es' if True else 'en'"
+    edit(repo, "es", "01-basics/01-note.ipynb", add_dead_branch)
+    assert found(repo, "notebooks/es/01-basics/01-note.ipynb", "constant-condition conditional expression", "if True else")
+
+
+def test_ternary_text_in_a_comment_or_string_is_not_a_dead_branch(repo: Path) -> None:
+    def add_text_only(doc: dict) -> None:
+        cell = next(c for c in doc["cells"] if c["cell_type"] == "code")
+        cell["source"] += "\n# remove `label if True else fallback`\nmessage = 'label if False else fallback'"
+    edit(repo, "en", "01-basics/01-note.ipynb", add_text_only)
+    assert CHECK.form_findings(repo) == []
+
+
 def test_missing_layout_files_are_found(repo: Path) -> None:
     for rel in ("README.md", "requirements.txt", "en/README.md", "es/README.md"):
         saved = (repo / "notebooks" / rel).read_bytes()
