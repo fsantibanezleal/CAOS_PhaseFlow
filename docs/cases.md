@@ -61,6 +61,8 @@ remains an explicit compatibility alias) and only aggregate results are committe
 `scripts/check_artifacts.py` both fail if a non-redistributable case carries per-block data. Exactly one
 MineLib instance has its `.cpit` and `.pcpsp` model files reachable from a script (`newman1`, through the
 AMPL mirror); `zuck_small` and `kd` are reachable in UPIT form only, which is why their scenarios are
-declared. The licence text itself could not be read (the canonical site is behind an expired certificate and
+declared. The fetcher pins the mirror commits and checks SHA-256 for both downloads and existing cache files;
+these checks establish input identity and integrity, not permission to redistribute. The licence text itself
+could not be read (the canonical site is behind an expired certificate and
 a WAF challenge); a secondary summary says CC BY-SA 3.0 and is recorded as unverified, and the conservative
 rule stands until the text is in hand. See [data contract 04](data-contract/04_licences.md).

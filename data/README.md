@@ -14,9 +14,11 @@ and [`docs/architecture/05_precompute-pipeline.md`](../docs/architecture/05_prec
 | `derived/manifests/` | `<case>.json` per case plus the flat `index.json` | committed |
 | `demo/` | a small deterministic payload for the smoke test | committed |
 
-**The MineLib files are never redistributed.** Their licence does not permit it, so `raw/` is
-git-ignored, the artifact of a published instance carries no per-block data, and
-`scripts/check_artifacts.py` fails the build if one ever does.
+**The MineLib files are never redistributed.** Their licence does not permit it, so raw inputs are
+kept in the external `CAOS_DATA_ROOT/minelib/` cache and never committed. The fetcher pins immutable
+mirror commits and verifies a declared SHA-256 for both downloaded and cached files. This protects
+reproducibility and cache integrity; it does not change the data licence. A published-instance
+artifact carries no per-block data, and `scripts/check_artifacts.py` fails the build if one ever does.
 
 ## CONTRACT 1, ingestion
 

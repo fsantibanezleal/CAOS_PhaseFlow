@@ -40,10 +40,14 @@ mass fractions (percent / 100) and must be finite and in [0, 1]. Zuck Small publ
 tonnes and ore tonnes but **no grade**; value per tonne is not grade, so that case carries no grade field
 and everything grade-dependent is skipped with the reason recorded.
 
-**Reaching the files.** The canonical site is not fetchable from a script (expired certificate, WAF
+**Reaching and pinning the files.** The canonical site is not fetchable from a script (expired certificate, WAF
 challenge). `scripts/fetch_minelib.py` downloads `newman1` with its `.cpit` and `.pcpsp` from the AMPL
-mirror and `zuck_small` and `kd` in UPIT form from the whattle mirror, into the external data folder
-(`$CAOS_DATA_ROOT/minelib`; `$PHASEFLOW_DATA_DIR` remains an explicit compatibility alias).
+mirror at commit `a1a1ce5b234cbf470c8c8e098a114eb99247d304`, and `zuck_small` and `kd` in UPIT form
+from the whattle mirror at commit `0ea3009c2f8610a887d52f4098ca4f16534631e9`. The script checks each
+file against its declared SHA-256 both after download and before reusing a local cache entry. It stages
+downloads in the external data folder (`$CAOS_DATA_ROOT/minelib`; `$PHASEFLOW_DATA_DIR` remains an
+explicit compatibility alias) and moves them into place only after verification. See the
+[source-pinning design](../design/features/minelib-source-pinning/requirements.md) for the exact contract.
 
 ## 2. Seeded synthetic twins
 

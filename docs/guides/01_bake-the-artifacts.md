@@ -73,7 +73,7 @@ An academic download, never redistributed:
 python scripts/fetch_minelib.py --all
 ```
 
-They land in `$CAOS_DATA_ROOT/minelib` (an external machine data directory; set it before fetching). `PHASEFLOW_DATA_DIR` remains an explicit compatibility alias. The bake reads those files; CONTRACT 2 refuses to commit their per-block data. The external source directory is checked before generation.
+They land in `$CAOS_DATA_ROOT/minelib` (an external machine data directory; set it before fetching). `PHASEFLOW_DATA_DIR` remains an explicit compatibility alias. The fetcher pins upstream commits and verifies each file's SHA-256, including files already in the cache. A mismatch stops the fetch; it does not silently accept or overwrite that file. The bake reads those inputs; CONTRACT 2 refuses to commit their per-block data. The external source directory is checked before generation.
 
 ## After a release bake
 
