@@ -334,7 +334,7 @@ md(("The next cell rebuilds the selected-action prefix one decision at a time. B
              "median_tonnage_coverage = float(np.median([row['tonnage_coverage'] for row in synthetic]))\n" +
              "print({'policy': policy_summary, 'empty_schedules': empty_count, 'median_tonnage_coverage': median_tonnage_coverage, 'mean_paired_difference': float(paired.mean()), 'median_paired_difference': float(np.median(paired)), 'npv_interval': npv_ci, 'paired_interval': paired_ci})"),
         md(("### Interpreting the paired test figure\n\n" if english else "### Interpretación de la figura pareada\n\n") +
-           ("The left panel shows the distributions of policy and greedy normalized NPV on the same cases. The right panel plots the paired difference and its seed-cluster interval against zero. The interval can exclude zero even when the typical policy schedule is empty; read the mass at zero and coverage before calling the contrast useful." if english else "El panel izquierdo muestra distribuciones de NPV normalizado de política y greedy en los mismos casos. El derecho grafica la diferencia pareada y su intervalo por grupos de semillas frente a cero. El intervalo puede excluir cero aunque el plan típico esté vacío; revisa la masa en cero y la cobertura antes de llamar útil al contraste.")),
+           ("The left panel shows the distributions of policy and greedy normalized NPV on the same cases. The right panel places the paired mean difference on the horizontal axis, with its seed-cluster interval and a zero reference. The interval can exclude zero even when the typical policy schedule is empty; read the mass at zero and coverage before calling the contrast useful." if english else "El panel izquierdo muestra distribuciones de NPV normalizado de política y greedy en los mismos casos. El derecho ubica la diferencia media pareada en el eje horizontal, junto con su intervalo por grupos de semillas y la referencia cero. El intervalo puede excluir cero aunque el plan típico esté vacío; revisa la masa en cero y la cobertura antes de llamar útil al contraste.")),
         code(("# Plot paired values and their frozen seed-cluster interval.\n" if english else "# Grafica valores pareados y su intervalo congelado por grupos.\n") +
              "policy_npv = np.asarray([r['normalized_npv'] for r in synthetic])\ngreedy_npv = np.asarray([r['classical_normalized_npv'] for r in synthetic])\n" +
              "fig, axes = plt.subplots(1, 2, figsize=(10, 4), constrained_layout=True)\n" +
@@ -342,9 +342,9 @@ md(("The next cell rebuilds the selected-action prefix one decision at a time. B
               "axes[0].boxplot([greedy_npv, policy_npv], tick_labels=['Voraz', 'Frontera'], showmeans=True)\n") +
              "axes[0].axhline(0, color='#B84444', linewidth=1)\n" +
              ("axes[0].set(ylabel='Normalized NPV', title='Same 500 generated cases')\n" if english else "axes[0].set(ylabel='NPV normalizado', title='Mismos 500 casos generados')\n") +
-             "axes[1].errorbar([0], [paired.mean()], yerr=[[paired.mean()-paired_ci['lower']], [paired_ci['upper']-paired.mean()]], fmt='o', capsize=6, color='#176B87')\naxes[1].axhline(0, color='#B84444', linestyle='--')\n" +
-             ("axes[1].set(xlim=(-0.5, 0.5), ylabel='Frontier minus greedy', title='Seed-cluster 95% interval')\n" if english else "axes[1].set(xlim=(-0.5, 0.5), ylabel='Frontera menos voraz', title='Intervalo 95% por semilla')\n") +
-             "for ax in axes: ax.grid(axis='y', alpha=.25)\nplt.show()"),
+             "axes[1].errorbar([paired.mean()], [0], xerr=[[paired.mean()-paired_ci['lower']], [paired_ci['upper']-paired.mean()]], fmt='o', capsize=6, color='#176B87')\naxes[1].axvline(0, color='#B84444', linestyle='--')\n" +
+             ("axes[1].set(xlabel='Frontier minus greedy normalized NPV', title='Seed-cluster 95% interval', yticks=[])\n" if english else "axes[1].set(xlabel='NPV normalizado de frontera menos voraz', title='Intervalo 95% por semilla', yticks=[])\n") +
+             "interval_low = min(0.0, paired_ci['lower'])\ninterval_high = max(0.0, paired_ci['upper'])\ninterval_margin = max((interval_high - interval_low) * 0.12, 1e-6)\naxes[1].set_xlim(interval_low - interval_margin, interval_high + interval_margin)\naxes[0].grid(axis='y', alpha=.25)\naxes[1].grid(axis='x', alpha=.25)\nplt.show()"),
         md(("The box plot confirms the policy's mass at zero and exposes the greedy negative tail. The paired interval is positive, but its interpretation is limited by near-zero policy coverage. It is an objective contrast under one generator, not a production-rate or field-safety claim." if english else "El diagrama confirma la masa de la política en cero y muestra la cola negativa de greedy. El intervalo pareado es positivo, pero su interpretación queda limitada por la cobertura casi nula de la política. Es un contraste del objetivo bajo un generador, no una afirmación de producción ni seguridad en terreno.")),
         md(("## Comparison\n\n" if english else "## Comparación\n\n") + t["comparison"]),
         code(("# Count only paired product outcomes while preserving every failure row.\n" if english else "# Cuenta resultados de producto pareados y conserva todas las fallas.\n") +
@@ -374,19 +374,21 @@ md(("The next cell rebuilds the selected-action prefix one decision at a time. B
              "case_key = {row['case_id']: i + 1 for i, row in enumerate(supported)}\n" +
              "plot_rows = [\n" +
              "    (case_key[row['case_id']], row['case_id'],\n" +
+             "     row['source'],\n" +
              "     round(row['tonnage_coverage'], 3),\n" +
              "     round(row['npv'] / row['certified_bound'], 3))\n" +
              "    for row in supported\n" +
              "]\n" +
-             "print('Plot key: number, case ID, tonnage coverage, NPV / bound' if english else 'Clave: número, caso, cobertura de tonelaje, NPV / cota')\n" +
+             "print('Plot key: number, case ID, source, tonnage coverage, NPV / bound' if english else 'Clave: número, caso, fuente, cobertura de tonelaje, NPV / cota')\n" +
              "print(plot_rows)"),
-        md(("Each numbered point represents one of the eleven supported product cases. The horizontal coordinate is tonnage coverage; the vertical coordinate scales NPV by that case's certified bound. The table directly above maps each marker to its case and values. This scaling helps compare positions without claiming the cases share the same economics." if english else "Cada punto numerado representa uno de los once casos de producto soportados. El eje horizontal muestra cobertura de tonelaje; el vertical escala NPV por la cota certificada de cada caso. La tabla anterior vincula cada marcador con su caso y valores. La escala ayuda a comparar posiciones sin afirmar que los casos compartan la misma economía.")),
+        md(("Each numbered point represents one of the eleven supported product cases. The legend separates permitted MineLib aggregates from synthetic twins; the printed key maps each number to its source and values. The horizontal coordinate is tonnage coverage, and the vertical coordinate scales NPV by that case's certified bound. This scaling compares positions without claiming the cases share the same economics." if english else "Cada punto numerado representa uno de los once casos de producto soportados. La leyenda separa los agregados permitidos de MineLib de los gemelos sintéticos; la clave impresa vincula cada número con su fuente y valores. El eje horizontal muestra cobertura de tonelaje y el vertical escala NPV por la cota certificada del caso. La escala compara posiciones sin afirmar que los casos compartan la misma economía.")),
         code(("# Compare normalized value with coverage for supported cases only.\n" if english else "# Compara valor normalizado y cobertura solo en casos soportados.\n") +
              "fig, ax = plt.subplots(figsize=(9, 5), constrained_layout=True)\n" +
              "x = [row['tonnage_coverage'] for row in supported]\n" +
              "y = [row['npv'] / row['certified_bound'] for row in supported]\n" +
              "colors = ['#176B87' if row['source'] == 'licensed-minelib' else '#D79222' for row in supported]\n" +
              "ax.scatter(x, y, c=colors, s=55)\n" +
+             ("ax.scatter([], [], color='#176B87', label='MineLib aggregates')\nax.scatter([], [], color='#D79222', label='Synthetic twins')\nax.legend(title='Case source', frameon=False)\n" if english else "ax.scatter([], [], color='#176B87', label='Agregados MineLib')\nax.scatter([], [], color='#D79222', label='Gemelos sintéticos')\nax.legend(title='Fuente del caso', frameon=False)\n") +
              "for i, row in enumerate(supported, start=1):\n" +
              "    ax.annotate(str(i), (x[i-1], y[i-1]), xytext=(5, 5), textcoords='offset points', fontsize=8)\n" +
              ("ax.set(xlabel='Tonnage coverage', ylabel='NPV / certified CPIT bound', title='Supported schedules (n=11)')\n" if english else "ax.set(xlabel='Cobertura de tonelaje', ylabel='NPV / cota CPIT certificada', title='Planes soportados (n=11)')\n") +
