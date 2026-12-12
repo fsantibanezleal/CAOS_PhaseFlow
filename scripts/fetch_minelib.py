@@ -35,14 +35,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def external_path(path: Path) -> Path:
+    resolved = path.expanduser().resolve()
+    if resolved.is_relative_to(ROOT):
+        raise SystemExit("CAOS_DATA_ROOT/PHASEFLOW_DATA_DIR must resolve outside the product repository.")
+    return resolved
+
+
 def cache_root() -> Path:
     configured = os.environ.get("CAOS_DATA_ROOT") or os.environ.get("PHASEFLOW_DATA_DIR")
     if not configured:
         raise SystemExit("Set CAOS_DATA_ROOT to an external data directory before fetching MineLib inputs.")
-    root = Path(configured).expanduser().resolve()
-    if root.is_relative_to(ROOT):
-        raise SystemExit("CAOS_DATA_ROOT/PHASEFLOW_DATA_DIR must resolve outside the product repository.")
-    return root / "minelib"
+    return external_path(Path(configured)) / "minelib"
+
 
 @dataclass(frozen=True)
 class Source:
@@ -111,12 +116,12 @@ def fetch(instance: str) -> int:
         print(f"unknown instance {instance!r}; known: {sorted(SOURCES)}", file=sys.stderr)
         return 2
     source = SOURCES[instance]
-    out = cache_root() / instance
+    out = external_path(cache_root() / instance)
     out.mkdir(parents=True, exist_ok=True)
     print(f"  source revision {source.revision}")
     for ext, expected_sha256 in source.sha256.items():
         url = f"{source.base_url}/{source.revision}/{source.repository_path}/{instance}/{instance}.{ext}"
-        dest = out / f"{instance}.{ext}"
+        dest = external_path(out / f"{instance}.{ext}")
         if dest.exists():
             verify_file(dest, expected_sha256)
             print(f"  have verified {dest.name} ({dest.stat().st_size:,} bytes)")

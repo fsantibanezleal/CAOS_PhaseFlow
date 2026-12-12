@@ -91,8 +91,13 @@ def test_adversarial_download_digest_mismatch_leaves_no_file(tmp_path: Path, mon
     assert not list(out.iterdir())
 
 
-def test_adversarial_cache_root_refuses_product_repository(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_adversarial_cache_paths_must_resolve_external(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     monkeypatch.setenv("CAOS_DATA_ROOT", str(fetch_minelib.ROOT / "raw"))
 
     with pytest.raises(SystemExit, match="must resolve outside the product repository"):
         fetch_minelib.cache_root()
+    with pytest.raises(SystemExit, match="must resolve outside the product repository"):
+        fetch_minelib.external_path(fetch_minelib.ROOT / "raw" / "newman1")
+    assert fetch_minelib.external_path(tmp_path / "minelib" / "newman1").is_relative_to(tmp_path)
