@@ -33,6 +33,24 @@ MESSAGE = "run_notebooks: --check needs a temp root: pass --tmp DIR or set CAOS_
 REL = Path("notebooks") / "en" / "01-basics" / "01-note.ipynb"
 
 
+def test_check_comparison_ignores_only_labelled_runtime_values(tmp_path: Path) -> None:
+    def write(path: Path, seconds: str, objective: str = "237344.67") -> None:
+        doc = notebook()
+        doc["cells"][1]["cell_type"] = "code"
+        doc["cells"][1]["outputs"] = [{"output_type": "stream", "name": "stdout", "text": [
+            f"seconds: {seconds} | objective: {objective}\n",
+            f"segundos={seconds.replace('.', ',')} | objetivo: {objective}\n",
+        ]}]
+        path.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+
+    committed, fresh = tmp_path / "committed.ipynb", tmp_path / "fresh.ipynb"
+    write(committed, "1.286")
+    write(fresh, "1.645")
+    assert RUNNER.same_bytes(committed, fresh)
+    write(fresh, "1.645", objective="237344.68")
+    assert not RUNNER.same_bytes(committed, fresh), "stable scientific output must still match"
+
+
 def notebook(code: str = "# a cell\nprint(1)") -> dict:
     return {"cells": [{"cell_type": "markdown", "id": "a", "metadata": {}, "source": "# T"},
                       {"cell_type": "code", "id": "b", "metadata": {}, "source": code, "execution_count": None, "outputs": []}],
