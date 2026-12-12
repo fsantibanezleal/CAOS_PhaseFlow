@@ -6,7 +6,7 @@
 \usepackage{lmodern}
 \newcommand{\doctype}{Preprint}
 \newcommand{\docversion}{v0.01}
-\newcommand{\docdate}{6 December 2026}
+\newcommand{\docdate}{12 December 2026}
 \newcommand{\versiondoi}{10.5281/zenodo.24888484}
 \newcommand{\conceptdoi}{10.5281/zenodo.24888483}
 \newcommand{\docrepo}{github.com/fsantibanezleal/CAOS\_PhaseFlow}
@@ -355,26 +355,71 @@ Finally, NPV ratios are conditional on the value, discounting, resource, and pre
 The study's threshold of 0.90 is a descriptive convention for locating a lower tail, not a universal safety boundary. The warning model's misses show that these summaries cannot substitute for case-level review. With six independent evaluation seeds, the confidence interval remains conditional on this generator and these seeds. Evidence from conditioned deposits could change the interpretation and the title supported by a future analysis.
 
 \section{Reproducibility}
-The experiment is reconstructed from the repository revision, the seed and split manifests, the declared generator and feature contracts, the training configuration, and the case-level evaluation records. From the repository root, install \texttt{requirements-precompute.txt}, set the two external locations, and collect training data and fit the model with:
-\begin{quote}\footnotesize
-\texttt{export CAOS\_MODELS\_ROOT=<external-model-stage>}\\
-\texttt{export PHASEFLOW\_TRAIN\_CACHE=<external-training-cache>}\\
-\texttt{python scripts/train\_learned.py}
-\end{quote}
-Run the ablation study from the same frozen cache with:
-\begin{quote}\footnotesize\ttfamily\raggedright
-python scripts/run\_expected\_time\_ablations.py\\
---output-dir <external-ablation-dir>
-\end{quote}
-It writes \texttt{expected-time-ablations.json}. Render that record with:
-\begin{quote}\footnotesize\ttfamily\raggedright
-python scripts/render\_expected\_time\_ablations.py\\
---record <external-ablation-dir>/expected-time-ablations.json\\
---output manuscripts/bs1-expected-time-policy/generated\_ablations.tex
-\end{quote}
-Shared tables and figures are rebuilt with \texttt{python manuscripts/build\_artifacts.py --root .}. Training-only rows, model checkpoints, and the raw ablation record remain outside the public repository. The committed table records the raw JSON SHA-256 \texttt{9da3a73a\allowbreak 242c4fac\allowbreak 8f14fe4a\allowbreak f00f2930\allowbreak ac987f6c\allowbreak 004a33ba\allowbreak 438fee7a\allowbreak e7504a66}; without a retained copy matching this digest, the ablation numbers cannot be independently regenerated from the repository alone.
+The experiment's code and data snapshot is tied to PhaseFlow source revision \texttt{6960eef2\allowbreak 095a2779\allowbreak 59a5b9b6\allowbreak 3819dd77\allowbreak d4e18c52}. Its training and evaluation entry point is \path{scripts/train_learned.py}; the split seeds, archetypes, scenarios, dimensions, ensemble seeds, epoch count, and worker limit are declared there. Feature names and transformations are in \path{data-pipeline/pipeline/model/features.py}; case generation and schedule construction are in \path{scripts/train_learned.py} and \path{data-pipeline/pipeline/model/instances.py}.
 
-The comparison is deterministic conditional on its inputs, implementation, and solver/runtime behavior. Reproduction first validates source and artifact hashes, then reconstructs the training-only normalization, loads the frozen ensemble, replays the ordering, applies the same feasibility-preserving constructor, and recomputes schedule values. The paired comparator must use the identical case, scenario, horizon, resources, and discount convention. Missing licensed MineLib source is reported as unavailable rather than replaced; a run without that input cannot reproduce its result. Reproduction confirms a computational record, not generalization to a different deposit population.
+The pinned runtime uses \path{requirements-precompute.txt} and \path{requirements-dev.txt}.
+
+Initialize it with \path{scripts/local/01_init.ps1} on Windows or \path{scripts/local/01_init.sh} on POSIX.
+
+The Windows interpreter is \path{.venv-pipeline/Scripts/python.exe}. The POSIX interpreter is \path{.venv-pipeline/bin/python}.
+
+Training caches, licensed inputs, candidate models, and scratch stages remain outside the repository.
+
+The following PowerShell commands show the environment boundary and original training entry point. Replace the example locations with absolute external directories on the machine running the study:
+\begin{quote}\footnotesize
+\begin{verbatim}
+$env:CAOS_VENVS_ROOT = 'D:/_venvs'
+$env:CAOS_DATA_ROOT = 'D:/phaseflow-data'
+$env:CAOS_TEMP_ROOT = 'D:/phaseflow-temp'
+./scripts/local/01_init.ps1
+$env:CAOS_MODELS_ROOT = 'D:/phaseflow-model-candidate'
+$env:PHASEFLOW_TRAIN_CACHE = 'D:/phaseflow-train-cache'
+$python = '.venv-pipeline/Scripts/python.exe'
+& $python scripts/train_learned.py
+\end{verbatim}
+\end{quote}
+The POSIX equivalent is:
+\begin{quote}\footnotesize
+\begin{verbatim}
+export CAOS_VENVS_ROOT=/mnt/phaseflow/venvs
+export CAOS_DATA_ROOT=/mnt/phaseflow/data
+export CAOS_TEMP_ROOT=/mnt/phaseflow/scratch
+./scripts/local/01_init.sh
+export CAOS_MODELS_ROOT=/mnt/phaseflow/models
+export PHASEFLOW_TRAIN_CACHE=/mnt/phaseflow/train-cache
+python=.venv-pipeline/bin/python
+"$python" scripts/train_learned.py
+\end{verbatim}
+\end{quote}
+The training entry point collects the fixed train and selection-holdout splits; the separate warning-rule evaluation uses its own six-seed split. The licensed MineLib source must be present under \path{CAOS_DATA_ROOT} (or its documented compatibility location) for both real-case rows to be reproduced; without it, those cases must remain explicitly unavailable.
+
+The full ablation runner is \path{scripts/run_expected_time_ablations.py}; it consumes the training and selection caches and writes its record to an external output directory. The original caches and fitted ablation checkpoints remain external. To reproduce the published table from the committed case-level record without refitting or reopening the evaluation, use:
+\begin{quote}\footnotesize
+\begin{verbatim}
+& $python scripts/render_expected_time_ablations.py `
+    --record 'manuscripts/bs1-expected-time-policy/supplement/expected-time-ablations.json' `
+    --output 'D:/phaseflow-output/expected-time-ablations.tex'
+& $python manuscripts/build_artifacts.py --root .
+\end{verbatim}
+\end{quote}
+The POSIX table-reproduction commands are:
+\begin{quote}\footnotesize
+\begin{verbatim}
+"$python" scripts/render_expected_time_ablations.py \
+  --record manuscripts/bs1-expected-time-policy/supplement/expected-time-ablations.json \
+  --output /mnt/phaseflow/output/expected-time-ablations.tex
+"$python" manuscripts/build_artifacts.py --root .
+\end{verbatim}
+\end{quote}
+The renderer checks the exact frozen case keys and their metadata, candidate names, and the syntax of recorded source, cache, and model digests. It recomputes case summaries, deposit-seed means, and the 20{,}000-draw percentile interval using the declared bootstrap seed and procedure before writing the table. These checks validate the committed record and reproduce the aggregate LaTeX table; they do not re-hash external cache or model files, which remain unavailable in the repository, or refit the models.
+
+The supplementary file \path{expected-time-ablations.json} contains the 432 paired synthetic case ratios and the seed-cluster summaries used by the table. It is in the manuscript's \path{supplement} directory. Its SHA-256 is \texttt{9da3a73a\allowbreak 242c4fac\allowbreak 8f14fe4a\allowbreak f00f2930\allowbreak ac987f6c\allowbreak 004a33ba\allowbreak 438fee7a\allowbreak e7504a66}. The record includes no MineLib observations, block data, training rows, or candidate weights.
+
+Its contract fixes the six holdout seeds, four archetypes, candidate set, 432 case rows, and summary fields. The renderer recomputes the table statistics from those rows. Thus the published aggregate table and detailed case-ratio results can be independently verified from this repository.
+
+Recreating model predictions requires the external training caches and fitted checkpoints. That separate, more expensive computation is not needed to verify the reported table. No new fitting or evaluation is claimed by the commands above.
+
+For the committed product cases, the case index, manifests, and schedule traces are catalogued under \texttt{docs/contracts/catalog.md} and validated by \texttt{scripts/check\_artifacts.py}. Reproduction of those rows requires the same case, scenario, horizon, resource capacities, and discount convention; unavailable licensed MineLib inputs are reported as unavailable rather than replaced. A computational match confirms only the recorded setup and does not establish transfer to another deposit population.
 
 \section{Conclusions}
 The five-member expected-time policy produces feasible schedules and retains a median ratio of 0.9405 on the generated holdout. Its lower tail and archetype failures are part of the result. The appropriate use is a fast candidate that can be measured against exact ExTS or replaced by a conservative method when exact comparison is unavailable. Broader use requires additional conditioned datasets and independently specified operational constraints.

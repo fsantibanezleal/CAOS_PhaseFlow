@@ -58,7 +58,7 @@ def constraints_tex(schema: dict[str, Any]) -> str:
             continue
         value = schema[key]
         if key == "enum" and isinstance(value, list) and all(isinstance(item, str) for item in value):
-            rendered = ", ".join(rf"\path{{{item}}}" for item in value)
+            rendered = r",\allowbreak{} ".join(rf"\path{{{item}}}" for item in value)
         else:
             rendered = tex(json.dumps(value, ensure_ascii=False, separators=(",", ":")))
         parts.append(f"{key}: {rendered}")

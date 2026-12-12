@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "phaseflow.expected-time-ablations/v1",
+  "title": "PhaseFlow expected-time paired ablation evidence",
+  "description": "Synthetic deposit-disjoint case ratios and seed-cluster summaries for the nine declared ablation candidates. Contains no MineLib observations, block values, or model weights.",
+  "type": "object",
+  "properties": {
+    "schema": {"const": "phaseflow.expected-time-ablations/v1"},
+    "claim_boundary": {"const": "synthetic deposit-disjoint evaluation; two MineLib cases are not part of this ablation"},
+    "cache_sha256": {
+      "type": "object",
+      "properties": {
+        "train": {"$ref": "#/$defs/sha256"},
+        "holdout": {"$ref": "#/$defs/sha256"}
+      },
+      "required": ["train", "holdout"],
+      "additionalProperties": false
+    },
+    "baseline_model_sha256": {"$ref": "#/$defs/sha256"},
+    "candidate_model_sha256": {
+      "type": "object",
+      "properties": {
+        "full_ensemble": {"$ref": "#/$defs/sha256"},
+        "single_member_1": {"$ref": "#/$defs/sha256"},
+        "single_member_2": {"$ref": "#/$defs/sha256"},
+        "single_member_3": {"$ref": "#/$defs/sha256"},
+        "single_member_4": {"$ref": "#/$defs/sha256"},
+        "single_member_5": {"$ref": "#/$defs/sha256"},
+        "drop_predecessor_recurrence": {"$ref": "#/$defs/sha256"},
+        "drop_depth_grade_radial": {"$ref": "#/$defs/sha256"},
+        "half_deposit_seeds": {"$ref": "#/$defs/sha256"}
+      },
+      "required": ["full_ensemble", "single_member_1", "single_member_2", "single_member_3", "single_member_4", "single_member_5", "drop_predecessor_recurrence", "drop_depth_grade_radial", "half_deposit_seeds"],
+      "additionalProperties": false
+    },
+    "source_sha256": {
+      "type": "object",
+      "properties": {
+        "ablation_runner": {"$ref": "#/$defs/sha256"},
+        "training_program": {"$ref": "#/$defs/sha256"}
+      },
+      "required": ["ablation_runner", "training_program"],
+      "additionalProperties": false
+    },
+    "train_seeds": {"$ref": "#/$defs/twelveSeeds"},
+    "holdout_seeds": {
+      "type": "array",
+      "items": {"enum": [211, 223, 227, 229, 233, 239]},
+      "minItems": 6,
+      "maxItems": 6,
+      "uniqueItems": true
+    },
+    "member_seeds": {
+      "type": "array",
+      "items": {"enum": [17, 29, 41, 53, 67]},
+      "minItems": 5,
+      "maxItems": 5,
+      "uniqueItems": true
+    },
+    "model_configuration": {
+      "type": "object",
+      "properties": {
+        "hidden": {"type": "array", "items": {"type": "integer", "minimum": 1}, "minItems": 2, "maxItems": 2},
+        "epochs": {"type": "integer", "minimum": 1},
+        "batch": {"type": "integer", "minimum": 1},
+        "learning_rate": {"type": "number", "exclusiveMinimum": 0},
+        "failure_threshold": {"type": "number"}
+      },
+      "required": ["hidden", "epochs", "batch", "learning_rate", "failure_threshold"],
+      "additionalProperties": false
+    },
+    "candidate_feature_sets": {
+      "type": "object",
+      "properties": {
+        "full_ensemble": {"$ref": "#/$defs/featureSet"},
+        "single_member_1": {"$ref": "#/$defs/featureSet"},
+        "single_member_2": {"$ref": "#/$defs/featureSet"},
+        "single_member_3": {"$ref": "#/$defs/featureSet"},
+        "single_member_4": {"$ref": "#/$defs/featureSet"},
+        "single_member_5": {"$ref": "#/$defs/featureSet"},
+        "drop_predecessor_recurrence": {"$ref": "#/$defs/featureSet"},
+        "drop_depth_grade_radial": {"$ref": "#/$defs/featureSet"},
+        "half_deposit_seeds": {"$ref": "#/$defs/featureSet"}
+      },
+      "required": ["full_ensemble", "single_member_1", "single_member_2", "single_member_3", "single_member_4", "single_member_5", "drop_predecessor_recurrence", "drop_depth_grade_radial", "half_deposit_seeds"],
+      "additionalProperties": false
+    },
+    "results": {
+      "type": "object",
+      "properties": {
+        "full_ensemble": {"$ref": "#/$defs/summary"},
+        "single_member_1": {"$ref": "#/$defs/summary"},
+        "single_member_2": {"$ref": "#/$defs/summary"},
+        "single_member_3": {"$ref": "#/$defs/summary"},
+        "single_member_4": {"$ref": "#/$defs/summary"},
+        "single_member_5": {"$ref": "#/$defs/summary"},
+        "drop_predecessor_recurrence": {"$ref": "#/$defs/summary"},
+        "drop_depth_grade_radial": {"$ref": "#/$defs/summary"},
+        "half_deposit_seeds": {"$ref": "#/$defs/summary"},
+        "single_member_seed_mean": {"$ref": "#/$defs/memberMean"}
+      },
+      "required": ["full_ensemble", "single_member_1", "single_member_2", "single_member_3", "single_member_4", "single_member_5", "drop_predecessor_recurrence", "drop_depth_grade_radial", "half_deposit_seeds"],
+      "additionalProperties": false
+    },
+    "paired_case_ratios": {
+      "type": "object",
+      "patternProperties": {
+        "^train-(porphyry|vein|layered|core_halo)-(211|223|227|229|233|239)-(6|8|10|12)-(0\\.05|0\\.1|0\\.15|0\\.2)-(12x12x7|24x24x12)$": {"$ref": "#/$defs/case"}
+      },
+      "minProperties": 432,
+      "maxProperties": 432,
+      "additionalProperties": false
+    }
+  },
+  "required": ["schema", "claim_boundary", "cache_sha256", "baseline_model_sha256", "candidate_model_sha256", "source_sha256", "train_seeds", "holdout_seeds", "member_seeds", "model_configuration", "candidate_feature_sets", "results", "paired_case_ratios"],
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "twelveSeeds": {"type": "array", "items": {"enum": [101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157]}, "minItems": 12, "maxItems": 12, "uniqueItems": true},
+    "featureSet": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true},
+    "memberMean": {
+      "type": "object",
+      "properties": {
+        "members": {"type": "array", "items": {"enum": ["single_member_1", "single_member_2", "single_member_3", "single_member_4", "single_member_5"]}, "minItems": 5, "maxItems": 5, "uniqueItems": true},
+        "median_of_member_medians": {"type": "number"},
+        "member_median_range": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+        "mean_case_ratio_across_members": {"type": "number"}
+      },
+      "required": ["members", "median_of_member_medians", "member_median_range", "mean_case_ratio_across_members"],
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "cases": {"const": 432},
+        "deposit_seeds": {"const": 6},
+        "median": {"type": "number"},
+        "mean": {"type": "number"},
+        "p10": {"type": "number"},
+        "minimum": {"type": "number"},
+        "failure_count_below_0_90": {"type": "integer", "minimum": 0, "maximum": 432},
+        "failure_fraction_below_0_90": {"type": "number", "minimum": 0, "maximum": 1},
+        "deposit_seed_mean_ratios": {
+          "type": "object",
+          "patternProperties": {"^(211|223|227|229|233|239)$": {"type": "number"}},
+          "minProperties": 6,
+          "maxProperties": 6,
+          "additionalProperties": false
+        },
+        "deposit_seed_mean_sample_sd": {"type": ["number", "null"]},
+        "deposit_seed_mean_cluster_bootstrap_95_percentile_interval": {
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": ["cases", "deposit_seeds", "median", "mean", "p10", "minimum", "failure_count_below_0_90", "failure_fraction_below_0_90", "deposit_seed_mean_ratios", "deposit_seed_mean_sample_sd", "deposit_seed_mean_cluster_bootstrap_95_percentile_interval"],
+      "additionalProperties": false
+    },
+    "case": {
+      "type": "object",
+      "properties": {
+        "seed": {"enum": [211, 223, 227, 229, 233, 239]},
+        "archetype": {"enum": ["porphyry", "vein", "layered", "core_halo"]},
+        "n_blocks": {"enum": [1008, 6912]},
+        "periods": {"enum": [6, 8, 10, 12]},
+        "rate": {"enum": [0.05, 0.1, 0.15, 0.2]},
+        "ratios": {
+          "type": "object",
+          "properties": {
+            "full_ensemble": {"type": "number"},
+            "single_member_1": {"type": "number"},
+            "single_member_2": {"type": "number"},
+            "single_member_3": {"type": "number"},
+            "single_member_4": {"type": "number"},
+            "single_member_5": {"type": "number"},
+            "drop_predecessor_recurrence": {"type": "number"},
+            "drop_depth_grade_radial": {"type": "number"},
+            "half_deposit_seeds": {"type": "number"}
+          },
+          "required": ["full_ensemble", "single_member_1", "single_member_2", "single_member_3", "single_member_4", "single_member_5", "drop_predecessor_recurrence", "drop_depth_grade_radial", "half_deposit_seeds"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["seed", "archetype", "n_blocks", "periods", "rate", "ratios"],
+      "additionalProperties": false
+    }
+  }
+}

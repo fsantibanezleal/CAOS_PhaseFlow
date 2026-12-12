@@ -14,6 +14,7 @@ while every page still rendered.
 | 03 | [CONTRACT 2, the artifact](data-contract/03_trace-and-manifest.md) | the trace, manifest and index fields; the three enforcement mechanisms; reproducibility |
 | 04 | [licences](data-contract/04_licences.md) | what may be committed and shipped, and where the rule is enforced in code |
 | 05 | [model files](data-contract/05_model-files.md) | the learned lane's committed artifacts and the rules they obey |
+| 06 | [expected-time ablation supplement](contracts/expected-time-ablation-v1.md) | the published synthetic case ratios, provenance hashes, validation boundary, and redistribution terms |
 
 ## Units, everywhere
 

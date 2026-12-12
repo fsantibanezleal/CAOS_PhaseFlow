@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
-FIX = "python data-pipeline/run.py readiness"
+FIX = "python scripts/build_readiness.py"
 
 
 def custom_provider(root):
