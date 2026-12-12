@@ -1783,8 +1783,7 @@ def number_tokens(text: str) -> list[str]:
 
 
 def answer_matches(paragraph: str, outputs: str) -> tuple[bool, list[str]]:
-    """Whether a number the answer quotes agrees, to the precision it is written with, with a number an output shows. Years, lone digits,
-    version numbers and dates never count as the answer's numbers."""
+    """Whether every reported result in the answer agrees with a computed output. Years, lone digits, version numbers and dates are ignored."""
     quoted: list[str] = []
     for tok in number_tokens(paragraph):
         core = tok.strip().rstrip("% ")
@@ -1793,13 +1792,42 @@ def answer_matches(paragraph: str, outputs: str) -> tuple[bool, list[str]]:
         if re.fullmatch(r"[-+]?\d[eE][-+]?\d+", core):
             continue  # one significant digit and an exponent: any number of that order matches
         quoted.append(tok.strip())
-    shown = [v for tok in number_tokens(outputs) for v, _ in candidates(tok)]
+    clean_outputs = DATE.sub(" ", VERSION.sub(" ", outputs))
+    shown = list(NUMBER.finditer(clean_outputs))
+    unmatched: list[str] = []
     for tok in quoted:
-        for value, half in candidates(tok):
-            signed = tok.strip().startswith(("-", "+"))
-            if any(abs((o if signed else abs(o)) - (value if signed else abs(value))) <= half * (1 + 1e-9) + 1e-12 for o in shown):
-                return True, quoted
-    return False, quoted
+        answer_values = candidates(tok)
+        signed = tok.strip().startswith(("-", "+"))
+        matched = False
+        for item in shown:
+            output_token = item.group(0)
+            output_values = candidates(output_token)
+            for value, half in answer_values:
+                for output_value, _ in output_values:
+                    left = output_value if signed else abs(output_value)
+                    right = value if signed else abs(value)
+                    if abs(left - right) <= half * (1 + 1e-9) + 1e-12:
+                        matched = True
+                        break
+                    # A result may print a percentage as "gap %: 37.056" or
+                    # "change_pct=0.0706" rather than as a decimal fraction.
+                    context = clean_outputs[max(0, item.start() - 40):min(len(clean_outputs), item.end() + 16)].lower()
+                    labelled_percent = bool(re.search(r"%|pct|percent|porcentaje", context))
+                    if tok.strip().endswith("%") and not output_token.strip().endswith("%") and labelled_percent:
+                        points = value * 100
+                        point_half = half * 100
+                        left = output_value if signed else abs(output_value)
+                        right = points if signed else abs(points)
+                        if abs(left - right) <= point_half * (1 + 1e-9) + 1e-12:
+                            matched = True
+                            break
+                if matched:
+                    break
+            if matched:
+                break
+        if not matched:
+            unmatched.append(tok)
+    return bool(quoted) and not unmatched, unmatched or quoted
 
 
 def reading_findings(rel: str, r: Reading, bar: dict) -> list[str]:
