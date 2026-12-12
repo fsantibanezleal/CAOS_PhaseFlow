@@ -122,7 +122,6 @@ def unit_hint(path: str, schema: dict[str, Any]) -> str:
 
 
 def schema_fields(schema: dict[str, Any]) -> list[tuple[str, dict[str, Any], bool]]:
-    definitions = schema.get("$defs", schema.get("definitions", {}))
     fields: list[tuple[str, dict[str, Any], bool]] = []
 
     def resolve(node: dict[str, Any]) -> dict[str, Any]:

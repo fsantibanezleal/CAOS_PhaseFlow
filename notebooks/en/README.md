@@ -21,7 +21,7 @@ The topic has a level-3 lesson because the persisted destination-choice dossier 
 - 03-uncertainty/01-single-plan-risk.ipynb : level 1: build a deterministic plan, generate spatially correlated synthetic value realisations, and measure the fixed plan's exposure.
 - 03-uncertainty/02-compare-risk-aware-candidates.ipynb : level 2: score several package-generated plans on identical draws and compare expected return with lower-tail P10.
 - 03-uncertainty/03-replanning-across-realisations.ipynb : level 3: select one highest-mean fixed policy before observing outcomes, then re-solve every draw with restricted exact C-PIT[D] local search from that same incumbent and compare paired gains. This is deterministic scenario re-planning with a heuristic lower bound, not a two-stage stochastic integer program.
-- 03-uncertainty/04-learned-expected-time-ensemble.ipynb : level 4: inspect the expected-time ensemble policy, reproduce its schedule on a declared synthetic deposit, evaluate deposit-disjoint transfer, and interpret the failure tail and its guard.
+- 03-uncertainty/04-learned-expected-time-ensemble.ipynb : level 4: inspect the expected-time ensemble policy, reproduce its schedule on a declared synthetic deposit, validate the 432-case ablation record and regenerate its manuscript table, evaluate deposit-disjoint transfer, and interpret the failure tail and its guard.
 
 The level-3 lesson executes deterministic scenario re-planning as described in the persisted research, and compares it with fixed candidates on identical draws. It is explicitly a heuristic practice comparison, not two-stage stochastic integer programming or EVPI. The level-4 lesson covers proposed expected-time ensemble from the SDD and retains both the held-out median and failure tail.
 
