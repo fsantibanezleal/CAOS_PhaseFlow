@@ -34,6 +34,7 @@ import copy
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -50,6 +51,7 @@ KERNELSPEC = {"display_name": "Python 3", "language": "python", "name": "python3
 KEEP_NOTEBOOK_METADATA = ("kernelspec", "language_info", "caos")
 LANGS = ("en", "es")
 LAYOUT = "notebooks/<language>/<topic>/<notebook>.ipynb"
+RUNTIME_VALUE = re.compile(r"(?i)(\b(?:seconds|segundos)\s*[:=]\s*)[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)")
 
 
 def notebook_environment() -> Path:
@@ -172,8 +174,33 @@ def execute(src: Path, dest: Path) -> str | None:
 
 
 def same_bytes(a: Path, b: Path) -> bool:
-    """The two files hold the same bytes, line endings aside (a checkout may convert them)."""
-    return a.read_bytes().replace(b"\r\n", b"\n") == b.read_bytes().replace(b"\r\n", b"\n")
+    """Whether a fresh run matches committed results, ignoring only explicitly labelled wall-clock seconds.
+
+    Solver elapsed time is useful evidence to show readers, but varies by machine/load and is not a reproducible result. Keep the
+    measured value in the saved output while excluding that one volatile number from ``--check`` comparisons; all other output,
+    including objective, gap, node count and solver status, must still match.
+    """
+    def comparable(path: Path) -> bytes:
+        raw = path.read_bytes().replace(b"\r\n", b"\n")
+        try:
+            doc = json.loads(raw)
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            return raw
+        for cell in doc.get("cells", []):
+            if cell.get("cell_type") != "code":
+                continue
+            for output in cell.get("outputs", []):
+                if output.get("output_type") != "stream":
+                    continue
+                value = output.get("text")
+                if isinstance(value, list):
+                    output["text"] = [RUNTIME_VALUE.sub(r"\1<RUNTIME>", part) if isinstance(part, str) else part for part in value]
+                elif isinstance(value, str):
+                    output["text"] = RUNTIME_VALUE.sub(r"\1<RUNTIME>", value)
+        stable = json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
+        return stable.encode("utf-8")
+
+    return comparable(a) == comparable(b)
 
 
 def method_problems() -> list[str]:
