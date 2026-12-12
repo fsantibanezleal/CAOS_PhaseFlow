@@ -25,6 +25,8 @@ different kind of mistake.
 - `scripts/fetch_minelib.py` downloads into an external machine data folder configured by `CAOS_DATA_ROOT`
   (or the explicit `PHASEFLOW_DATA_DIR` compatibility alias), and
   never into a committed path.
+- The download URLs pin reviewed upstream commits and verify SHA-256 for every source file, including
+  cached files. This verifies identity and integrity; it does not grant redistribution rights.
 - `data-pipeline/pipeline/core/trace.py` writes `periodOfBlock` and `blocks` only for synthetic instances.
 - `pipeline.py::_validate` and `scripts/check_artifacts.py` fail on the NEGATIVE clause: a case whose
   manifest says it is not redistributable must not carry per-block data.

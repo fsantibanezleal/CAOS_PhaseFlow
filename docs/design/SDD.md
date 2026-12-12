@@ -48,7 +48,8 @@ UNVERIFIED: no claim is made about a universal distribution of mine-block sizes 
 
 | Boundary | Contract | Gate |
 |---|---|---|
-| Input files | `oreblocks` reads `.cpit`, `.pcpsp`, `.prec` and block models; `pipeline/io/contract.py` validates dimensions, sentinels, capacities and precedence | Python pipeline tests and ingest report in every trace |
+| Input files | `oreblocks` reads `.cpit`, `.pcpsp`, `.prec` and block models; `scripts/fetch_minelib.py` pins each mirror commit and checks each external cached/downloaded file against SHA-256; `pipeline/io/contract.py` validates dimensions, sentinels, capacities and precedence | `tests/test_fetch_minelib.py`, Python pipeline tests, artifact guard and ingest report in every trace |
+| MineLib source cache | Upstream commit, repository-relative path, file SHA-256, external-cache boundary, and fail-closed behavior are specified in the [feature design](features/minelib-source-pinning/requirements.md) | [validation record](features/minelib-source-pinning/validation.md); `tests/test_fetch_minelib.py`; external cache smoke check |
 | Trace | `phaseflow.schedule-trace/v1`; `pipeline/core/trace.py` produces; `frontend/src/lib/contract.types.ts` mirrors | `scripts/check_artifacts.py`; frontend contract tests |
 | Manifest | `phaseflow.manifest/v1`; one case record for engine pins, declared scenario, gate, controls, scoreboard and artifact byte count | `scripts/check_artifacts.py`, `scripts/check_readme_numbers.py` |
 | Index | `phaseflow.index/v1`; exactly one default and one entry per committed case | `scripts/check_artifacts.py` |
