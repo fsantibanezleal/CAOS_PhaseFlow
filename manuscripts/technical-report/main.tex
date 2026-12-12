@@ -187,14 +187,25 @@ Solver comparisons carry computational limits. A windowed MILP or neighborhood r
 
 The quantitative statements here are derived from the committed case traces, synthetic study files, and generated tables. Those links make each value traceable to its computational source, but they do not turn six independent deposit seeds into evidence about a population of operating mines. When the case results change, the tables, figures, uncertainty summaries, title, and abstract must be recomputed together; no old aggregate should be carried forward as if it described new inputs. The warning rule's independently measured misses remain part of the current evidence and should not be hidden by a later model update.
 \section{Reproducibility}
-Source code, automated validations, model files, derived traces, notebooks, and data contracts are maintained at \href{https://github.com/fsantibanezleal/CAOS_PhaseFlow}{CAOS PhaseFlow}. The numerical baseline in this report is the committed \texttt{0.12.000} case index at \path{data/derived/manifests/index.json}; the version-consistent all-method bake was committed at source commit \href{https://github.com/fsantibanezleal/CAOS_PhaseFlow/commit/15caab8c27b3c4007109bbf3c3a544666b5bd5c0}{\texttt{15caab8c27b3c4007109bbf3c3a544666b5bd5c0}}. Each case's method outcomes are in \path{data/derived/<case-id>/trace.json}. The synthetic study configuration, split seeds, feature definitions and training report are identified in \path{docs/design/SDD.md}, \path{models/expected-time.json} and \path{models/training-report.json}. MineLib block files are not redistributed; obtain them under their source terms and configure an external data directory. The committed aggregates permit inspection of the reported benchmark but do not reconstruct restricted per-block instances.
+Source code, automated validations, model files, derived traces, notebooks, and data contracts are maintained at \href{https://github.com/fsantibanezleal/CAOS_PhaseFlow}{CAOS PhaseFlow}. The numerical baseline in this report is the committed \texttt{0.12.000} case index at \path{data/derived/manifests/index.json}. Its version-consistent all-method trace bake is bound to source commit \href{https://github.com/fsantibanezleal/CAOS_PhaseFlow/commit/15caab8c27b3c4007109bbf3c3a544666b5bd5c0}{\texttt{15caab8c27b3c4007109bbf3c3a544666b5bd5c0}}; each case's method outcomes are in \path{data/derived/<case-id>/trace.json}. The synthetic study configuration, split seeds, feature definitions and training report are identified in \path{docs/design/SDD.md}, \path{models/expected-time.json} and \path{models/training-report.json}. The local workflow requires Python 3.12 or newer and reads pinned dependencies from \path{requirements-precompute.txt} and \path{requirements-dev.txt}; these include NumPy 2.5.1 and OreBlocks 0.6.6. MineLib block files are not redistributed; obtain them under their source terms and configure an external data directory. The committed aggregates permit inspection of the reported benchmark but do not reconstruct restricted per-block instances.
 
-From the repository root, run \texttt{python manuscripts/build\_contract\_reference.py --root .} to rebuild the contract tables, \texttt{python manuscripts/build\_artifacts.py --root .} to rebuild shared figures and numeric tables, and \texttt{python scripts/build\_frontier\_manuscript\_table.py --root .} to rebuild the test and product-case summary. To regenerate the baseline case traces, check out the source commit above, configure the pinned pipeline environment and external data root, then run the following command, continuing its arguments on the next display line:
+From the repository root, run \texttt{python manuscripts/build\_contract\_reference.py --root .} to rebuild the contract tables, \texttt{python manuscripts/build\_artifacts.py --root .} to rebuild shared figures and numeric tables, and \texttt{python scripts/build\_frontier\_manuscript\_table.py --root .} to rebuild the synthetic-test and product-case summary from committed evidence. These commands do not run a solver or alter the case traces.
+
+To regenerate all thirteen cases from source, configure three absolute directories outside the checkout. The Windows PowerShell sequence below initializes the pinned environment and creates a source-bound external candidate through the same producer workflow used for a full bake; the Bash wrapper accepts the same variables and arguments. \path{CAOS\_DATA\_ROOT/minelib} must contain the MineLib files permitted for local use.
+\begin{quote}\footnotesize
+\texttt{\$env:CAOS\_VENVS\_ROOT = '<external-venvs>'}\\
+\texttt{\$env:CAOS\_TEMP\_ROOT = '<external-scratch>'}\\
+\texttt{\$env:CAOS\_DATA\_ROOT = '<external-data>'}\\
+\texttt{python scripts/local/workflow.py init --install}\\
+\texttt{python scripts/local/workflow.py generate}
+\end{quote}
+The equivalent product wrappers are \path{scripts/local/01\_init.ps1 -Install} and \path{scripts/local/02\_generate-data.ps1}; their Bash forms are \path{scripts/local/01\_init.sh --install} and \path{scripts/local/02\_generate-data.sh}. The case runner invoked inside that workflow is:
 \begin{quote}\footnotesize
 \texttt{python data-pipeline/run.py all --learned}\\
-\texttt{--jobs 3 --output <external-stage>/data/derived}
+\texttt{--jobs 3 --output <external-derived-root>}
 \end{quote}
-The product-case summary is also checked against the current version-consistent trace bake by \texttt{python scripts/reconcile\_frontier\_summary\_with\_traces.py --check}. This read-only check matches all thirteen case statuses, stored assignment counts, objective/bound/gap/runtime fields, and 110 paired method rows; it does not run a solver or reopen an evaluation. The digest assigned to an earlier amended evaluation artifact remains unauthenticated: its file, exact timestamp, and two historical trace digests were not recovered. The results reported here rely on the current committed 0.12.000 traces; they do not depend on that unavailable historical artifact.
+The staged workflow also trains the models, measures the independent guard, creates browser-parity fixtures and preview-timing results, and validates the complete candidate. Generation is deterministic for fixed seeds and inputs, but its solver workload is substantial and measured runtime varies by machine. This command creates a candidate; it does not replace the committed evidence until the staged artifact and provenance checks pass.
+The product-case summary is also checked against the current trace bake by \texttt{python scripts/reconcile\_frontier\_summary\_with\_traces.py --check}. This read-only check matches all thirteen case statuses, stored assignment counts, objective values, bounds, gaps, runtimes, and 110 paired method rows; it does not run a solver or reopen an evaluation. The digest assigned to an earlier amended evaluation artifact remains unauthenticated: its file, exact timestamp, and two historical trace digests were not recovered. The results reported here rely on the current committed 0.12.000 traces; they do not depend on that unavailable historical artifact.
 Validate that external tree with:
 \begin{quote}\footnotesize
 \texttt{python scripts/check\_artifacts.py}\\
@@ -208,13 +219,13 @@ This bake is compute-intensive and requires licensed MineLib source files for th
 \end{quote}
 The build manifest records SHA-256 digests for each source and generated output used by the shared tables and figures. The commands reproduce public derived summaries when their recorded inputs are available; they do not reproduce licensed source data or external model checkpoints.
 
-The expected-time ablations use the frozen deposit-disjoint training and holdout cache. After preparing the pinned precompute environment and external model/cache directories, run:
-\begin{quote}\scriptsize
-\texttt{export CAOS\_MODELS\_ROOT=<external-model-stage>}\\
-\texttt{export PHASEFLOW\_TRAIN\_CACHE=<external-training-cache>}\\
+The expected-time ablations use the frozen deposit-disjoint training and holdout cache. On PowerShell, after initializing the pinned precompute environment, set separate external model, cache and output directories and run:
+\begin{quote}\footnotesize
+\texttt{\$env:CAOS\_MODELS\_ROOT = '<external-model-stage>'}\\
+\texttt{\$env:PHASEFLOW\_TRAIN\_CACHE = '<external-training-cache>'}\\
 \texttt{python scripts/train\_learned.py}\\
-\texttt{python scripts/run\_expected\_time\_ablations.py}\\
-\texttt{--output-dir <external-ablation-dir>}
+\texttt{python scripts/run\_expected\_time\_ablations.py --cache-dir \$env:PHASEFLOW\_TRAIN\_CACHE}\\
+\texttt{--output-dir '<external-ablation-dir>'}
 \end{quote}
 Render the validated output record into the paper table with:
 \begin{quote}\footnotesize
