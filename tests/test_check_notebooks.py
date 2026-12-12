@@ -1299,6 +1299,22 @@ def test_nb058_the_answer_quotes_a_number_that_an_output_shows(bar_root: Path) -
     assert bar_of(bar_root, bar_doc("es", 2, answer_text="El total fue de 42,5 en la corrida."), "es") == []
 
 
+def test_nb058_a_correct_value_does_not_hide_a_stale_value(bar_root: Path) -> None:
+    doc = bar_doc("en", 2, answer_text="The total was 42.5 and the gap was 8.0%.")
+    for c in doc["cells"]:
+        if c["cell_type"] == "code" and c["outputs"] and "total 42.5" in "".join(c["outputs"][0].get("text", "")):
+            c["outputs"][0]["text"] = "computed total 42.5; gap %=7.5\n"
+    only(bar_of(bar_root, doc), "quotes no number that appears in an output", "8.0%")
+
+
+def test_nb058_a_percent_output_can_be_reported_in_fraction_or_percent_units(bar_root: Path) -> None:
+    doc = bar_doc("en", 2, answer_text="The total was 42.5 and the gap was 7.5%.")
+    for c in doc["cells"]:
+        if c["cell_type"] == "code" and c["outputs"] and "total 42.5" in "".join(c["outputs"][0].get("text", "")):
+            c["outputs"][0]["text"] = "computed total 42.5; gap %=7.5\n"
+    assert bar_of(bar_root, doc) == []
+
+
 def test_spanish_reader_metadata_does_not_leak_english_labels_or_time_units(bar_root: Path) -> None:
     es = bar_doc("es", 2)
     assert bar_of(bar_root, es, "es") == []
