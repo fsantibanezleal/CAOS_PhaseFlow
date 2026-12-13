@@ -292,26 +292,26 @@ Table~\ref{tab:contract-schedule-trace} lists the versioned fields and structura
 \texttt{ensemble.\allowbreak{}replanning\allowbreak{}Settings.\allowbreak{}node\allowbreak{}Limit\allowbreak{}Per\allowbreak{}Neighborhood} & integer & no & count & no additional range declared \\
 \texttt{ensemble.\allowbreak{}replanning\allowbreak{}Settings.\allowbreak{}seed\allowbreak{}Base} & integer & yes & integer seed identifier & no additional range declared \\
 \texttt{ensemble.\allowbreak{}replanning\allowbreak{}Note} & string & no & not applicable & no additional range declared \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts} & array & no & not applicable & no additional range declared \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[]} & object & no & not applicable & no additional range declared \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}realisation} & integer & yes & count & minimum: 0 \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}certified\allowbreak{}Optimal} & boolean & yes & not applicable & no additional range declared \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}requested\allowbreak{}Rounds} & integer & yes & count & minimum: 0 \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}attempted\allowbreak{}Rounds} & integer & yes & count & minimum: 0 \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}skipped\allowbreak{}Rounds} & integer & yes & count & minimum: 0 \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods} & array & yes & not applicable & no additional range declared \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[]} & object & no & not applicable & no additional range declared \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}round} & integer & yes & count & minimum: 1 \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}backend} & string & yes & not applicable & no additional range declared \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}status} & string & yes & not applicable & no additional range declared \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}seconds} & number & yes & seconds & minimum: 0 \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}nodes} & integer or null & yes & count & minimum: 0 \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}mip\allowbreak{}Gap} & number or null & no & dimensionless ratio or percentage as named & no additional range declared \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}incumbent\allowbreak{}Npv} & number or null & no & case economic unit & no additional range declared \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}upper\allowbreak{}Bound\allowbreak{}Npv} & number or null & no & case economic unit & no additional range declared \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}used\allowbreak{}Start} & boolean & yes & not applicable & no additional range declared \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}improved} & boolean & yes & not applicable & no additional range declared \\
-\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}certified\allowbreak{}Optimal} & boolean & yes & not applicable & no additional range declared \\
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts} & array & no & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[]} & object & no & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}realisation} & integer & yes & count & minimum: 0 \\ % voice-ok: literal schema field identifier
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}certified\allowbreak{}Optimal} & boolean & yes & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}requested\allowbreak{}Rounds} & integer & yes & count & minimum: 0 \\ % voice-ok: literal schema field identifier
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}attempted\allowbreak{}Rounds} & integer & yes & count & minimum: 0 \\ % voice-ok: literal schema field identifier
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}skipped\allowbreak{}Rounds} & integer & yes & count & minimum: 0 \\ % voice-ok: literal schema field identifier
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods} & array & yes & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[]} & object & no & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}round} & integer & yes & count & minimum: 1 \\ % voice-ok: literal schema field identifier
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}backend} & string & yes & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}status} & string & yes & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}seconds} & number & yes & seconds & minimum: 0 \\ % voice-ok: literal schema field identifier
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}nodes} & integer or null & yes & count & minimum: 0 \\ % voice-ok: literal schema field identifier
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}mip\allowbreak{}Gap} & number or null & no & dimensionless ratio or percentage as named & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}incumbent\allowbreak{}Npv} & number or null & no & case economic unit & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}upper\allowbreak{}Bound\allowbreak{}Npv} & number or null & no & case economic unit & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}used\allowbreak{}Start} & boolean & yes & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}improved} & boolean & yes & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{ensemble.\allowbreak{}replanning\allowbreak{}Receipts[].\allowbreak{}neighborhoods[].\allowbreak{}certified\allowbreak{}Optimal} & boolean & yes & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
 \texttt{ensemble.\allowbreak{}note} & string & no & not applicable & no additional range declared \\
 \texttt{learned} & object & no & not applicable & no additional range declared \\
 \texttt{learned.\allowbreak{}expected\allowbreak{}Time} & object & no & not applicable & no additional range declared \\
@@ -369,34 +369,34 @@ Table~\ref{tab:contract-schedule-trace} lists the versioned fields and structura
 \texttt{methods[].\allowbreak{}period\allowbreak{}Of\allowbreak{}Block} & array & no & not applicable & no additional range declared \\
 \texttt{methods[].\allowbreak{}period\allowbreak{}Of\allowbreak{}Block[]} & integer & no & planning-period index or count & no additional range declared \\
 \texttt{methods[].\allowbreak{}extra} & object & no & not applicable & no additional range declared \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt} & object & no & not applicable & no additional range declared \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}requested\allowbreak{}Rounds} & integer & yes & count & minimum: 0 \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}attempted\allowbreak{}Rounds} & integer & yes & count & minimum: 0 \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}skipped\allowbreak{}Rounds} & integer & yes & count & minimum: 0 \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}mip\allowbreak{}Gap\allowbreak{}Target} & number & yes & dimensionless ratio or percentage as named & minimum: 0 \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}time\allowbreak{}Limit\allowbreak{}Seconds} & number or null & no & time; unit follows field suffix or description & no additional range declared \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}node\allowbreak{}Limit} & integer or null & yes & numeric field; unit is not declared by this schema & minimum: 0 \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}certified\allowbreak{}Optimal} & boolean & yes & not applicable & no additional range declared \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods} & array & yes & not applicable & no additional range declared \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[]} & object & no & not applicable & no additional range declared \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}round} & integer & yes & count & minimum: 1 \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}backend} & string & yes & not applicable & no additional range declared \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}status} & string & yes & not applicable & no additional range declared \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}seconds} & number & yes & seconds & minimum: 0 \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}nodes} & integer or null & yes & count & minimum: 0 \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}mip\allowbreak{}Gap} & number or null & no & dimensionless ratio or percentage as named & no additional range declared \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}incumbent\allowbreak{}Npv} & number or null & no & case economic unit & no additional range declared \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}upper\allowbreak{}Bound\allowbreak{}Npv} & number or null & no & case economic unit & no additional range declared \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}used\allowbreak{}Start} & boolean & yes & not applicable & no additional range declared \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}improved} & boolean & yes & not applicable & no additional range declared \\
-\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}certified\allowbreak{}Optimal} & boolean & yes & not applicable & no additional range declared \\
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt} & object & no & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}requested\allowbreak{}Rounds} & integer & yes & count & minimum: 0 \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}attempted\allowbreak{}Rounds} & integer & yes & count & minimum: 0 \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}skipped\allowbreak{}Rounds} & integer & yes & count & minimum: 0 \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}mip\allowbreak{}Gap\allowbreak{}Target} & number & yes & dimensionless ratio or percentage as named & minimum: 0 \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}time\allowbreak{}Limit\allowbreak{}Seconds} & number or null & no & time; unit follows field suffix or description & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}node\allowbreak{}Limit} & integer or null & yes & numeric field; unit is not declared by this schema & minimum: 0 \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}certified\allowbreak{}Optimal} & boolean & yes & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods} & array & yes & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[]} & object & no & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}round} & integer & yes & count & minimum: 1 \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}backend} & string & yes & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}status} & string & yes & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}seconds} & number & yes & seconds & minimum: 0 \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}nodes} & integer or null & yes & count & minimum: 0 \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}mip\allowbreak{}Gap} & number or null & no & dimensionless ratio or percentage as named & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}incumbent\allowbreak{}Npv} & number or null & no & case economic unit & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}upper\allowbreak{}Bound\allowbreak{}Npv} & number or null & no & case economic unit & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}used\allowbreak{}Start} & boolean & yes & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}improved} & boolean & yes & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{methods[].\allowbreak{}extra.\allowbreak{}local\allowbreak{}Search\allowbreak{}Receipt.\allowbreak{}neighborhoods[].\allowbreak{}certified\allowbreak{}Optimal} & boolean & yes & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
 \texttt{frontier\allowbreak{}Policy} & JSON value & no & numeric field; unit is not declared by this schema & no additional range declared \\
 \texttt{frontier\allowbreak{}Policy.\allowbreak{}(one\allowbreak{}Of 1)} & object & no & not applicable & no additional range declared \\
 \texttt{frontier\allowbreak{}Policy.\allowbreak{}(one\allowbreak{}Of 1).\allowbreak{}status} & enum & yes & not applicable & enum: \path{complete},\allowbreak{} \path{partial} \\
 \texttt{frontier\allowbreak{}Policy.\allowbreak{}(one\allowbreak{}Of 1).\allowbreak{}source} & string & yes & not applicable & min length: 1 \\
 \texttt{frontier\allowbreak{}Policy.\allowbreak{}(one\allowbreak{}Of 1).\allowbreak{}training\allowbreak{}Source\allowbreak{}Commit} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{40\}\$ \\
 \texttt{frontier\allowbreak{}Policy.\allowbreak{}(one\allowbreak{}Of 1).\allowbreak{}evaluation\allowbreak{}Source\allowbreak{}Commit} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{40\}\$ \\
-\texttt{frontier\allowbreak{}Policy.\allowbreak{}(one\allowbreak{}Of 1).\allowbreak{}training\allowbreak{}Receipt\allowbreak{}Sha256} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
+\texttt{frontier\allowbreak{}Policy.\allowbreak{}(one\allowbreak{}Of 1).\allowbreak{}training\allowbreak{}Receipt\allowbreak{}Sha256} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\ % voice-ok: literal schema field identifier
 \texttt{frontier\allowbreak{}Policy.\allowbreak{}(one\allowbreak{}Of 1).\allowbreak{}feature\allowbreak{}Contract\allowbreak{}Sha256} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
 \texttt{frontier\allowbreak{}Policy.\allowbreak{}(one\allowbreak{}Of 1).\allowbreak{}checkpoint\allowbreak{}Sha256} & array & yes & not applicable & min items: 5; max items: 5 \\
 \texttt{frontier\allowbreak{}Policy.\allowbreak{}(one\allowbreak{}Of 1).\allowbreak{}checkpoint\allowbreak{}Sha256[]} & string & no & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
@@ -486,14 +486,14 @@ Table~\ref{tab:contract-frontier-summary-reconciliation} lists the versioned fie
 \texttt{method} & constant & yes & not applicable & const: "read-only comparison of saved summary rows with the current committed traces" \\
 \texttt{product\_\allowbreak{}version} & string & yes & not applicable & pattern: \textasciicircum{}[0-9]+\textbackslash{}.[0-9]\{2\}\textbackslash{}.[0-9]\{3\}\$ \\
 \texttt{evaluation\_\allowbreak{}source\_\allowbreak{}commit} & string & yes & not applicable & pattern: \textasciicircum{}[a-f0-9]\{40\}\$ \\
-\texttt{release\_\allowbreak{}receipt\_\allowbreak{}sha256} & string & yes & not applicable & pattern: \textasciicircum{}[a-f0-9]\{64\}\$ \\
+\texttt{release\_\allowbreak{}receipt\_\allowbreak{}sha256} & string & yes & not applicable & pattern: \textasciicircum{}[a-f0-9]\{64\}\$ \\ % voice-ok: literal schema field identifier
 \texttt{case\_\allowbreak{}index\_\allowbreak{}identity\_\allowbreak{}sha256} & string & yes & not applicable & pattern: \textasciicircum{}[a-f0-9]\{64\}\$ \\
 \texttt{case\_\allowbreak{}index\_\allowbreak{}file\_\allowbreak{}sha256} & string & yes & not applicable & pattern: \textasciicircum{}[a-f0-9]\{64\}\$ \\
 \texttt{summary\_\allowbreak{}sha256} & string & yes & not applicable & pattern: \textasciicircum{}[a-f0-9]\{64\}\$ \\
-\texttt{historical\_\allowbreak{}amended\_\allowbreak{}receipt} & object & yes & not applicable & no additional range declared \\
-\texttt{historical\_\allowbreak{}amended\_\allowbreak{}receipt.\allowbreak{}declared\_\allowbreak{}sha256} & string & yes & not applicable & pattern: \textasciicircum{}[a-f0-9]\{64\}\$ \\
-\texttt{historical\_\allowbreak{}amended\_\allowbreak{}receipt.\allowbreak{}authenticated} & constant & yes & not applicable & const: false \\
-\texttt{historical\_\allowbreak{}amended\_\allowbreak{}receipt.\allowbreak{}note} & string & yes & not applicable & min length: 1 \\
+\texttt{historical\_\allowbreak{}amended\_\allowbreak{}receipt} & object & yes & not applicable & no additional range declared \\ % voice-ok: literal schema field identifier
+\texttt{historical\_\allowbreak{}amended\_\allowbreak{}receipt.\allowbreak{}declared\_\allowbreak{}sha256} & string & yes & not applicable & pattern: \textasciicircum{}[a-f0-9]\{64\}\$ \\ % voice-ok: literal schema field identifier
+\texttt{historical\_\allowbreak{}amended\_\allowbreak{}receipt.\allowbreak{}authenticated} & constant & yes & not applicable & const: false \\ % voice-ok: literal schema field identifier
+\texttt{historical\_\allowbreak{}amended\_\allowbreak{}receipt.\allowbreak{}note} & string & yes & not applicable & min length: 1 \\ % voice-ok: literal schema field identifier
 \texttt{cases} & array & yes & not applicable & min items: 13; max items: 13 \\
 \texttt{cases[]} & JSON value & no & numeric field; unit is not declared by this schema & no additional range declared \\
 \texttt{cases[].\allowbreak{}(one\allowbreak{}Of 1)} & object & no & not applicable & no additional range declared \\

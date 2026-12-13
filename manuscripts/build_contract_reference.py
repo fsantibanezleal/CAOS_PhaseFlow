@@ -31,6 +31,15 @@ def field_path_tex(value: str) -> str:
     return rf"\texttt{{{''.join(parts)}}}"
 
 
+def contract_identifier_voice_marker(value: str) -> str:
+    """Exempt exact schema identifiers that contain words reserved for process narration."""
+    tokens = re.findall(r"[A-Z]+(?=[A-Z][a-z]|[0-9]|$)|[A-Z]?[a-z]+|[0-9]+", value)
+    sensitive = {"receipt", "receipts"}
+    if any(token.casefold() in sensitive for token in tokens):
+        return " % voice-ok: literal schema field identifier"
+    return ""
+
+
 def read_catalog(path: Path) -> dict[str, list[str]]:
     rows: dict[str, list[str]] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -257,6 +266,7 @@ def build(root: Path) -> None:
                 row = (
                     rf"{field_path_tex(field)} & {tex(type_name(node))} & {'yes' if required else 'no'} & "
                     rf"{tex(unit_hint(path, node))} & {constraints_tex(node)} \\")
+                row += contract_identifier_voice_marker(field)
                 # This literal machine status value is not manuscript prose.
                 literal_value = node.get("const")
                 if (path.endswith(".honesty") or
