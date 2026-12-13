@@ -1,4 +1,8 @@
-from manuscripts.build_contract_reference import constraints_tex, field_path_tex
+from manuscripts.build_contract_reference import (
+    constraints_tex,
+    contract_identifier_voice_marker,
+    field_path_tex,
+)
 
 
 def test_field_path_breaks_only_at_separator_without_losing_identifier() -> None:
@@ -14,6 +18,19 @@ def test_camel_case_field_path_breaks_without_changing_spelling() -> None:
     rendered = field_path_tex("fixedPolicyExpectedNpv")
 
     assert rendered == r"\texttt{fixed\allowbreak{}Policy\allowbreak{}Expected\allowbreak{}Npv}"
+
+
+def test_reserved_voice_word_in_exact_schema_identifier_is_marked_as_machine_data() -> None:
+    assert contract_identifier_voice_marker("frontierPolicy.replanningReceipts") == (
+        " % voice-ok: literal schema field identifier"
+    )
+    assert contract_identifier_voice_marker("historical_amended_receipt") == (
+        " % voice-ok: literal schema field identifier"
+    )
+    assert contract_identifier_voice_marker("frontierPolicy.trainingReceiptSha256") == (
+        " % voice-ok: literal schema field identifier"
+    )
+    assert contract_identifier_voice_marker("frontierPolicy.trainingRuns") == ""
 
 
 def test_numeric_enum_is_rendered_as_breakable_values() -> None:
