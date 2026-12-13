@@ -155,10 +155,10 @@ export const CITATIONS: Citation[] = [
     doi: '10.1016/j.cor.2018.11.009',
   },
   {
-    id: 'blom2024',
-    label: 'Blom et al. 2024',
-    citation: 'Blom, M., Pearce, A. R. and Cote, P. (2024). Long-term open-pit mine planning with large neighbourhood search. arXiv:2403.18213.',
-    url: 'https://arxiv.org/abs/2403.18213',
+    id: 'blom2025',
+    label: 'Blom et al. 2025',
+    citation: 'Blom, M., Pearce, A. R. and Côté, P. (2025). Long-Term Open-Pit Mine Planning with Large Neighborhood Search. INFORMS Journal on Applied Analytics, 56(2), 115–132. doi:10.1287/inte.2024.0152.',
+    url: 'https://doi.org/10.1287/inte.2024.0152',
   },
   {
     id: 'huangfu2018',

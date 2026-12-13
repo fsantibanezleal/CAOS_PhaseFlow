@@ -162,8 +162,8 @@ export const SCHEDULES: TopicGroup = {
       title: { en: 'The sliding time window', es: 'La ventana de tiempo deslizante' },
       paragraphs: [
         {
-          en: 'Cullenbine, Wood and Newman schedule a mine by enforcing every constraint exactly inside a short window of periods, treating the rest of the horizon as an aggregated tail, fixing only the first period of the answer, and sliding one period forward. It is the heuristic industrial platforms run: Blom, Pearce and Cote describe Rio Tinto\'s system seeding its large neighbourhood search with it. What makes it a look-ahead is that the window is solved JOINTLY, so a block worth taking in period one only because of what it unlocks in period three is visible to the solver.',
-          es: 'Cullenbine, Wood y Newman programan una mina imponiendo exactamente toda restricción dentro de una ventana corta de períodos, tratando el resto del horizonte como una cola agregada, fijando solo el primer período de la respuesta y deslizándose un período. Es la heurística que corren las plataformas industriales: Blom, Pearce y Cote describen el sistema de Rio Tinto sembrando con ella su búsqueda de vecindario grande. Lo que la hace anticipatoria es que la ventana se resuelve en CONJUNTO, de modo que un bloque que conviene tomar en el período uno solo por lo que libera en el período tres es visible para el solver.',
+          en: 'Cullenbine, Wood and Newman schedule a mine by enforcing every constraint exactly inside a short window of periods, treating the rest of the horizon as an aggregated tail, fixing only the first period of the answer, and sliding one period forward. It is the heuristic industrial platforms run: Blom, Pearce and Côté describe Rio Tinto\'s system seeding its large neighbourhood search with it. What makes it a look-ahead is that the window is solved JOINTLY, so a block worth taking in period one only because of what it unlocks in period three is visible to the solver.',
+          es: 'Cullenbine, Wood y Newman programan una mina imponiendo exactamente toda restricción dentro de una ventana corta de períodos, tratando el resto del horizonte como una cola agregada, fijando solo el primer período de la respuesta y deslizándose un período. Es la heurística que corren las plataformas industriales: Blom, Pearce y Côté describen el sistema de Rio Tinto sembrando con ella su búsqueda de vecindario grande. Lo que la hace anticipatoria es que la ventana se resuelve en CONJUNTO, de modo que un bloque que conviene tomar en el período uno solo por lo que libera en el período tres es visible para el solver.',
         },
         {
           en: 'Each slide is a mixed-integer program in cumulative variables, solved with HiGHS: $y_{ij}$ equals one when candidate $i$ is mined by the end of slot $j$, the slots being the window\'s periods plus one tail slot. The tail\'s capacity is the total of the remaining periods and its discount factor that of its first period, which over-values tail production; that is the standard optimistic relaxation for this heuristic, and it keeps the tail from dominating while still telling the window a horizon exists. Precedence and monotonicity are two-entry rows; blocks fixed on earlier slides impose floors.',
@@ -192,7 +192,7 @@ export const SCHEDULES: TopicGroup = {
         { en: 'The tail is optimistic by design; the window does not see the true capacity of later periods.', es: 'La cola es optimista por diseño; la ventana no ve la capacidad real de los períodos posteriores.' },
         { en: 'The candidate set is an approximation of the published full-model window.', es: 'El conjunto de candidatos es una aproximación de la ventana de modelo completo publicada.' },
       ],
-      refs: ['cullenbine2011', 'blom2024', 'huangfu2018', 'chicoisne2012'],
+      refs: ['cullenbine2011', 'blom2025', 'huangfu2018', 'chicoisne2012'],
     },
     {
       id: 'local',
@@ -407,8 +407,8 @@ export const BEYOND: TopicGroup = {
           es: 'CPIT determinista toma un modelo de bloques como verdad, y ese modelo es una estimación: una ley krigeada es una media condicional, un suavizador, y programar contra ella optimiza para un depósito que no existe. La respuesta de la programación estocástica es un programa entero en dos etapas sobre un ensamble de cuerpos simulados; Ramazan y Dimitrakopoulos reportan cerca de diez por ciento más de VAN que el plan tradicional en una mina de oro australiana. Ese es otro modelo, mucho más grande, y PhaseFlow no lo resuelve.',
         },
         {
-          en: 'What it does is what Blom, Pearce and Cote describe Rio Tinto\'s planners doing: solve many deterministic problems with varied inputs and read the spread. Block values are perturbed by a spatially correlated, mean-preserving field (uncorrelated noise would average out over a pushback and make uncertainty look harmless; a biased multiplier would corrupt the optimism number), and every candidate plan is evaluated on every realisation without being re-optimised. Each plan gets an NPV distribution, its tenth and ninetieth percentiles, and the robust choice is the plan with the best tenth percentile, which is often not the best on average.',
-          es: 'Lo que hace es lo que Blom, Pearce y Cote describen que hacen los planificadores de Rio Tinto: resolver muchos problemas deterministas con entradas variadas y leer la dispersión. Los valores de bloque se perturban con un campo espacialmente correlacionado que preserva la media (un ruido no correlacionado se promediaría en una expansión y haría parecer inofensiva la incertidumbre; un multiplicador sesgado corrompería el número de optimismo), y cada plan candidato se evalúa en cada realización sin re-optimizarse. Cada plan obtiene una distribución de VAN, sus percentiles diez y noventa, y la elección robusta es el plan con el mejor percentil diez, que a menudo no es el mejor en promedio.',
+          en: 'What it does is what Blom, Pearce and Côté describe Rio Tinto\'s planners doing: solve many deterministic problems with varied inputs and read the spread. Block values are perturbed by a spatially correlated, mean-preserving field (uncorrelated noise would average out over a pushback and make uncertainty look harmless; a biased multiplier would corrupt the optimism number), and every candidate plan is evaluated on every realisation without being re-optimised. Each plan gets an NPV distribution, its tenth and ninetieth percentiles, and the robust choice is the plan with the best tenth percentile, which is often not the best on average.',
+          es: 'Lo que hace es lo que Blom, Pearce y Côté describen que hacen los planificadores de Rio Tinto: resolver muchos problemas deterministas con entradas variadas y leer la dispersión. Los valores de bloque se perturban con un campo espacialmente correlacionado que preserva la media (un ruido no correlacionado se promediaría en una expansión y haría parecer inofensiva la incertidumbre; un multiplicador sesgado corrompería el número de optimismo), y cada plan candidato se evalúa en cada realización sin re-optimizarse. Cada plan obtiene una distribución de VAN, sus percentiles diez y noventa, y la elección robusta es el plan con el mejor percentil diez, que a menudo no es el mejor en promedio.',
         },
         {
           en: 'Two more numbers come out. The optimism of the single-model forecast is the difference between the NPV the mean model promises and what the same plan earns on average across the realisations. The value of re-planning selects one fixed policy by expected NPV, then starts node-bounded C-PIT[D] neighborhood searches from that same policy on each realisation. Each MILP targets the declared gap and has a deterministic 2,000-node cap; receipts distinguish feasible incumbents from proven neighborhood optima. The outer search remains heuristic, so its result is a LOWER bound on EVPI, never a global optimum or a two-stage stochastic solution.',
@@ -433,7 +433,7 @@ export const BEYOND: TopicGroup = {
         { en: 'Synthetic uncertainty from a generator, not conditional simulation.', es: 'Incertidumbre sintética de un generador, no simulación condicional.' },
         { en: 'No stochastic optimisation: plans are evaluated, not optimised, across realisations.', es: 'Sin optimización estocástica: los planes se evalúan, no se optimizan, a través de realizaciones.' },
       ],
-      refs: ['ramazan2013', 'blom2024', 'meagher2014', 'goodfellow2016', 'lamghari2012'],
+      refs: ['ramazan2013', 'blom2025', 'meagher2014', 'goodfellow2016', 'lamghari2012'],
     },
     {
       id: 'out',
@@ -473,7 +473,7 @@ export const BEYOND: TopicGroup = {
       limits: [
         { en: 'The specific linearisations of the closed-access 2017 paper are cited and not transcribed.', es: 'Las linealizaciones específicas del artículo de 2017, de acceso cerrado, se citan y no se transcriben.' },
       ],
-      refs: ['moreno2017', 'rezakhah2020a', 'rezakhah2020b', 'blom2024', 'ramazan2013'],
+      refs: ['moreno2017', 'rezakhah2020a', 'rezakhah2020b', 'blom2025', 'ramazan2013'],
     },
   ],
 };

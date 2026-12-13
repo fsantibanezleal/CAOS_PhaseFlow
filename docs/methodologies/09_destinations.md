@@ -172,7 +172,7 @@ parameter and search over it (Rezakhah, Moreno and Newman,
 [doi:10.1016/j.cor.2018.11.009](https://doi.org/10.1016/j.cor.2018.11.009)). And under scale pressure
 industry removes stockpiles, which "produced mine plans that underestimated production capacity and
 flexibility", and reintroducing them afterwards "produced unrealistic mine plans or infeasible solutions"
-(Blom, Pearce and Cote, [arXiv:2403.18213](https://arxiv.org/abs/2403.18213)).
+(Blom, Pearce and Côté, [Blom et al. (2025)](https://doi.org/10.1287/inte.2024.0152)).
 
 **Blending and other general side constraints.** The `.pcpsp` reader carries `NGENERAL_SIDE_CONSTRAINTS`
 and the solver does not solve them; an instance that declares them is not being solved as posed, and that

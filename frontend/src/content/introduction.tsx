@@ -262,7 +262,7 @@ export const INTRODUCTION: TopicGroup[] = [
           { en: 'Only newman1 is solved as published; kd and zuck_small carry declared scenarios because their scheduling files are not public.', es: 'Solo newman1 se resuelve tal como se publica; kd y zuck_small llevan escenarios declarados porque sus archivos de programación no son públicos.' },
           { en: 'The ensemble is synthetic geological uncertainty from a generator, not a conditional simulation.', es: 'El ensamble es incertidumbre geológica sintética de un generador, no una simulación condicional.' },
         ],
-        refs: ['rezakhah2020a', 'rezakhah2020b', 'moreno2017', 'blom2024', 'ramazan2013', 'goodfellow2016'],
+        refs: ['rezakhah2020a', 'rezakhah2020b', 'moreno2017', 'blom2025', 'ramazan2013', 'goodfellow2016'],
       },
     ],
   },

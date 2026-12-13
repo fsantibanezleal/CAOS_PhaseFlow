@@ -71,7 +71,7 @@ def run_ensemble(
 
     This is the risk readout, and it is deliberately NOT a stochastic optimiser. It is what
     practitioners do: solve the deterministic problem many times with varied inputs and read the
-    spread (Blom, Pearce and Cote, arXiv:2403.18213). The ensemble is SYNTHETIC geological
+    spread (Blom, Pearce and Côté, doi:10.1287/inte.2024.0152). The ensemble is SYNTHETIC geological
     uncertainty from a seeded generator, and every surface that shows it says so.
 
     The re-planning comparison selects one fixed schedule by expected value across the seeded
