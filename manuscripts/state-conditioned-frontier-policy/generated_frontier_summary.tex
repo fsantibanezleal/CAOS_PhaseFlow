@@ -1,19 +1,35 @@
 % Generated from notebooks/data/frontier-evaluation-summary.json after contract validation.
 % Retained case audit: {'synthetic_cases': 500, 'product_cases': 13, 'family': ['funnel'], 'empty_synthetic_schedules': 277, 'unique_product_case_ids': 13, 'declared_receipt_hashes': {'product_case_sha256': 'd023db6d67823ee189e944b16d0b9ed0e0aaba302d6754a127beb3ac91916bb2', 'synthetic_test_sha256': '2974b8ead9dfd81c0808e30fee5dfe3a2f148d5bdb984352a1b5880e48fd8f7d'}}
 \begin{table}[ht]
-\centering\scriptsize
-\setlength{\tabcolsep}{1.75pt}
-\caption{Measured outcomes by evaluation set. Synthetic paired differences are frontier minus greedy TopoSort, with a 95\% seed-cluster interval; product win counts are descriptive over supported fixed cases.}
+\centering\small
+\caption{State-conditioned policy outcomes on the frozen synthetic test. All 500 registered cases enter the reported denominators.}
 \label{tab:frontier-measured-summary}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.10\textwidth}r>{\raggedright\arraybackslash}p{0.15\textwidth}rr>{\raggedright\arraybackslash}p{0.37\textwidth}r}
-\toprule Set & $n$ & Status & \shortstack{Mean normalized\\NPV} & \shortstack{Median normalized\\NPV} & Paired comparison & Wins \\
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.62\linewidth}>{\raggedleft\arraybackslash}p{0.28\linewidth}}
+\toprule Measure & Result \\
 \midrule
-Synthetic test & 500 & 500 partial; 0 failed & 0.000847 & 0.000 & 0.186 [0.162, 0.210] & 334/500 \\
-Product cases & 13 & 11 partial; 2 failed & not pooled & not pooled & greedy 9/11; exact ExTS 0/11; local search 0/11 & fixed cases \\
+Registered synthetic cases & 500 \\
+Schedule outcomes & 500 partial; 0 failed \\
+Mean normalized NPV among valid schedules & 0.000847 \\
+Median normalized NPV among valid schedules & 0.000 \\
+Paired mean difference vs greedy TopoSort & 0.186 [0.162, 0.210] \\
+Seeds where frontier NPV exceeds greedy & 334/500 \\
 \bottomrule
 \end{tabular}
-}
 \vspace{2pt}
-\parbox{0.98\linewidth}{\footnotesize Synthetic statistics use all 500 cases. Product counts cover 11 scored cases; fixed-case counts are descriptive, not a population estimate.}
+\parbox{0.98\linewidth}{\footnotesize The paired interval is a 95\% seed-cluster interval. Positive mean difference is reported alongside the zero median NPV and limited coverage; it does not establish practical schedule utility.}
+\end{table}
+\begin{table}[ht]
+\centering\small
+\caption{Frontier-policy pairwise wins on the eleven supported fixed product cases. These counts are descriptive and are not a population estimate.}
+\label{tab:frontier-product-comparisons}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.58\linewidth}>{\centering\arraybackslash}p{0.24\linewidth}}
+\toprule Comparator & Frontier wins / scored cases \\
+\midrule
+Greedy TopoSort & 9/11 \\
+Exact expected-time TopoSort & 0/11 \\
+CPIT-D local search & 0/11 \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{0.98\linewidth}{\footnotesize Two additional registered product cases failed closed and are excluded from pairwise scoring. Eleven partial schedules are included.}
 \end{table}
