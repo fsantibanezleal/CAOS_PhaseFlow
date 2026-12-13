@@ -239,13 +239,13 @@ The expected-time ablations use the frozen deposit-disjoint training and holdout
 \texttt{python scripts/run\_expected\_time\_ablations.py} \clioption{cache-dir} \texttt{\$env:PHASEFLOW\_TRAIN\_CACHE}\\
 \clioption{output-dir} \texttt{<external-ablation-dir>}
 \end{quote}
-Render the validated output record into the paper table with:
+Regenerate the committed table from the public 432-case supplement without refitting with:
 \begin{quote}\footnotesize
 \texttt{python scripts/render\_expected\_time\_ablations.py}\\
-\clioption{record} \texttt{<external-ablation-dir>/expected-time-ablations.json}\\
+\clioption{record} \texttt{manuscripts/bs1-expected-time-policy/supplement/expected-time-ablations.json}\\
 \clioption{output} \texttt{manuscripts/bs1-expected-time-policy/generated\_ablations.tex}
 \end{quote}
-The committed table identifies the record by SHA-256; the raw cache and record remain external and must be retained for bit-for-bit regeneration. Its candidate-wise confidence intervals are not paired-difference intervals, as specified in the results section.
+The committed supplement contains the 432-case record used to regenerate the table; its byte-level SHA-256 is recorded beside the file. The original training and holdout caches and fitted candidate checkpoints remain external, so the repository supports verification of the recorded case ratios and aggregate table, but not regeneration of the model predictions or refitting. The candidate-wise confidence intervals are not paired-difference intervals, as specified in the results section.
 
 The case index points to manifests and traces; the catalog specifies how each document is produced and consumed; readiness binds the catalog digest and product version to the files on disk. A complete reproduction therefore checks the chain rather than opening one JSON file. Licensed block inputs remain in a configured external data root and are not copied into a public archive. Readers without those inputs can inspect the permitted derived results and rerun the synthetic study, but they cannot reconstruct restricted per-block benchmark data from the repository. This is an explicit access boundary rather than an implicit data-cleaning step.
 \section{Conclusions}

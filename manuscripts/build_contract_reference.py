@@ -103,7 +103,8 @@ def unit_hint(path: str, schema: dict[str, Any]) -> str:
     if isinstance(description, str) and re.search(r"\b(unit|seconds?|milliseconds?|tonnes?|tons?|grade|NPV|currency|USD|dollars?)\b", description, re.I):
         return description
     name = path.lower()
-    leaf = name.rsplit(".", 1)[-1].replace("[]", "")
+    raw_leaf = path.rsplit(".", 1)[-1].replace("[]", "")
+    leaf = raw_leaf.lower()
     if "surrogate-parity.json" in name:
         if ".rows" in name:
             return "block-row index"
@@ -115,7 +116,9 @@ def unit_hint(path: str, schema: dict[str, Any]) -> str:
         return "64-character lowercase hexadecimal digest"
     if "bytes" in leaf:
         return "bytes"
-    if leaf.endswith("_ms") or leaf.endswith("ms"):
+    # Match actual time-unit suffixes only. A bare ``endswith("ms")`` also
+    # classifies the unrelated word ``dims`` as milliseconds.
+    if leaf.endswith("_ms") or raw_leaf.endswith("Ms") or leaf == "ms":
         return "milliseconds"
     if leaf.endswith("_seconds") or leaf.endswith("_s") or leaf == "seconds":
         return "seconds"
@@ -131,6 +134,8 @@ def unit_hint(path: str, schema: dict[str, Any]) -> str:
         return "integer seed identifier"
     if any(key in leaf for key in ("period", "horizon")):
         return "planning-period index or count"
+    if "instance.dims" in name and type_name(schema) in {"integer", "number"}:
+        return "block-grid dimension (count)"
     if any(key in leaf for key in ("n_blocks", "nblocks", "n_cases", "n_rows", "n_arcs", "n_precedence", "count", "iterations", "solves", "nodes", "edges", "rounds", "realisation", "realization", "components", "minwidthblocks")) or leaf in {"n", "rows", "flagged", "failures", "false_positive", "false_negative", "true_positive", "true_negative"}:
         return "count"
     if leaf in {"x", "y", "level", "index", "indices"} and any(key in name for key in ("blocks.", "instance.dims")):

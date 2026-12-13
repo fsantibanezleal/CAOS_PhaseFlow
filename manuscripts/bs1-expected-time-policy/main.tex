@@ -361,7 +361,7 @@ The pinned runtime uses \path{requirements-precompute.txt} and \path{requirement
 
 Initialize it with \path{scripts/local/01_init.ps1} on Windows or \path{scripts/local/01_init.sh} on POSIX.
 
-The Windows interpreter is \path{.venv-pipeline/Scripts/python.exe}. The POSIX interpreter is \path{.venv-pipeline/bin/python}.
+The Python runtime is in the external \path{phaseflow/.venv-pipeline} environment beneath \path{CAOS_VENVS_ROOT}; invoke \path{Scripts/python.exe} on Windows and \path{bin/python} on POSIX.
 
 Training caches, licensed inputs, candidate models, and scratch stages remain outside the repository.
 
@@ -374,7 +374,7 @@ $env:CAOS_TEMP_ROOT = 'D:/phaseflow-temp'
 ./scripts/local/01_init.ps1
 $env:CAOS_MODELS_ROOT = 'D:/phaseflow-model-candidate'
 $env:PHASEFLOW_TRAIN_CACHE = 'D:/phaseflow-train-cache'
-$python = '.venv-pipeline/Scripts/python.exe'
+$python = Join-Path $env:CAOS_VENVS_ROOT 'phaseflow/.venv-pipeline/Scripts/python.exe'
 & $python scripts/train_learned.py
 \end{verbatim}
 \end{quote}
@@ -387,7 +387,7 @@ export CAOS_TEMP_ROOT=/mnt/phaseflow/scratch
 ./scripts/local/01_init.sh
 export CAOS_MODELS_ROOT=/mnt/phaseflow/models
 export PHASEFLOW_TRAIN_CACHE=/mnt/phaseflow/train-cache
-python=.venv-pipeline/bin/python
+python="$CAOS_VENVS_ROOT/phaseflow/.venv-pipeline/bin/python"
 "$python" scripts/train_learned.py
 \end{verbatim}
 \end{quote}
@@ -413,7 +413,7 @@ The POSIX table-reproduction commands are:
 \end{quote}
 The renderer checks the exact frozen case keys and their metadata, candidate names, and the syntax of recorded source, cache, and model digests. It recomputes case summaries, deposit-seed means, and the 20{,}000-draw percentile interval using the declared bootstrap seed and procedure before writing the table. These checks validate the committed record and reproduce the aggregate LaTeX table; they do not re-hash external cache or model files, which remain unavailable in the repository, or refit the models.
 
-The supplementary file \path{expected-time-ablations.json} contains the 432 paired synthetic case ratios and the seed-cluster summaries used by the table. It is in the manuscript's \path{supplement} directory. Its SHA-256 is \texttt{9da3a73a\allowbreak 242c4fac\allowbreak 8f14fe4a\allowbreak f00f2930\allowbreak ac987f6c\allowbreak 004a33ba\allowbreak 438fee7a\allowbreak e7504a66}. The record includes no MineLib observations, block data, training rows, or candidate weights.
+The supplementary file \path{expected-time-ablations.json} contains the 432 paired synthetic case ratios and the seed-cluster summaries used by the table. It is in the manuscript's \path{supplement} directory. Its SHA-256 is \texttt{cf125ca3\allowbreak 1269ba95\allowbreak 0e4bd19a\allowbreak 373b3c88\allowbreak 9f5e7c4c\allowbreak 2b6ac0f5\allowbreak bc808669\allowbreak 0090bf19}. The record includes no MineLib observations, block data, training rows, or candidate weights.
 
 Its contract fixes the six holdout seeds, four archetypes, candidate set, 432 case rows, and summary fields. The renderer recomputes the table statistics from those rows. Thus the published aggregate table and detailed case-ratio results can be independently verified from this repository.
 
