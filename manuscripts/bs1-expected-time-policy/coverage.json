@@ -2,6 +2,7 @@
   "kind": "manuscript",
   "title_support": [
     "tab:learned-by-archetype",
+    "tab:expected-time-ablations",
     "fig:bs1-holdout",
     "fig:bs1-real",
     "tab:real-holdout"

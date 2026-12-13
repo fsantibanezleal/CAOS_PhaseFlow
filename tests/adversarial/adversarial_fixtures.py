@@ -59,7 +59,8 @@ def sdd_repo(tmp_path: Path) -> Path:
     return add_schema(make_tree(tmp_path / "repo", *SDD_INPUTS))
 
 
-DOC_INPUTS = ("scripts/check_documents.py", "scripts/check_contracts.py", "tests/contracts/contract_schemas.py", "docs/contracts", "data", "models")
+DOC_INPUTS = ("scripts/check_documents.py", "scripts/check_contracts.py", "tests/contracts/contract_schemas.py", "docs/contracts",
+              "data", "models", "manuscripts/bs1-expected-time-policy/supplement")
 
 
 @pytest.fixture

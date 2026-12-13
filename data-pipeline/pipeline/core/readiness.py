@@ -54,21 +54,22 @@ def _entry(row: dict[str, str], state: str, missing: list[str] | None = None,
     }
 
 
-def _document_path(root: Path, derived_root: Path, models_dir: Path, rel: str) -> Path:
+def _document_path(root: Path, derived_root: Path, models_dir: Path, rel: str,
+                   static_root: Path | None = None) -> Path:
     """Resolve catalog paths against explicit roots while keeping their public repo-relative names."""
     if rel == "data/derived" or rel.startswith("data/derived/"):
         return derived_root / rel.removeprefix("data/derived/")
     if rel == "models" or rel.startswith("models/"):
         return models_dir / rel.removeprefix("models/")
-    return root / rel
+    return (static_root or root) / rel
 
 
 def _document_state(row: dict[str, str], root: Path, derived_root: Path, models_dir: Path,
-                    expected: list[str] | None = None) -> dict[str, Any]:
+                    expected: list[str] | None = None, static_root: Path | None = None) -> dict[str, Any]:
     docs = [part.strip().strip("`") for part in row["documents"].split(",")]
     if expected is not None:
         docs = expected
-    present = [rel for rel in docs if _document_path(root, derived_root, models_dir, rel).is_file()]
+    present = [rel for rel in docs if _document_path(root, derived_root, models_dir, rel, static_root).is_file()]
     absent = sorted(set(docs) - set(present))
     if not absent:
         return _entry(row, "available")
@@ -82,7 +83,7 @@ def _document_state(row: dict[str, str], root: Path, derived_root: Path, models_
 
 
 def _frontier_release_state(row: dict[str, str], root: Path, derived_root: Path,
-                            models_dir: Path) -> dict[str, Any]:
+                            models_dir: Path, static_root: Path | None = None) -> dict[str, Any]:
     """Count a frozen receipt only when it has the minimum closed v3 release shape.
 
     Receipts are deliberately ignored by Git until a release candidate is reviewed. A
@@ -93,7 +94,7 @@ def _frontier_release_state(row: dict[str, str], root: Path, derived_root: Path,
     docs = [part.strip().strip("`") for part in row["documents"].split(",")]
     missing: list[str] = []
     for rel in docs:
-        path = _document_path(root, derived_root, models_dir, rel)
+        path = _document_path(root, derived_root, models_dir, rel, static_root)
         receipt = _read_json(path)
         if receipt is None or not _valid_frontier_release_v3(receipt):
             missing.append(rel)
@@ -142,11 +143,12 @@ def _is_sha256(value: Any) -> bool:
 
 def compute(repo_root: str | Path, *, derived_root: str | Path | None = None,
             models_dir: str | Path | None = None, catalog_path: str | Path | None = None,
-            version: str | None = None) -> dict[str, Any]:
+            version: str | None = None, static_root: str | Path | None = None) -> dict[str, Any]:
     """Compute readiness without mutation; accept the current template's explicit-root API and the legacy positional root."""
     root = Path(repo_root)
     derived = Path(derived_root) if derived_root is not None else root / "data/derived"
     models = Path(models_dir) if models_dir is not None else root / "models"
+    static = Path(static_root) if static_root is not None else root
     catalog = Path(catalog_path) if catalog_path is not None else root / CATALOG
     raw = catalog.read_bytes().replace(b"\r\n", b"\n")
     rows = _catalog_rows(raw.decode("utf-8"))
@@ -160,9 +162,9 @@ def compute(repo_root: str | Path, *, derived_root: str | Path | None = None,
         if contract_id == "readiness":
             continue
         if contract_id == "frontier-release":
-            result = _frontier_release_state(row, root, derived, models)
+            result = _frontier_release_state(row, root, derived, models, static)
         elif contract_id == "case-index":
-            result = _document_state(row, root, derived, models)
+            result = _document_state(row, root, derived, models, static_root=static)
             if index and index.get("engine_version") != version and result["state"] == "available":
                 result = _entry(row, "stale", reason={
                     "en": f"Baked by {index.get('engine_version')}; repository version is {version}.",
@@ -173,7 +175,7 @@ def compute(repo_root: str | Path, *, derived_root: str | Path | None = None,
             if index is not None:
                 expected = ["data/derived/" + str(case["manifest_path"])
                             for case in index.get("cases", [])]
-            result = _document_state(row, root, derived, models, expected)
+            result = _document_state(row, root, derived, models, expected, static)
         elif contract_id == "schedule-trace":
             expected = []
             if index is not None:
@@ -184,9 +186,9 @@ def compute(repo_root: str | Path, *, derived_root: str | Path | None = None,
             result = (_entry(row, "missing", [INDEX.as_posix()], reason={
                 "en": "The case index is absent, so the expected trace set is unknown.",
                 "es": "Falta el índice de casos, por lo que se desconoce el conjunto esperado de trazas.",
-            }) if index is None else _document_state(row, root, derived, models, expected))
+            }) if index is None else _document_state(row, root, derived, models, expected, static_root=static))
         else:
-            result = _document_state(row, root, derived, models)
+            result = _document_state(row, root, derived, models, static_root=static)
         outputs.append(result)
 
     return {

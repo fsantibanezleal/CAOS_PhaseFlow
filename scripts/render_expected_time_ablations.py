@@ -7,10 +7,19 @@ import hashlib
 import json
 import math
 import statistics
+from itertools import product
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 EXPECTED_SEEDS = {211, 223, 227, 229, 233, 239}
+EXPECTED_ARCHETYPES = ("porphyry", "vein", "layered", "core_halo")
+EXPECTED_SCENARIOS = ((6, 0.05), (6, 0.15), (8, 0.05), (8, 0.1), (8, 0.2),
+                     (10, 0.1), (10, 0.2), (12, 0.05), (12, 0.15))
+EXPECTED_SIZES = (("12x12x7", 1008), ("24x24x12", 6912))
+BOOTSTRAP_SEED = 260611
+BOOTSTRAP_SAMPLES = 20_000
 EXPECTED_CANDIDATES = (
     "full_ensemble",
     "single_member_1",
@@ -45,15 +54,39 @@ def validate_record(record: dict[str, Any]) -> None:
     rows = record.get("paired_case_ratios")
     if not isinstance(rows, dict) or len(rows) != 432:
         raise ValueError("ablation record must contain all 432 frozen holdout cases")
+    expected_inventory = {
+        f"train-{archetype}-{seed}-{period}-{rate:g}-{size}":
+        {"seed": seed, "archetype": archetype, "n_blocks": n_blocks,
+         "periods": period, "rate": rate}
+        for archetype, seed, (period, rate), (size, n_blocks)
+        in product(EXPECTED_ARCHETYPES, sorted(EXPECTED_SEEDS), EXPECTED_SCENARIOS, EXPECTED_SIZES)
+    }
+    if set(rows) != set(expected_inventory):
+        raise ValueError("ablation record case keys differ from the exact frozen 432-case inventory")
+    if record.get("holdout_seeds") != sorted(EXPECTED_SEEDS):
+        raise ValueError("ablation record holdout seed declaration differs from the frozen split")
+    for label, digests in (("cache", record.get("cache_sha256")), ("source", record.get("source_sha256"))):
+        expected_names = {"train", "holdout"} if label == "cache" else {"ablation_runner", "training_program"}
+        if not isinstance(digests, dict) or set(digests) != expected_names or any(
+            not isinstance(value, str) or len(value) != 64 or any(ch not in "0123456789abcdef" for ch in value)
+            for value in digests.values()
+        ):
+            raise ValueError(f"ablation record has invalid {label} SHA-256 digests")
+    if (not isinstance(record.get("baseline_model_sha256"), str) or len(record["baseline_model_sha256"]) != 64 or
+            any(ch not in "0123456789abcdef" for ch in record["baseline_model_sha256"])):
+        raise ValueError("ablation record has an invalid baseline-model SHA-256 digest")
     if {int(row["seed"]) for row in rows.values()} != EXPECTED_SEEDS:
         raise ValueError("ablation record deposit seeds differ from the frozen holdout")
     if set(record.get("results", {})) < set(EXPECTED_CANDIDATES):
         raise ValueError("ablation record is missing one or more candidate summaries")
-    if set(record.get("candidate_model_sha256", {})) != set(EXPECTED_CANDIDATES):
+    candidate_hashes = record.get("candidate_model_sha256", {})
+    if (not isinstance(candidate_hashes, dict) or set(candidate_hashes) != set(EXPECTED_CANDIDATES) or any(
+            not isinstance(value, str) or len(value) != 64 or any(ch not in "0123456789abcdef" for ch in value)
+            for value in candidate_hashes.values())):
         raise ValueError("ablation record is missing candidate-model hashes")
-    if len(record.get("cache_sha256", {})) != 2 or len(record.get("source_sha256", {})) != 2:
-        raise ValueError("ablation record lacks cache or source hashes")
-    for row in rows.values():
+    for key, row in rows.items():
+        if any(row.get(field) != expected_inventory[key][field] for field in expected_inventory[key]):
+            raise ValueError(f"ablation case metadata does not match its frozen case key: {key}")
         if not set(EXPECTED_CANDIDATES) <= set(row.get("ratios", {})):
             raise ValueError("an ablation case is missing candidate ratios")
         if any(not math.isfinite(float(row["ratios"][name])) for name in EXPECTED_CANDIDATES):
@@ -89,9 +122,16 @@ def validate_record(record: dict[str, Any]) -> None:
             if not math.isclose(float(recorded_seed_means[seed]), statistics.fmean(values),
                                 rel_tol=1e-9, abs_tol=1e-9):
                 raise ValueError(f"{name} seed {seed} mean does not reconcile with case values")
+        means = np.asarray([statistics.fmean(seed_values[str(seed)]) for seed in sorted(EXPECTED_SEEDS)])
+        rng = np.random.default_rng(BOOTSTRAP_SEED)
+        draws = rng.integers(0, len(means), size=(BOOTSTRAP_SAMPLES, len(means)))
+        boot = means[draws].mean(axis=1)
+        expected_interval = (float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975)))
         interval = summary.get("deposit_seed_mean_cluster_bootstrap_95_percentile_interval", [])
-        if len(interval) != 2 or not all(math.isfinite(float(value)) for value in interval) or interval[0] > interval[1]:
-            raise ValueError(f"{name} has an invalid deposit-seed bootstrap interval")
+        if (len(interval) != 2 or not all(math.isfinite(float(value)) for value in interval) or
+                not all(math.isclose(float(actual), expected, rel_tol=1e-9, abs_tol=1e-9)
+                        for actual, expected in zip(interval, expected_interval))):
+            raise ValueError(f"{name} deposit-seed bootstrap interval does not reconcile with the fixed procedure")
 
 
 def _quantile(sorted_values: list[float], probability: float) -> float:

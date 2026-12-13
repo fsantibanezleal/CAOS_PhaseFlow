@@ -24,6 +24,11 @@
     "schema": "docs/contracts/schemas/frontier-summary-reconciliation.schema.json",
     "sha256": "894501ba344068525cb32c64e47ee7d457874df785545d61b4715ee9d8f5749a"
   },
+  "expected-time-ablation": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/schemas/expected-time-ablation.schema.json",
+    "sha256": "610dcae7b8593731dd10123d7b860ac8248d50738ffd8cc2b7236cdf24f847d4"
+  },
   "learned-model": {
     "version": "1.0.0",
     "schema": "docs/contracts/schemas/learned-model.schema.json",

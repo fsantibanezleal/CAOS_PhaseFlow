@@ -4,8 +4,9 @@ differing entry and the command that regenerates it. Stdlib only (CI runs it wit
 
 Usage: python scripts/check_readiness.py [judged_root]
 
-The judged root (default: this checkout) holds only what is judged: the catalog, VERSION, the authored inputs and the baked
-documents. The readiness provider (``readiness_provider`` of scripts/local/workflow.json) and the engine
+The judged root (default: this checkout) holds the catalog, VERSION, authored inputs and staged bake documents. Static
+repository documents named by the catalog are checked from the provider checkout, while data/derived and models documents
+are checked from their explicit staged roots. The readiness provider (``readiness_provider`` of scripts/local/workflow.json) and the engine
 (data-pipeline/pipeline) always come from the checkout that holds this script, the product root, so a generation stage, which
 holds neither, is admitted by the product's own rules, and code planted in a judged root is never loaded (0.15.001, #102, #91)."""
 from __future__ import annotations
@@ -16,7 +17,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
-FIX = "python data-pipeline/run.py readiness"
+FIX = "python scripts/build_readiness.py"
 
 
 def custom_provider(root):
@@ -88,7 +89,7 @@ def main() -> int:
     derived = root / "data" / "derived"
     path = derived / "readiness.json"
     try:
-        fresh = readiness.compute(repo_root=root, derived_root=derived, models_dir=root / "models")
+        fresh = readiness.compute(repo_root=root, derived_root=derived, models_dir=root / "models", static_root=HERE)
     except ValueError as exc:  # a catalog the rules do not accept: nothing can be published from it
         print(f"readiness: invalid catalog\n  {exc}")
         return 1

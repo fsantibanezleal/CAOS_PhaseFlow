@@ -18,7 +18,7 @@ Table~\ref{tab:contract-case-index} lists the versioned fields and structural co
 \path{cases[].category} & string & yes & not applicable & min length: 1 \\
 \path{cases[].manifest_path} & string & yes & not applicable & pattern: \textasciicircum{}manifests/[\textasciicircum{}/]+\textbackslash{}.json\$ \\
 \path{cases[].default} & boolean & yes & not applicable & no additional range declared \\
-\path{cases[].lane} & enum & yes & not applicable & enum: \path{live}, \path{replay} \\
+\path{cases[].lane} & enum & yes & not applicable & enum: \path{live},\allowbreak{} \path{replay} \\
 \path{cases[].title} & object & yes & not applicable & no additional range declared \\
 \path{cases[].title.en} & string & yes & not applicable & min length: 1 \\
 \path{cases[].title.es} & string & yes & not applicable & min length: 1 \\
@@ -39,7 +39,7 @@ Table~\ref{tab:contract-case-manifest} lists the versioned fields and structural
 \path{schema} & constant & yes & not applicable & const: "phaseflow.manifest/v1" \\
 \path{case_id} & string & yes & not applicable & min length: 1 \\
 \path{category} & string & yes & not applicable & min length: 1 \\
-\path{real_or_synthetic} & enum & yes & not applicable & enum: \path{real}, \path{synthetic} \\
+\path{real_or_synthetic} & enum & yes & not applicable & enum: \path{real},\allowbreak{} \path{synthetic} \\
 \path{engine} & object & yes & not applicable & no additional range declared \\
 \path{engine.version} & string & yes & not applicable & no additional range declared \\
 \path{engine.oreblocks} & string & no & not applicable & no additional range declared \\
@@ -66,9 +66,9 @@ Table~\ref{tab:contract-case-manifest} lists the versioned fields and structural
 \path{artifact.format} & constant & yes & not applicable & const: "json" \\
 \path{artifact.trace_schema} & constant & yes & not applicable & const: "phaseflow.schedule-trace/v1" \\
 \path{artifact.bytes} & integer & yes & bytes & minimum: 1 \\
-\path{lane} & enum & yes & not applicable & enum: \path{live}, \path{replay} \\
+\path{lane} & enum & yes & not applicable & enum: \path{live},\allowbreak{} \path{replay} \\
 \path{gate} & object & yes & not applicable & no additional range declared \\
-\path{gate.lane} & enum & yes & not applicable & enum: \path{live}, \path{replay} \\
+\path{gate.lane} & enum & yes & not applicable & enum: \path{live},\allowbreak{} \path{replay} \\
 \path{gate.n_blocks} & integer & yes & count & minimum: 0 \\
 \path{gate.n_arcs} & integer & yes & count & minimum: 0 \\
 \path{gate.trace_bytes} & integer & yes & bytes & minimum: 0 \\
@@ -110,7 +110,7 @@ Table~\ref{tab:contract-case-manifest} lists the versioned fields and structural
 \path{scoreboard[].utilization[][]} & number or null & no & numeric field; unit is not declared by this schema & no additional range declared \\
 \path{scoreboard[].extra} & object & no & not applicable & no additional range declared \\
 \path{published} & object & yes & not applicable & no additional range declared \\
-\path{published.problem} & enum & no & not applicable & enum: \path{CPIT}, \path{PCPSP} \\
+\path{published.problem} & enum & no & not applicable & enum: \path{CPIT},\allowbreak{} \path{PCPSP} \\
 \path{published.source_tables} & string & no & not applicable & no additional range declared \\
 \path{published.upit_optimum} & number & no & case economic unit & no additional range declared \\
 \path{published.lp_bound} & number & no & case economic unit & no additional range declared \\
@@ -191,7 +191,7 @@ Table~\ref{tab:contract-schedule-trace} lists the versioned fields and structura
 \path{role.en} & string & yes & not applicable & min length: 1 \\
 \path{role.es} & string & yes & not applicable & min length: 1 \\
 \path{instance} & object & yes & not applicable & no additional range declared \\
-\path{instance.source} & enum & yes & not applicable & enum: \path{twin}, \path{minelib} \\
+\path{instance.source} & enum & yes & not applicable & enum: \path{twin},\allowbreak{} \path{minelib} \\
 \path{instance.synthetic} & boolean & yes & not applicable & no additional range declared \\
 \path{instance.nBlocks} & integer & yes & count & minimum: 1 \\
 \path{instance.nPrecedenceArcs} & integer & yes & count & minimum: 0 \\
@@ -213,7 +213,7 @@ Table~\ref{tab:contract-schedule-trace} lists the versioned fields and structura
 \path{scenario.resources[].limitPerPeriod} & array & yes & not applicable & no additional range declared \\
 \path{scenario.resources[].limitPerPeriod[]} & number & no & planning-period index or count & no additional range declared \\
 \path{published} & object & yes & not applicable & no additional range declared \\
-\path{published.problem} & enum & no & not applicable & enum: \path{CPIT}, \path{PCPSP} \\
+\path{published.problem} & enum & no & not applicable & enum: \path{CPIT},\allowbreak{} \path{PCPSP} \\
 \path{published.source_tables} & string & no & not applicable & no additional range declared \\
 \path{published.upit_optimum} & number & no & case economic unit & no additional range declared \\
 \path{published.lp_bound} & number & no & case economic unit & no additional range declared \\
@@ -246,7 +246,7 @@ Table~\ref{tab:contract-schedule-trace} lists the versioned fields and structura
 \path{bound.joint_solver} & string & no & not applicable & no additional range declared \\
 \path{bound.joint_slack} & number & no & numeric field; unit is not declared by this schema & no additional range declared \\
 \path{bound.tightening_pct} & number or null & no & dimensionless ratio or percentage as named & no additional range declared \\
-\path{bound.used} & enum & no & not applicable & enum: \path{algorithm4}, \path{bienstock-zuckerberg} \\
+\path{bound.used} & enum & no & not applicable & enum: \path{algorithm4},\allowbreak{} \path{bienstock-zuckerberg} \\
 \path{bound.pcpsp_lp} & number or null & no & numeric field; unit is not declared by this schema & no additional range declared \\
 \path{bound.pcpsp_lp_ms} & number & no & milliseconds & no additional range declared \\
 \path{bound.pcpsp_lp_rows} & integer & no & count & no additional range declared \\
@@ -392,7 +392,7 @@ Table~\ref{tab:contract-schedule-trace} lists the versioned fields and structura
 \path{methods[].extra.localSearchReceipt.neighborhoods[].certifiedOptimal} & boolean & yes & not applicable & no additional range declared \\
 \path{frontierPolicy} & JSON value & no & numeric field; unit is not declared by this schema & no additional range declared \\
 \path{frontierPolicy.(oneOf 1)} & object & no & not applicable & no additional range declared \\
-\path{frontierPolicy.(oneOf 1).status} & enum & yes & not applicable & enum: \path{complete}, \path{partial} \\
+\path{frontierPolicy.(oneOf 1).status} & enum & yes & not applicable & enum: \path{complete},\allowbreak{} \path{partial} \\
 \path{frontierPolicy.(oneOf 1).source} & string & yes & not applicable & min length: 1 \\
 \path{frontierPolicy.(oneOf 1).trainingSourceCommit} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{40\}\$ \\
 \path{frontierPolicy.(oneOf 1).evaluationSourceCommit} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{40\}\$ \\
@@ -401,7 +401,7 @@ Table~\ref{tab:contract-schedule-trace} lists the versioned fields and structura
 \path{frontierPolicy.(oneOf 1).checkpointSha256} & array & yes & not applicable & min items: 5; max items: 5 \\
 \path{frontierPolicy.(oneOf 1).checkpointSha256[]} & string & no & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
 \path{frontierPolicy.(oneOf 2)} & object & no & not applicable & no additional range declared \\
-\path{frontierPolicy.(oneOf 2).status} & enum & yes & not applicable & enum: \path{failed}, \path{unavailable} \\
+\path{frontierPolicy.(oneOf 2).status} & enum & yes & not applicable & enum: \path{failed},\allowbreak{} \path{unavailable} \\
 \path{frontierPolicy.(oneOf 2).reason} & string & yes & not applicable & min length: 12; max length: 1000 \\
 \path{blocks} & object & no & not applicable & no additional range declared \\
 \path{blocks.x} & array & yes & not applicable & no additional range declared \\
@@ -459,7 +459,7 @@ Table~\ref{tab:contract-frontier-release} lists the versioned fields and structu
 \path{cases[].source_commit} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{40\}\$ \\
 \path{cases[].checkpoint_sha256} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
 \path{cases[].feature_contract_sha256} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
-\path{cases[].status} & enum & yes & not applicable & enum: \path{complete}, \path{partial}, \path{failed}, \path{unavailable} \\
+\path{cases[].status} & enum & yes & not applicable & enum: \path{complete},\allowbreak{} \path{partial},\allowbreak{} \path{failed},\allowbreak{} \path{unavailable} \\
 \path{cases[].trace_sha256} & string & no & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
 \path{cases[].tonnage_coverage} & number & no & dimensionless ratio or percentage as named & minimum: 0; maximum: 1 \\
 \path{cases[].positive_value_coverage} & number & no & dimensionless ratio or percentage as named & minimum: 0; maximum: 1 \\
@@ -498,13 +498,13 @@ Table~\ref{tab:contract-frontier-summary-reconciliation} lists the versioned fie
 \path{cases[]} & JSON value & no & numeric field; unit is not declared by this schema & no additional range declared \\
 \path{cases[].(oneOf 1)} & object & no & not applicable & no additional range declared \\
 \path{cases[].(oneOf 1).case_id} & string & yes & not applicable & min length: 1 \\
-\path{cases[].(oneOf 1).status} & enum & yes & not applicable & enum: \path{complete}, \path{partial} \\
+\path{cases[].(oneOf 1).status} & enum & yes & not applicable & enum: \path{complete},\allowbreak{} \path{partial} \\
 \path{cases[].(oneOf 1).trace_sha256} & string & yes & not applicable & pattern: \textasciicircum{}[a-f0-9]\{64\}\$ \\
 \path{cases[].(oneOf 1).frontier_metrics_match} & constant & yes & not applicable & const: true \\
 \path{cases[].(oneOf 1).paired_method_rows_checked} & integer & yes & count & minimum: 0 \\
 \path{cases[].(oneOf 2)} & object & no & not applicable & no additional range declared \\
 \path{cases[].(oneOf 2).case_id} & string & yes & not applicable & min length: 1 \\
-\path{cases[].(oneOf 2).status} & enum & yes & not applicable & enum: \path{failed}, \path{unavailable} \\
+\path{cases[].(oneOf 2).status} & enum & yes & not applicable & enum: \path{failed},\allowbreak{} \path{unavailable} \\
 \path{cases[].(oneOf 2).failure_reason_matches} & constant & yes & not applicable & const: true \\
 \path{summary_cases} & constant & yes & not applicable & const: 13 \\
 \path{scored_trace_cases} & integer & yes & count & minimum: 0; maximum: 13 \\
@@ -514,6 +514,194 @@ Table~\ref{tab:contract-frontier-summary-reconciliation} lists the versioned fie
 \noindent\textbf{Implementation:} \path{scripts/reconcile_frontier_summary_with_traces.py}.\par
 \noindent\textbf{Data provider:} \path{simulator:scripts/reconcile_frontier_summary_with_traces.py}.\par
 \textbf{Schema:} \path{docs/contracts/schemas/frontier-summary-reconciliation.schema.json}; contract identifier 2.0.0. \textbf{Documents:} \path{data/derived/frontier-summary-reconciliation.json}. \textbf{Producer check:} \path{scripts/reconcile_frontier_summary_with_traces.py}. \textbf{Consumer check:} \path{scripts/run_notebooks.py}. \textbf{Missing-data behavior:} missing or mismatched summary, release receipt, case index, trace, assignment, metric, or paired row: the reconciliation fails closed. % voice-ok: literal artifact path from the contract catalog
+Table~\ref{tab:contract-expected-time-ablation} lists the versioned fields and structural constraints for expected-time-ablation; the table also records observed fields where the shared schema intentionally leaves document detail open.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}}
+\caption{Fields, types, requiredness and schema constraints for expected-time-ablation, covering fields and their declared data constraints in the PhaseFlow pipeline. Schema identifier 1.0.0.}\label{tab:contract-expected-time-ablation}\\
+\toprule Field & Type & Req. & Unit/domain & Constraints or meaning \\
+\midrule\endfirsthead
+\toprule Field & Type & Req. & Unit/domain & Constraints or meaning \\
+\midrule\endhead
+\path{schema} & constant & yes & not applicable & const: "phaseflow.expected-time-ablations/v1" \\
+\path{claim_boundary} & constant & yes & not applicable & const: "synthetic deposit-disjoint evaluation; two MineLib cases are not part of this ablation" \\
+\path{cache_sha256} & object & yes & not applicable & no additional range declared \\
+\path{cache_sha256.train} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
+\path{cache_sha256.holdout} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
+\path{baseline_model_sha256} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
+\path{candidate_model_sha256} & object & yes & not applicable & no additional range declared \\
+\path{candidate_model_sha256.full_ensemble} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
+\path{candidate_model_sha256.single_member_1} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
+\path{candidate_model_sha256.single_member_2} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
+\path{candidate_model_sha256.single_member_3} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
+\path{candidate_model_sha256.single_member_4} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
+\path{candidate_model_sha256.single_member_5} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
+\path{candidate_model_sha256.drop_predecessor_recurrence} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
+\path{candidate_model_sha256.drop_depth_grade_radial} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
+\path{candidate_model_sha256.half_deposit_seeds} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
+\path{source_sha256} & object & yes & not applicable & no additional range declared \\
+\path{source_sha256.ablation_runner} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
+\path{source_sha256.training_program} & string & yes & not applicable & pattern: \textasciicircum{}[0-9a-f]\{64\}\$ \\
+\path{train_seeds} & array & yes & not applicable & min items: 12; max items: 12 \\
+\path{train_seeds[]} & enum & no & not applicable & enum: [101,103,107,109,113,127,131,137,139,149,151,157] \\
+\path{holdout_seeds} & array & yes & not applicable & min items: 6; max items: 6 \\
+\path{holdout_seeds[]} & enum & no & not applicable & enum: [211,223,227,229,233,239] \\
+\path{member_seeds} & array & yes & not applicable & min items: 5; max items: 5 \\
+\path{member_seeds[]} & enum & no & not applicable & enum: [17,29,41,53,67] \\
+\path{model_configuration} & object & yes & not applicable & no additional range declared \\
+\path{model_configuration.hidden} & array & yes & not applicable & min items: 2; max items: 2 \\
+\path{model_configuration.hidden[]} & integer & no & count & minimum: 1 \\
+\path{model_configuration.epochs} & integer & yes & count & minimum: 1 \\
+\path{model_configuration.batch} & integer & yes & count & minimum: 1 \\
+\path{model_configuration.learning_rate} & number & yes & dimensionless ratio or percentage as named & exclusive minimum: 0 \\
+\path{model_configuration.failure_threshold} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{candidate_feature_sets} & object & yes & not applicable & no additional range declared \\
+\path{candidate_feature_sets.full_ensemble} & array & yes & not applicable & min items: 1 \\
+\path{candidate_feature_sets.full_ensemble[]} & string & no & not applicable & no additional range declared \\
+\path{candidate_feature_sets.single_member_1} & array & yes & not applicable & min items: 1 \\
+\path{candidate_feature_sets.single_member_1[]} & string & no & not applicable & no additional range declared \\
+\path{candidate_feature_sets.single_member_2} & array & yes & not applicable & min items: 1 \\
+\path{candidate_feature_sets.single_member_2[]} & string & no & not applicable & no additional range declared \\
+\path{candidate_feature_sets.single_member_3} & array & yes & not applicable & min items: 1 \\
+\path{candidate_feature_sets.single_member_3[]} & string & no & not applicable & no additional range declared \\
+\path{candidate_feature_sets.single_member_4} & array & yes & not applicable & min items: 1 \\
+\path{candidate_feature_sets.single_member_4[]} & string & no & not applicable & no additional range declared \\
+\path{candidate_feature_sets.single_member_5} & array & yes & not applicable & min items: 1 \\
+\path{candidate_feature_sets.single_member_5[]} & string & no & not applicable & no additional range declared \\
+\path{candidate_feature_sets.drop_predecessor_recurrence} & array & yes & not applicable & min items: 1 \\
+\path{candidate_feature_sets.drop_predecessor_recurrence[]} & string & no & not applicable & no additional range declared \\
+\path{candidate_feature_sets.drop_depth_grade_radial} & array & yes & not applicable & min items: 1 \\
+\path{candidate_feature_sets.drop_depth_grade_radial[]} & string & no & not applicable & no additional range declared \\
+\path{candidate_feature_sets.half_deposit_seeds} & array & yes & not applicable & min items: 1 \\
+\path{candidate_feature_sets.half_deposit_seeds[]} & string & no & not applicable & no additional range declared \\
+\path{results} & object & yes & not applicable & no additional range declared \\
+\path{results.full_ensemble} & object & yes & not applicable & no additional range declared \\
+\path{results.full_ensemble.cases} & constant & yes & not applicable & const: 432 \\
+\path{results.full_ensemble.deposit_seeds} & constant & yes & not applicable & const: 6 \\
+\path{results.full_ensemble.median} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.full_ensemble.mean} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.full_ensemble.p10} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.full_ensemble.minimum} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.full_ensemble.failure_count_below_0_90} & integer & yes & count & minimum: 0; maximum: 432 \\
+\path{results.full_ensemble.failure_fraction_below_0_90} & number & yes & dimensionless ratio or percentage as named & minimum: 0; maximum: 1 \\
+\path{results.full_ensemble.deposit_seed_mean_ratios} & object & yes & not applicable & min properties: 6; max properties: 6 \\
+\path{results.full_ensemble.deposit_seed_mean_sample_sd} & number or null & yes & integer seed identifier & no additional range declared \\
+\path{results.full_ensemble.deposit_seed_mean_cluster_bootstrap_95_percentile_interval} & array & yes & not applicable & min items: 2; max items: 2 \\
+\path{results.full_ensemble.deposit_seed_mean_cluster_bootstrap_95_percentile_interval[]} & number & no & dimensionless ratio or percentage as named & no additional range declared \\
+\path{results.single_member_1} & object & yes & not applicable & no additional range declared \\
+\path{results.single_member_1.cases} & constant & yes & not applicable & const: 432 \\
+\path{results.single_member_1.deposit_seeds} & constant & yes & not applicable & const: 6 \\
+\path{results.single_member_1.median} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_1.mean} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_1.p10} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_1.minimum} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_1.failure_count_below_0_90} & integer & yes & count & minimum: 0; maximum: 432 \\
+\path{results.single_member_1.failure_fraction_below_0_90} & number & yes & dimensionless ratio or percentage as named & minimum: 0; maximum: 1 \\
+\path{results.single_member_1.deposit_seed_mean_ratios} & object & yes & not applicable & min properties: 6; max properties: 6 \\
+\path{results.single_member_1.deposit_seed_mean_sample_sd} & number or null & yes & integer seed identifier & no additional range declared \\
+\path{results.single_member_1.deposit_seed_mean_cluster_bootstrap_95_percentile_interval} & array & yes & not applicable & min items: 2; max items: 2 \\
+\path{results.single_member_1.deposit_seed_mean_cluster_bootstrap_95_percentile_interval[]} & number & no & dimensionless ratio or percentage as named & no additional range declared \\
+\path{results.single_member_2} & object & yes & not applicable & no additional range declared \\
+\path{results.single_member_2.cases} & constant & yes & not applicable & const: 432 \\
+\path{results.single_member_2.deposit_seeds} & constant & yes & not applicable & const: 6 \\
+\path{results.single_member_2.median} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_2.mean} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_2.p10} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_2.minimum} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_2.failure_count_below_0_90} & integer & yes & count & minimum: 0; maximum: 432 \\
+\path{results.single_member_2.failure_fraction_below_0_90} & number & yes & dimensionless ratio or percentage as named & minimum: 0; maximum: 1 \\
+\path{results.single_member_2.deposit_seed_mean_ratios} & object & yes & not applicable & min properties: 6; max properties: 6 \\
+\path{results.single_member_2.deposit_seed_mean_sample_sd} & number or null & yes & integer seed identifier & no additional range declared \\
+\path{results.single_member_2.deposit_seed_mean_cluster_bootstrap_95_percentile_interval} & array & yes & not applicable & min items: 2; max items: 2 \\
+\path{results.single_member_2.deposit_seed_mean_cluster_bootstrap_95_percentile_interval[]} & number & no & dimensionless ratio or percentage as named & no additional range declared \\
+\path{results.single_member_3} & object & yes & not applicable & no additional range declared \\
+\path{results.single_member_3.cases} & constant & yes & not applicable & const: 432 \\
+\path{results.single_member_3.deposit_seeds} & constant & yes & not applicable & const: 6 \\
+\path{results.single_member_3.median} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_3.mean} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_3.p10} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_3.minimum} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_3.failure_count_below_0_90} & integer & yes & count & minimum: 0; maximum: 432 \\
+\path{results.single_member_3.failure_fraction_below_0_90} & number & yes & dimensionless ratio or percentage as named & minimum: 0; maximum: 1 \\
+\path{results.single_member_3.deposit_seed_mean_ratios} & object & yes & not applicable & min properties: 6; max properties: 6 \\
+\path{results.single_member_3.deposit_seed_mean_sample_sd} & number or null & yes & integer seed identifier & no additional range declared \\
+\path{results.single_member_3.deposit_seed_mean_cluster_bootstrap_95_percentile_interval} & array & yes & not applicable & min items: 2; max items: 2 \\
+\path{results.single_member_3.deposit_seed_mean_cluster_bootstrap_95_percentile_interval[]} & number & no & dimensionless ratio or percentage as named & no additional range declared \\
+\path{results.single_member_4} & object & yes & not applicable & no additional range declared \\
+\path{results.single_member_4.cases} & constant & yes & not applicable & const: 432 \\
+\path{results.single_member_4.deposit_seeds} & constant & yes & not applicable & const: 6 \\
+\path{results.single_member_4.median} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_4.mean} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_4.p10} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_4.minimum} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_4.failure_count_below_0_90} & integer & yes & count & minimum: 0; maximum: 432 \\
+\path{results.single_member_4.failure_fraction_below_0_90} & number & yes & dimensionless ratio or percentage as named & minimum: 0; maximum: 1 \\
+\path{results.single_member_4.deposit_seed_mean_ratios} & object & yes & not applicable & min properties: 6; max properties: 6 \\
+\path{results.single_member_4.deposit_seed_mean_sample_sd} & number or null & yes & integer seed identifier & no additional range declared \\
+\path{results.single_member_4.deposit_seed_mean_cluster_bootstrap_95_percentile_interval} & array & yes & not applicable & min items: 2; max items: 2 \\
+\path{results.single_member_4.deposit_seed_mean_cluster_bootstrap_95_percentile_interval[]} & number & no & dimensionless ratio or percentage as named & no additional range declared \\
+\path{results.single_member_5} & object & yes & not applicable & no additional range declared \\
+\path{results.single_member_5.cases} & constant & yes & not applicable & const: 432 \\
+\path{results.single_member_5.deposit_seeds} & constant & yes & not applicable & const: 6 \\
+\path{results.single_member_5.median} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_5.mean} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_5.p10} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_5.minimum} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.single_member_5.failure_count_below_0_90} & integer & yes & count & minimum: 0; maximum: 432 \\
+\path{results.single_member_5.failure_fraction_below_0_90} & number & yes & dimensionless ratio or percentage as named & minimum: 0; maximum: 1 \\
+\path{results.single_member_5.deposit_seed_mean_ratios} & object & yes & not applicable & min properties: 6; max properties: 6 \\
+\path{results.single_member_5.deposit_seed_mean_sample_sd} & number or null & yes & integer seed identifier & no additional range declared \\
+\path{results.single_member_5.deposit_seed_mean_cluster_bootstrap_95_percentile_interval} & array & yes & not applicable & min items: 2; max items: 2 \\
+\path{results.single_member_5.deposit_seed_mean_cluster_bootstrap_95_percentile_interval[]} & number & no & dimensionless ratio or percentage as named & no additional range declared \\
+\path{results.drop_predecessor_recurrence} & object & yes & not applicable & no additional range declared \\
+\path{results.drop_predecessor_recurrence.cases} & constant & yes & not applicable & const: 432 \\
+\path{results.drop_predecessor_recurrence.deposit_seeds} & constant & yes & not applicable & const: 6 \\
+\path{results.drop_predecessor_recurrence.median} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.drop_predecessor_recurrence.mean} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.drop_predecessor_recurrence.p10} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.drop_predecessor_recurrence.minimum} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.drop_predecessor_recurrence.failure_count_below_0_90} & integer & yes & count & minimum: 0; maximum: 432 \\
+\path{results.drop_predecessor_recurrence.failure_fraction_below_0_90} & number & yes & dimensionless ratio or percentage as named & minimum: 0; maximum: 1 \\
+\path{results.drop_predecessor_recurrence.deposit_seed_mean_ratios} & object & yes & not applicable & min properties: 6; max properties: 6 \\
+\path{results.drop_predecessor_recurrence.deposit_seed_mean_sample_sd} & number or null & yes & integer seed identifier & no additional range declared \\
+\path{results.drop_predecessor_recurrence.deposit_seed_mean_cluster_bootstrap_95_percentile_interval} & array & yes & not applicable & min items: 2; max items: 2 \\
+\path{results.drop_predecessor_recurrence.deposit_seed_mean_cluster_bootstrap_95_percentile_interval[]} & number & no & dimensionless ratio or percentage as named & no additional range declared \\
+\path{results.drop_depth_grade_radial} & object & yes & not applicable & no additional range declared \\
+\path{results.drop_depth_grade_radial.cases} & constant & yes & not applicable & const: 432 \\
+\path{results.drop_depth_grade_radial.deposit_seeds} & constant & yes & not applicable & const: 6 \\
+\path{results.drop_depth_grade_radial.median} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.drop_depth_grade_radial.mean} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.drop_depth_grade_radial.p10} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.drop_depth_grade_radial.minimum} & number & yes & numeric field; unit is not declared by this schema & no additional range declared \\
+\path{results.drop_depth_grade_radial.failure_count_below_0_90} & integer & yes & count & minimum: 0; maximum: 432 \\
+\path{results.drop_depth_grade_radial.failure_fraction_below_0_90} & number & yes & dimensionless ratio or percentage as named & minimum: 0; maximum: 1 \\
+\path{results.drop_depth_grade_radial.deposit_seed_mean_ratios} & object & yes & not applicable & min properties: 6; max properties: 6 \\
+\path{results.drop_depth_grade_radial.deposit_seed_mean_sample_sd} & number or null & yes & integer seed identifier & no additional range declared \\
+\path{results.drop_depth_grade_radial.deposit_seed_mean_cluster_bootstrap_95_percentile_interval} & array & yes & not applicable & min items: 2; max items: 2 \\
+\path{results.drop_depth_grade_radial.deposit_seed_mean_cluster_bootstrap_95_percentile_interval[]} & number & no & dimensionless ratio or percentage as named & no additional range declared \\
+\path{results.half_deposit_seeds} & object & yes & not applicable & no additional range declared \\
+\path{results.half_deposit_seeds.cases} & constant & yes & not applicable & const: 432 \\
+\path{results.half_deposit_seeds.deposit_seeds} & constant & yes & not applicable & const: 6 \\
+\path{results.half_deposit_seeds.median} & number & yes & integer seed identifier & no additional range declared \\
+\path{results.half_deposit_seeds.mean} & number & yes & integer seed identifier & no additional range declared \\
+\path{results.half_deposit_seeds.p10} & number & yes & integer seed identifier & no additional range declared \\
+\path{results.half_deposit_seeds.minimum} & number & yes & integer seed identifier & no additional range declared \\
+\path{results.half_deposit_seeds.failure_count_below_0_90} & integer & yes & count & minimum: 0; maximum: 432 \\
+\path{results.half_deposit_seeds.failure_fraction_below_0_90} & number & yes & dimensionless ratio or percentage as named & minimum: 0; maximum: 1 \\
+\path{results.half_deposit_seeds.deposit_seed_mean_ratios} & object & yes & not applicable & min properties: 6; max properties: 6 \\
+\path{results.half_deposit_seeds.deposit_seed_mean_sample_sd} & number or null & yes & integer seed identifier & no additional range declared \\
+\path{results.half_deposit_seeds.deposit_seed_mean_cluster_bootstrap_95_percentile_interval} & array & yes & not applicable & min items: 2; max items: 2 \\
+\path{results.half_deposit_seeds.deposit_seed_mean_cluster_bootstrap_95_percentile_interval[]} & number & no & dimensionless ratio or percentage as named & no additional range declared \\
+\path{results.single_member_seed_mean} & object & no & not applicable & no additional range declared \\
+\path{results.single_member_seed_mean.members} & array & yes & not applicable & min items: 5; max items: 5 \\
+\path{results.single_member_seed_mean.members[]} & enum & no & not applicable & enum: \path{single_member_1},\allowbreak{} \path{single_member_2},\allowbreak{} \path{single_member_3},\allowbreak{} \path{single_member_4},\allowbreak{} \path{single_member_5} \\
+\path{results.single_member_seed_mean.median_of_member_medians} & number & yes & integer seed identifier & no additional range declared \\
+\path{results.single_member_seed_mean.member_median_range} & array & yes & not applicable & min items: 2; max items: 2 \\
+\path{results.single_member_seed_mean.member_median_range[]} & number & no & integer seed identifier & no additional range declared \\
+\path{results.single_member_seed_mean.mean_case_ratio_across_members} & number & yes & dimensionless ratio or percentage as named & no additional range declared \\
+\path{paired_case_ratios} & object & yes & not applicable & min properties: 432; max properties: 432 \\
+\bottomrule\end{longtable}
+\noindent\textbf{Implementation:} \path{scripts/run_expected_time_ablations.py and scripts/render_expected_time_ablations.py}.\par
+\noindent\textbf{Data provider:} \path{baseline:manuscripts/bs1-expected-time-policy/supplement}.\par
+\textbf{Schema:} \path{docs/contracts/schemas/expected-time-ablation.schema.json}; contract identifier 1.0.0. \textbf{Documents:} \path{manuscripts/bs1-expected-time-policy/supplement/expected-time-ablations.json}. \textbf{Producer check:} \path{scripts/render_expected_time_ablations.py}. \textbf{Consumer check:} \path{tests/contracts/test_contract_schemas.py::test_every_catalogued_document_matches_its_schema}. \textbf{Missing-data behavior:} missing: the case-level ablation results and their published summary cannot be verified; the expected-time manuscript is not publication-ready.
 Table~\ref{tab:contract-learned-model} lists the versioned fields and structural constraints for learned-model; the table also records observed fields where the shared schema intentionally leaves document detail open.
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}}
 \caption{Fields, types, requiredness and schema constraints for learned-model, covering model inputs, normalization, architecture, outputs and inference metadata in the PhaseFlow pipeline. Schema identifier 1.0.0.}\label{tab:contract-learned-model}\\
@@ -522,7 +710,7 @@ Table~\ref{tab:contract-learned-model} lists the versioned fields and structural
 \toprule Field & Type & Req. & Unit/domain & Constraints or meaning \\
 \midrule\endhead
 \path{schema} & string & yes & not applicable & min length: 1 \\
-\path{target} & enum & yes & not applicable & enum: \path{expected_time_fraction}, \path{bound_over_upit} \\
+\path{target} & enum & yes & not applicable & enum: \path{expected_time_fraction},\allowbreak{} \path{bound_over_upit} \\
 \path{features} & array & yes & not applicable & min items: 1 \\
 \path{features[]} & string & no & not applicable & no additional range declared \\
 \path{layers} & array & yes & not applicable & min items: 1 \\
@@ -1089,7 +1277,7 @@ Table~\ref{tab:contract-readiness} lists the versioned fields and structural con
 \path{contracts[]} & object & no & not applicable & no additional range declared \\
 \path{contracts[].id} & string & yes & not applicable & min length: 1 \\
 \path{contracts[].version} & string & yes & not applicable & pattern: \textasciicircum{}\textbackslash{}d+\textbackslash{}.\textbackslash{}d+\textbackslash{}.\textbackslash{}d+\$ \\
-\path{contracts[].state} & enum & yes & not applicable & enum: \path{available}, \path{partial}, \path{missing}, \path{stale} \\
+\path{contracts[].state} & enum & yes & not applicable & enum: \path{available},\allowbreak{} \path{partial},\allowbreak{} \path{missing},\allowbreak{} \path{stale} \\
 \path{contracts[].provenance} & string or null & yes & numeric field; unit is not declared by this schema & no additional range declared \\
 \path{contracts[].reason} & object or null & yes & numeric field; unit is not declared by this schema & no additional range declared \\
 \path{contracts[].missing} & array & yes & not applicable & no additional range declared \\

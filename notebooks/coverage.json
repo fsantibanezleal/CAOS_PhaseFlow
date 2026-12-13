@@ -45,6 +45,9 @@
     ],
     "readiness": [
       "05-operability/01-coherence-and-width.ipynb"
+    ],
+    "expected-time-ablation": [
+      "03-uncertainty/04-learned-expected-time-ensemble.ipynb"
     ]
   },
   "stages": {
