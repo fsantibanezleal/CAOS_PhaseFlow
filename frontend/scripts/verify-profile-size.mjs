@@ -12,6 +12,7 @@ const baseOverride = process.env.PHASEFLOW_BASE;
 const captureRoot = process.env.PHASEFLOW_PROFILE_CAPTURE_DIR ? resolve(process.env.PHASEFLOW_PROFILE_CAPTURE_DIR) : null;
 let server;
 let browser;
+const contentFindings = [];
 
 async function measure(page) {
   return page.evaluate(() => [...document.querySelectorAll('.pf-canvas-host')].map((host) => {
@@ -116,21 +117,33 @@ try {
       const scenarioTab = page.getByRole('tab', { name: 'Escenario' });
       if (await scenarioTab.count()) await scenarioTab.click();
       const scenario = page.locator('.pf-scenario');
-      assert.equal(await scenario.count(), 1, 'Spanish scenario content must be present');
-      if (!(await scenario.evaluate((element) => element.open === true))) {
-        await scenario.locator('summary').click();
+      if (await scenario.count() !== 1) {
+        contentFindings.push('390x844: Spanish scenario content is missing');
+      } else {
+        if (!(await scenario.evaluate((element) => element.open === true))) {
+          await scenario.locator('summary').click();
+        }
+        check(await measure(page), width, height, '390x844 Spanish profile');
+        const resourceLabels = (await scenario.locator('dt').allTextContents()).map((label) => label.trim());
+        if (!resourceLabels.includes('mina') || !resourceLabels.includes('planta')) {
+          contentFindings.push(`390x844: expected Spanish resource labels mina/planta, found ${resourceLabels.join(', ')}`);
+        }
+        if (resourceLabels.includes('mining') || resourceLabels.includes('processing')) {
+          contentFindings.push('390x844: raw resource keys mining/processing leak into the Spanish scenario');
+        }
+        if (!/período/.test(await scenario.innerText())) {
+          contentFindings.push('390x844: Spanish scenario does not localise the resource unit');
+        }
       }
-      check(await measure(page), width, height, '390x844 Spanish profile');
-      const resourceLabels = (await scenario.locator('dt').allTextContents()).map((label) => label.trim());
-      assert.ok(resourceLabels.includes('mina') && resourceLabels.includes('planta'),
-        'Spanish scenario uses translated resource names');
-      assert.ok(!resourceLabels.includes('mining') && !resourceLabels.includes('processing'),
-        'raw resource keys never leak into the Spanish scenario');
-      assert.match(await scenario.innerText(), /período/, 'Spanish scenario localises the resource unit');
     }
     assert.deepEqual(errors, [], `${width}x${height}: browser errors`);
-    console.log(`PASS Profile and plan ${width}x${height}: bounded after time, controls and resize`);
+    console.log(`PASS Profile and plan geometry ${width}x${height}: bounded after time, controls and resize`);
     await page.close();
+  }
+  if (contentFindings.length) {
+    console.error('FAIL Spanish scenario content:');
+    for (const finding of contentFindings) console.error(`  - ${finding}`);
+    process.exitCode = 1;
   }
 } finally {
   await browser?.close();
