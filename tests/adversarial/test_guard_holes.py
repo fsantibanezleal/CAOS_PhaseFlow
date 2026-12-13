@@ -25,6 +25,12 @@ def test_the_slim_tree_passes_the_guard_it_stands_for(sdd_repo: Path) -> None:
     assert r.returncode == 0, r.stdout
 
 
+def test_sdd_rejects_an_undeclared_reader_facing_method_role(sdd_repo: Path) -> None:
+    edit(sdd_repo, SDD, "| M-2 | published method |", "| M-2 | experimental technique |")
+    r = sdd(sdd_repo)
+    assert r.returncode == 1 and "method row M-2 has the role 'experimental technique'" in r.stdout, r.stdout
+
+
 @pytest.fixture
 def tech_repo(tmp_path: Path) -> Path:
     return make_tree(tmp_path / "repo", *TECH_INPUTS)

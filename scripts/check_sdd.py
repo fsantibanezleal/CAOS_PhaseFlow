@@ -63,13 +63,12 @@ Checks, in increasing strength:
    distinct routes ``/story/<step>`` in story order. A ``product.json`` without the list, or with a list that is not that, is a
    finding: ADR-0082 requires the story, and this guard, not the gate runner, is where its absence fails. The gate runner and
    ``frontend/scripts/check_story_mode.mjs`` walk the same list. A tree without ``product.json`` declares nothing.
-7. **The three method tiers** (0.13.000; CAOS_MANAGE ``conventions/method-tiers-and-manuscripts.md``): the ``## Method ladder`` is
-   a table ``| id | tier | method | acceptance criterion | gate |`` and each row's tier is ``classical``, ``sota`` (the state of
-   the art) or ``beyond`` (beyond it). A product (a tree without ``.template-source``) needs a method in each tier, a section
-   ``## Beyond the state of the art`` that lists at least one proposed method ``BS-<n>`` and never says "None claimed.", and a
-   ``beyond`` row for each claim; the template keeps its teaching example (``None claimed.``, no ``beyond`` row) but still
-   writes the table with its tier column. A ladder without the column fails and says how to add it. The notebook gate covers
-   each sota method and each claim; ``scripts/check_manuscripts.py`` covers the manuscripts.
+7. **Method coverage** (0.13.000; CAOS_MANAGE ``conventions/method-tiers-and-manuscripts.md``): the
+   ``## Scheduling methods and validation`` section is a table with ``id``, ``role``, ``method``, ``acceptance criterion``
+   and ``gate`` columns. A product (a tree without ``.template-source``) records a constructive baseline, a published
+   comparator and a proposed method, with every proposed ``BS-<n>`` also described in ``## Proposed methods and evidence``.
+   The template may retain its teaching example. The notebook gate covers the baseline, published methods and proposals;
+   ``scripts/check_manuscripts.py`` covers the manuscripts.
 
 Check 3 is the one that matters: a requirement can name ``tests/test_nothing.py::test_imaginary`` and pass check 2
 while verifying nothing, which is the failure the rule exists for.
@@ -96,11 +95,11 @@ ALLOW = FEATURES / ".status-allow"
 
 SECTIONS = (
     "Problem and non-goals", "Research basis", "Sizing and contracts", "Technology and versions", "Resources", "Lanes",
-    "Method ladder", "Cases", "Oracles", "Deploy driver", "Risks and kill criteria", "ADR fit",
+    "Scheduling methods and validation", "Cases", "Oracles", "Deploy driver", "Risks and kill criteria", "ADR fit",
 )
-TIERS = ("classical", "sota", "beyond")
-LADDER_HEAD = ["id", "tier", "method", "acceptance criterion", "gate"]
-BEYOND_SECTION = "Beyond the state of the art"
+METHOD_ROLES = ("constructive baseline", "published method", "proposed method")
+METHODS_HEAD = ["id", "role", "method", "acceptance criterion", "gate"]
+PROPOSED_SECTION = "Proposed methods and evidence"
 RULE = "CAOS_MANAGE conventions/method-tiers-and-manuscripts.md"
 TEMPLATE_SENTINEL = ".template-source"  # present only in CAOS_PRODUCT_TEMPLATE (instantiate.py removes it; check_template_residue.py guards it)
 BS_ID = re.compile(r"\bBS-\d+\b")
@@ -731,62 +730,59 @@ def app_kind_findings(text: str) -> list[str]:
     return out
 
 
-def ladder_findings(stripped: str) -> list[str]:
-    """The three method tiers (rule: CAOS_MANAGE ``conventions/method-tiers-and-manuscripts.md``) in the ladder table and the
-    section on the beyond of already-stripped text. The template (``.template-source``) keeps its teaching example; a product needs
-    a method in each tier and at least one ``BS-<n>`` claim, each claim with its ``beyond`` row."""
-    body = section_text(stripped, "Method ladder")
+def method_findings(stripped: str) -> list[str]:
+    """Check reader-facing method roles and the matching proposed-method evidence section."""
+    body = section_text(stripped, "Scheduling methods and validation")
     if body is None:
         return []  # sections_findings names the missing section
     template = (ROOT / TEMPLATE_SENTINEL).is_file()
-    tiers = "classical, sota, beyond"
-    rows = table_rows(body, LADDER_HEAD)
+    roles = ", ".join(METHOD_ROLES)
+    rows = table_rows(body, METHODS_HEAD)
     if rows is None:
-        return ["SDD.md Method ladder has no table with the columns | id | tier | method | acceptance criterion | gate |: add the "
-                f"tier column, one of {tiers} for each method, and an id for each ({RULE})"]
+        return ["SDD.md Scheduling methods and validation has no table with the columns "
+                "| id | role | method | acceptance criterion | gate |: add one of "
+                f"{roles} for each method, and an id for each ({RULE})"]
     out: list[str] = []
     seen: dict[str, str] = {}
-    by_tier: dict[str, list[str]] = {t: [] for t in TIERS}
+    by_role: dict[str, list[str]] = {role: [] for role in METHOD_ROLES}
     for cells in rows:
-        if len(cells) != len(LADDER_HEAD):
-            out.append(f"SDD.md Method ladder row {' | '.join(cells)[:60]!r} has {len(cells)} cells, the table has {len(LADDER_HEAD)}")
+        if len(cells) != len(METHODS_HEAD):
+            out.append(f"SDD.md method row {' | '.join(cells)[:60]!r} has {len(cells)} cells, the table has {len(METHODS_HEAD)}")
             continue
-        rid, tier, method = cells[0], cells[1].lower(), cells[2]
+        rid, role, method = cells[0], " ".join(cells[1].lower().split()), cells[2]
         if not rid or rid.lower() in PLACEHOLDER:
-            out.append("SDD.md Method ladder has a row with no id (M-1, M-2 for the classical and sota methods, BS-1 for a beyond one)")
+            out.append("SDD.md methods table has a row with no id (use a stable identifier for each method)")
             continue
         if rid in seen:
-            out.append(f"SDD.md Method ladder lists the id {rid} twice")
-        seen[rid] = tier
-        if tier not in TIERS:
-            out.append(f"SDD.md Method ladder row {rid} has the tier {cells[1]!r}: it must be one of {tiers}")
+            out.append(f"SDD.md methods table lists the id {rid} twice")
+        seen[rid] = role
+        if role not in METHOD_ROLES:
+            out.append(f"SDD.md method row {rid} has the role {cells[1]!r}: it must be one of {roles}")
             continue
         if not method or method.lower() in PLACEHOLDER or not cells[3] or cells[3].lower() in PLACEHOLDER:
-            out.append(f"SDD.md Method ladder row {rid} has an empty or placeholder method or acceptance criterion")
-        by_tier[tier].append(rid)
-    section = section_text(stripped, BEYOND_SECTION)
+            out.append(f"SDD.md method row {rid} has an empty or placeholder method or acceptance criterion")
+        by_role[role].append(rid)
+    section = section_text(stripped, PROPOSED_SECTION)
     claims = set(BS_ID.findall(section)) if section is not None else set()
-    for rid in by_tier["beyond"]:
+    for rid in by_role["proposed method"]:
         if rid not in claims:
-            out.append(f"SDD.md Method ladder row {rid} is a beyond method but the section '{BEYOND_SECTION}' lists no {rid}")
-    for claim in sorted(claims - set(by_tier["beyond"])):
-        out.append(f"SDD.md lists {claim} under '{BEYOND_SECTION}' but the Method ladder has no beyond method row with that id "
-                   "(a validation protocol, a calibration or a benchmark design is not a method beyond the state of the art)")
+            out.append(f"SDD.md proposed method {rid} is not described in '{PROPOSED_SECTION}'")
+    for claim in sorted(claims - set(by_role["proposed method"])):
+        out.append(f"SDD.md lists {claim} under '{PROPOSED_SECTION}' but the methods table has no proposed-method row with that id")
     if template:
         return out
-    for tier in TIERS:
-        if not by_tier[tier]:
-            out.append(f"SDD.md Method ladder has no {tier} method: every CAOS product implements the three tiers "
-                       f"(classical, state of the art, beyond it) ({RULE})")
+    for role in METHOD_ROLES:
+        if not by_role[role]:
+            out.append(f"SDD.md methods table has no {role}: every CAOS product documents the required method coverage ({RULE})")
     if section is None:
-        out.append(f"SDD.md has no section '## {BEYOND_SECTION}': list at least one proposed method BS-<n> ({RULE})")
+        out.append(f"SDD.md has no section '## {PROPOSED_SECTION}': describe at least one proposed method BS-<n> ({RULE})")
     else:
         if re.search(r"none\s+claimed", section, re.I):
-            out.append(f"SDD.md '{BEYOND_SECTION}' says \"None claimed.\": that holds only for the template's teaching example, "
+            out.append(f"SDD.md '{PROPOSED_SECTION}' says \"None claimed.\": that holds only for the template's teaching example, "
                        f"a product proposes at least one method BS-<n> ({RULE})")
         if not claims:
-            out.append(f"SDD.md '{BEYOND_SECTION}' lists no proposed method BS-<n>: a product proposes at least one, with its hypothesis, "
-                       f"its method and the evaluation that would confirm or refute it ({RULE})")
+            out.append(f"SDD.md '{PROPOSED_SECTION}' lists no proposed method BS-<n>: a product documents at least one, with its hypothesis, "
+                       f"method and the evaluation that would confirm or refute it ({RULE})")
     return out
 
 
@@ -877,7 +873,7 @@ def sdd_findings() -> list[str]:
     if (ROOT / "product.json").is_file():
         out += visualization_catalog_findings(stripped)
     out += story_findings()
-    out += ladder_findings(stripped)
+    out += method_findings(stripped)
     research = section_text(stripped, "Research basis")
     resources = section_text(stripped, "Resources")
     if research is not None:
