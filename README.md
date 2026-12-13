@@ -89,7 +89,7 @@ artifacts and checked in CI.
 
 | area | folder | status | what it holds |
 |---|---|---|---|
-| Web | [`frontend/`](frontend/) | active | Bilingual research workbench, Focus view, charts, and shell routes; build with `cd frontend && npm ci && npm run build`. |
+| Web | [`frontend/`](frontend/) | active | Bilingual research workbench, public case catalog, Focus view, charts, and shell routes; build with `cd frontend && npm ci && npm run build`. The Introduction's case cards read committed manifests and distinguish published benchmarks, declared real-data scenarios and synthetic studies. |
 | API | [`app/`](app/) | dormant: no hosted service is in the product contract | PhaseFlow is a static research application and its reserved API boundary documents the current scope. |
 | Core pipelines | [`data-pipeline/`](data-pipeline/) | active | Case ingestion, scheduling methods, validation, and reproducible artifact baking. |
 | Packages | [oreblocks 0.6.6](https://pypi.org/project/oreblocks/) | active | Product methods remain in the local pipeline package; OreBlocks supplies the pinned optimization engine and bounded neighborhood proof receipts. |

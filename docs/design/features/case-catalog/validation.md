@@ -1,0 +1,14 @@
+# Public case catalog: validation
+
+| requirement | adversarial check | gate |
+|---|---|---|
+| CC-001 | Assert the Introduction renders every `index.n_cases` entry before a workbench visit in English and Spanish. | `frontend/test/case-catalog-browser.test.ts::test_adversarial_catalog exposes every entry and preserves evidence labels and direct routes across the browser matrix` |
+| CC-002 | Plant a mismatched index/manifest category and synthetic-real class; refusal is required. Toggle `scenario.declared` alone and verify the evidence class is unchanged. | `frontend/test/case-catalog.test.ts::test_adversarial_refuses index/manifest identity, category and lane conflicts`; `frontend/test/case-catalog.test.ts::test_adversarial_never labels synthetic data as a published or declared real-data case`; `frontend/test/case-catalog.test.ts::test_adversarial_scenario assumption flag does not infer publication status` |
+| CC-003 | Change a manifest's blocks, periods, lane, provenance or best row; assert every displayed fact follows the fixture and no stale literal is used. | `frontend/test/case-catalog.test.ts::test_adversarial_catalog derives data class and scale from matched manifests`; `frontend/test/case-catalog-browser.test.ts::test_adversarial_catalog exposes every entry and preserves evidence labels and direct routes across the browser matrix` |
+| CC-004 | Open every card and assert the URL query and selector value remain identical for the matching case. | `frontend/test/case-catalog-browser.test.ts::test_adversarial_catalog exposes every entry and preserves evidence labels and direct routes across the browser matrix` |
+| CC-005 | Refuse a failed index request; assert a translated error, no fabricated zero-case state and a working App link. | `frontend/test/case-catalog.test.ts::test_adversarial_rejects repeated identities, count drift and invalid scale`; `frontend/test/case-catalog-browser.test.ts::test_adversarial_catalog exposes every entry and preserves evidence labels and direct routes across the browser matrix` |
+| CC-006 | Navigate filters and each card using keyboard; assert the exact subset and live count. | `frontend/test/case-catalog-browser.test.ts::test_adversarial_catalog exposes every entry and preserves evidence labels and direct routes across the browser matrix` |
+| CC-007 | Measure page bounds at desktop and phone widths in both themes and languages; verify no overflow and keep filters keyboard-operable. | `frontend/test/case-catalog-browser.test.ts::test_adversarial_catalog exposes every entry and preserves evidence labels and direct routes across the browser matrix` |
+
+Release evidence must identify the source SHA, catalog/manifest digests, exact rendered case count, locales, themes,
+viewports, route checks, and every failure. A full matrix result is distinct from the six-viewport Profile and plan check.
