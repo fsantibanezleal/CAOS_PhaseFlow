@@ -19,6 +19,18 @@ def tex(value: str) -> str:
     return "".join(replacements.get(character, character) for character in value)
 
 
+def field_path_tex(value: str) -> str:
+    """Preserve field names and break only at visible path/name boundaries."""
+    parts: list[str] = []
+    for index, character in enumerate(value):
+        if index and character.isupper() and (value[index - 1].islower() or value[index - 1].isdigit()):
+            parts.append(r"\allowbreak{}")
+        parts.append(tex(character))
+        if character in "_./-":
+            parts.append(r"\allowbreak{}")
+    return rf"\texttt{{{''.join(parts)}}}"
+
+
 def read_catalog(path: Path) -> dict[str, list[str]]:
     rows: dict[str, list[str]] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -59,6 +71,10 @@ def constraints_tex(schema: dict[str, Any]) -> str:
         value = schema[key]
         if key == "enum" and isinstance(value, list) and all(isinstance(item, str) for item in value):
             rendered = r",\allowbreak{} ".join(rf"\path{{{item}}}" for item in value)
+        elif key == "enum" and isinstance(value, list) and all(
+            isinstance(item, (int, float)) and not isinstance(item, bool) for item in value
+        ):
+            rendered = r"\path{[}" + r",\allowbreak{} ".join(rf"\path{{{item}}}" for item in value) + r"\path{]}"
         else:
             rendered = tex(json.dumps(value, ensure_ascii=False, separators=(",", ":")))
         parts.append(f"{key}: {rendered}")
@@ -239,7 +255,7 @@ def build(root: Path) -> None:
                     continue
                 field = path
                 row = (
-                    rf"\path{{{field}}} & {tex(type_name(node))} & {'yes' if required else 'no'} & "
+                    rf"{field_path_tex(field)} & {tex(type_name(node))} & {'yes' if required else 'no'} & "
                     rf"{tex(unit_hint(path, node))} & {constraints_tex(node)} \\")
                 # This literal machine status value is not manuscript prose.
                 literal_value = node.get("const")
@@ -250,7 +266,7 @@ def build(root: Path) -> None:
         else:
             rows.append(r"No property-level schema is declared; see observed study document fields below. & object & - & mixed & The shared schema enforces only the outer object shape. \\")
             for path, kind in observed_fields(root, documents):
-                row = rf"\path{{{path}}} & {tex(kind)} & - & source-defined & Observed top-level field; shape is not constrained by the shared schema. \\"
+                row = rf"{field_path_tex(path)} & {tex(kind)} & - & source-defined & Observed top-level field; shape is not constrained by the shared schema. \\"
                 if path.endswith(".honesty"):
                     row += " % voice-ok: literal source field name"
                 rows.append(row)
