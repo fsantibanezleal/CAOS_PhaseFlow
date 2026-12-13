@@ -190,9 +190,16 @@ The quantitative statements here are derived from the committed case traces, syn
 \section{Reproducibility}
 Source code, automated validations, model files, derived traces, notebooks, and data contracts are maintained at \href{https://github.com/fsantibanezleal/CAOS_PhaseFlow}{CAOS PhaseFlow}. The numerical baseline in this report is the committed \texttt{0.12.000} case index at \path{data/derived/manifests/index.json}. Its version-consistent all-method trace bake is bound to source commit \href{https://github.com/fsantibanezleal/CAOS_PhaseFlow/commit/15caab8c27b3c4007109bbf3c3a544666b5bd5c0}{\texttt{15caab8c27b3c4007109bbf3c3a544666b5bd5c0}}; each case's method outcomes are in \path{data/derived/<case-id>/trace.json}. The synthetic study configuration, split seeds, feature definitions and training report are identified in \path{docs/design/SDD.md}, \path{models/expected-time.json} and \path{models/training-report.json}. The local workflow requires Python 3.12 or newer and reads pinned dependencies from \path{requirements-precompute.txt} and \path{requirements-dev.txt}; these include NumPy 2.5.1 and OreBlocks 0.6.6. MineLib block files are not redistributed; obtain them under their source terms and configure an external data directory. The committed aggregates permit inspection of the reported benchmark but do not reconstruct restricted per-block instances.
 
-From the repository root, run \texttt{python manuscripts/build\_contract\_reference.py} \clioption{root} \texttt{.} to rebuild the contract tables, \texttt{python manuscripts/build\_artifacts.py} \clioption{root} \texttt{.} to rebuild shared figures and numeric tables, and \texttt{python scripts/build\_frontier\_manuscript\_table.py} \clioption{root} \texttt{.} to rebuild the synthetic-test and product-case summary from committed evidence. These commands do not run a solver or alter the case traces.
+\begin{samepage}
+From the repository root, use these commands to rebuild the contract tables, shared figures, numeric tables, and case summary from committed evidence. They do not run a solver or alter the case traces.
+\begin{quote}\footnotesize
+\texttt{python manuscripts/build\_contract\_reference.py} \clioption{root} \texttt{.}\\
+\texttt{python manuscripts/build\_artifacts.py} \clioption{root} \texttt{.}\\
+\texttt{python scripts/build\_frontier\_manuscript\_table.py} \clioption{root} \texttt{.}
+\end{quote}
+\end{samepage}
 
-To regenerate all thirteen cases from source, configure three absolute directories outside the checkout. The Windows PowerShell sequence below initializes the pinned environment and creates a source-bound external candidate through the same producer workflow used for a full bake; the Bash wrapper accepts the same variables and arguments. \path{CAOS\_DATA\_ROOT/minelib} must contain the MineLib files permitted for local use.
+To regenerate all thirteen cases from source, configure three absolute directories outside the checkout. The Windows PowerShell sequence below initializes the pinned environment and creates a source-bound external candidate through the same producer workflow used for a full bake; the Bash wrapper accepts the same variables and arguments. \path{CAOS_DATA_ROOT/minelib} must contain the MineLib files permitted for local use.
 \begin{quote}\footnotesize
 \texttt{\$env:CAOS\_VENVS\_ROOT = '<external-venvs>'}\\
 \texttt{\$env:CAOS\_TEMP\_ROOT = '<external-scratch>'}\\
@@ -200,7 +207,12 @@ To regenerate all thirteen cases from source, configure three absolute directori
 \texttt{python scripts/local/workflow.py init} \clioption{install}\\
 \texttt{python scripts/local/workflow.py generate}
 \end{quote}
-The equivalent product wrappers are \path{scripts/local/01\_init.ps1 -Install} and \path{scripts/local/02\_generate-data.ps1}; their Bash forms are \texttt{scripts/local/01\_init.sh} \clioption{install} and \path{scripts/local/02\_generate-data.sh}. The case runner invoked inside that workflow is:
+The equivalent product wrappers are:
+\begin{quote}\footnotesize
+PowerShell: \texttt{scripts/local/01\_init.ps1 -Install} and \texttt{scripts/local/02\_generate-data.ps1}\\
+Bash: \texttt{scripts/local/01\_init.sh} \clioption{install} and \texttt{scripts/local/02\_generate-data.sh}
+\end{quote}
+The case runner invoked inside that workflow is:
 \begin{quote}\footnotesize
 \texttt{python data-pipeline/run.py all} \clioption{learned}\\
 \clioption{jobs} \texttt{3} \clioption{output} \texttt{<external-derived-root>}
