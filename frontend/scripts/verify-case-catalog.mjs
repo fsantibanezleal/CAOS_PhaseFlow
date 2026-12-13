@@ -13,6 +13,7 @@ const cases = [
 const sizes = [[1440, 900], [390, 844]];
 let server;
 let browser;
+let caseRoutes;
 
 try {
   let base = baseOverride;
@@ -32,7 +33,7 @@ try {
         const errors = [];
         page.on('pageerror', (error) => errors.push(String(error)));
         await page.goto(new URL('introduction', base.endsWith('/') ? base : `${base}/`).toString(),
-          { waitUntil: 'networkidle', timeout: 60000 });
+          { waitUntil: 'commit', timeout: 60000 });
         await page.getByTestId('case-catalog-grid').waitFor({ state: 'visible', timeout: 30000 });
         assert.equal(await page.locator('html').getAttribute('lang'), locale, `${locale}: shell locale is set before rendering`);
         assert.equal(await page.locator('#pf-case-catalog-title').innerText(),
@@ -44,6 +45,10 @@ try {
         assert.equal(await cards.count(), 13, `${locale} ${colorScheme} ${width}: full case inventory`);
         const ids = await cards.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-case-id')));
         assert.deepEqual(new Set(ids), new Set(cases), `${locale} ${colorScheme}: case identities`);
+        caseRoutes ??= await cards.evaluateAll((nodes) => nodes.map((node) => ({
+          id: node.getAttribute('data-case-id'),
+          href: node.querySelector('.pf-case-card-link')?.getAttribute('href'),
+        })));
         assert.ok(await page.getByTestId('case-catalog-count').innerText().then((text) => /13/.test(text)), 'catalog total is visible');
 
         await page.locator('[data-case-filter="real"]').click();
@@ -66,20 +71,12 @@ try {
   // Exercise every direct case link once, including aggregate-only cases, against the matching selector state.
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'light' });
   const page = await context.newPage();
-  await page.goto(new URL('introduction', base.endsWith('/') ? base : `${base}/`).toString(),
-    { waitUntil: 'networkidle', timeout: 60000 });
-  await page.getByTestId('case-catalog-grid').waitFor({ state: 'visible', timeout: 30000 });
-  for (const id of cases) {
-    const link = page.locator(`[data-case-id="${id}"] .pf-case-card-link`);
-    const href = await link.getAttribute('href');
+  for (const { id, href } of caseRoutes) {
     assert.equal(href, `/app?case=${encodeURIComponent(id)}`, `${id}: exact direct case route`);
-    await page.goto(new URL(href, base).toString(), { waitUntil: 'networkidle', timeout: 60000 });
+    await page.goto(new URL(href, base).toString(), { waitUntil: 'commit', timeout: 60000 });
     const selector = page.getByRole('combobox', { name: /Case selector|Selector de casos/ });
     await selector.waitFor({ state: 'visible', timeout: 30000 });
     assert.equal(await selector.inputValue(), id, `${id}: route and selector must agree`);
-    await page.goto(new URL('introduction', base.endsWith('/') ? base : `${base}/`).toString(),
-      { waitUntil: 'networkidle', timeout: 60000 });
-    await page.getByTestId('case-catalog-grid').waitFor({ state: 'visible', timeout: 30000 });
   }
   await context.close();
 
@@ -91,7 +88,7 @@ try {
       status: 503, contentType: 'application/json', body: '{"error":"catalog unavailable"}',
     }));
     await failedPage.goto(new URL('introduction', base.endsWith('/') ? base : `${base}/`).toString(),
-      { waitUntil: 'networkidle', timeout: 60000 });
+      { waitUntil: 'commit', timeout: 60000 });
     const error = failedPage.getByRole('alert');
     await error.waitFor({ state: 'visible', timeout: 30000 });
     assert.equal(await failedPage.locator('html').getAttribute('lang'), locale);
