@@ -188,7 +188,7 @@ def main() -> int:
     record = json.loads(args.record.read_text(encoding="utf-8"))
     content = render(record, sha256(args.record))
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(content, encoding="utf-8")
+    args.output.write_text(content, encoding="utf-8", newline="\n")
     print(f"wrote {args.output}")
     return 0
 

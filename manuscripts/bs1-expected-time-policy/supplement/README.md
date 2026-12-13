@@ -2,7 +2,7 @@
 
 `expected-time-ablations.json` is the hash-identified case-level output of the synthetic, deposit-disjoint expected-time ablation study reported in the manuscript.
 
-- SHA-256: `9da3a73a242c4fac8f14fe4af00f2930ac987f6c004a33ba438fee7ae7504a66`
+- SHA-256: `cf125ca31269ba950e4bd19a373b3c889f5e7c4c2b6ac0f5bc8086690090bf19`
 - Scope: 432 paired cases, six held-out synthetic deposit seeds, four generator archetypes, nine scenarios, and two grid sizes.
 - Each case records the learned-to-exact-ExTS NPV ratio for the nine candidates in the manuscript table. The aggregate seed summaries and provenance hashes are included for independent validation.
 - The record contains no MineLib observations, source block data, training rows, or model weights. Its `claim_boundary` field makes this scope explicit.

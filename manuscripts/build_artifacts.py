@@ -129,6 +129,25 @@ def build(root: Path) -> None:
     )
     if contract_build.returncode:
         raise SystemExit(f"Could not build the contract field tables:\n{contract_build.stdout}\n{contract_build.stderr}")
+    ablation_table_build = subprocess.run(
+        [
+            sys.executable,
+            str(root / "scripts/render_expected_time_ablations.py"),
+            "--record",
+            str(root / "manuscripts/bs1-expected-time-policy/supplement/expected-time-ablations.json"),
+            "--output",
+            str(root / "manuscripts/bs1-expected-time-policy/generated_ablations.tex"),
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if ablation_table_build.returncode:
+        raise SystemExit(
+            f"Could not build the expected-time ablation table:\n"
+            f"{ablation_table_build.stdout}\n{ablation_table_build.stderr}"
+        )
     index = load(root / "data/derived/manifests/index.json")
     case_rows = index.get("cases", [])
     expected_cases = int(index.get("n_cases", -1))
@@ -546,8 +565,30 @@ def build(root: Path) -> None:
     case_method_rows.extend([r"\bottomrule\end{longtable}\endgroup"])
     (generated / "case-method-outcomes.tex").write_text("\n".join(case_method_rows) + "\n", encoding="utf-8", newline="\n")
 
-    input_paths = [root / "manuscripts/build_artifacts.py", root / "manuscripts/build_contract_reference.py", root / "scripts/build_frontier_manuscript_table.py", root / "data-pipeline/pipeline/stages/solve.py", root / "data-pipeline/pipeline/model/learned.py", root / "notebooks/data/frontier-evaluation-summary.json", root / "docs/contracts/catalog.md", root / "docs/contracts/versions.lock.json", *sorted((root / "docs/contracts/schemas").glob("*.json")), *(root / "models" / name for name in ("training-report.json", "guard-validation.json", "expected-time.json", "learned-failure-modes.json", "surrogate-parity.json", "learned-preview-timing.json")), root / "data/derived/manifests/index.json", *(root / "data/derived" / c["case_id"] / "trace.json" for c in case_rows), root / "docs/design/features/deposit-statistics-guard/proposal.md"]
-    output_paths = [*report_fig.glob("*.pdf"), *bs1_fig.glob("*.pdf"), *generated.glob("*.tex"), root / "manuscripts/state-conditioned-frontier-policy/generated_frontier_summary.tex"]
+    input_paths = [
+        root / "manuscripts/build_artifacts.py",
+        root / "manuscripts/build_contract_reference.py",
+        root / "scripts/build_frontier_manuscript_table.py",
+        root / "scripts/render_expected_time_ablations.py",
+        root / "manuscripts/bs1-expected-time-policy/supplement/expected-time-ablations.json",
+        root / "data-pipeline/pipeline/stages/solve.py",
+        root / "data-pipeline/pipeline/model/learned.py",
+        root / "notebooks/data/frontier-evaluation-summary.json",
+        root / "docs/contracts/catalog.md",
+        root / "docs/contracts/versions.lock.json",
+        *sorted((root / "docs/contracts/schemas").glob("*.json")),
+        *(root / "models" / name for name in ("training-report.json", "guard-validation.json", "expected-time.json", "learned-failure-modes.json", "surrogate-parity.json", "learned-preview-timing.json")),
+        root / "data/derived/manifests/index.json",
+        *(root / "data/derived" / c["case_id"] / "trace.json" for c in case_rows),
+        root / "docs/design/features/deposit-statistics-guard/proposal.md",
+    ]
+    output_paths = [
+        *report_fig.glob("*.pdf"),
+        *bs1_fig.glob("*.pdf"),
+        *generated.glob("*.tex"),
+        root / "manuscripts/bs1-expected-time-policy/generated_ablations.tex",
+        root / "manuscripts/state-conditioned-frontier-policy/generated_frontier_summary.tex",
+    ]
     receipt = {
         "schema": "phaseflow.manuscript-build-receipt/v1",
         "builder": "manuscripts/build_artifacts.py",

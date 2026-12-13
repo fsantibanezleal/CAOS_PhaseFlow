@@ -2,6 +2,7 @@ from manuscripts.build_contract_reference import (
     constraints_tex,
     contract_identifier_voice_marker,
     field_path_tex,
+    unit_hint,
 )
 
 
@@ -48,3 +49,12 @@ def test_string_enum_keeps_breakable_path_tokens() -> None:
     assert rendered == (
         r"enum: \path{published},\allowbreak{} \path{declared},\allowbreak{} \path{synthetic}"
     )
+
+
+def test_grid_dimensions_are_counts_not_milliseconds() -> None:
+    assert unit_hint("instance.dims[]", {"type": "integer"}) == "block-grid dimension (count)"
+
+
+def test_millisecond_suffixes_require_a_real_field_boundary() -> None:
+    assert unit_hint("solver.runtimeMs", {"type": "number"}) == "milliseconds"
+    assert unit_hint("bound.algorithm4_ms", {"type": "number"}) == "milliseconds"
