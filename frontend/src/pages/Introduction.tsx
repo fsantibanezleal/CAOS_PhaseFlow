@@ -1,6 +1,7 @@
 import { ExecutiveView, Tabs, useShellLang } from '@fasl-work/caos-app-shell';
 import { DocPage, TopicGroups, type Lang } from '../content/doc.tsx';
 import { INTRODUCTION } from '../content/introduction.tsx';
+import CaseCatalog from '../content/CaseCatalog.tsx';
 import executive from '../../../content/executive.json';
 import product from '../../../product.json';
 
@@ -17,6 +18,7 @@ export default function Introduction() {
   const lang = useShellLang() as Lang;
   return (
     <DocPage title={T.title[lang]} lede={`${product.tagline[lang]} ${T.lede[lang]}`}>
+      <CaseCatalog />
       <Tabs
         initial="executive"
         ariaLabel={lang === 'es' ? 'Vistas de la introducción' : 'Introduction views'}

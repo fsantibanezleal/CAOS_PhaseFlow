@@ -53,7 +53,8 @@ function DocumentLanguage() {
   useEffect(() => {
     // Warm the small, public manifest catalog once per page context. Case views and research pages
     // then share completed responses instead of racing route changes against cold JSON requests.
-    void loadIndex().then((index) => Promise.all(index.cases.map((item) => loadManifest(item.case_id))).catch(() => undefined));
+    void loadIndex().then((index) => Promise.all(index.cases.map((item) => loadManifest(item.case_id))).catch(() => undefined))
+      .catch(() => undefined);
   }, []);
   return null;
 }
