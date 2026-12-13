@@ -33,7 +33,7 @@
     "docs/contracts/versions.lock.json": "e391799b0cce7c7c5a3964b04589049fd64007e048312dbcdf5be7a96e13fbae",
     "docs/design/features/deposit-statistics-guard/proposal.md": "ee5a2087314793c8706119095c322dbafbc8675a8a61c517b87af06f9f88087a",
     "manuscripts/build_artifacts.py": "f16b38bebcb158a9a0cf60767c77072ea59cb0443bbfbc694f9cc3bcbd1c05b1",
-    "manuscripts/build_contract_reference.py": "a7fcaff5d1eef85ef510c51c13e61a8f88ba0c2772682028a2ff3105c77aab00",
+    "manuscripts/build_contract_reference.py": "f52c151317f294349049c5c3320503eb75fb440e4b459c2ecb08ce841cce4296",
     "models/expected-time.json": "855d5154deebc68c0de0c869d0f9b82787f22bbbea8320e256cd1a441b3e8e68",
     "models/guard-validation.json": "5d8e0aee189e1ccb1f603efe1fc1ff79e621431dbb542c1c37cb853b538ba23c",
     "models/learned-failure-modes.json": "1ea0803d4e5eb0da6fd61d083631bfab37cc3801ee905b4713c7cb6008d2cb60",
@@ -45,7 +45,7 @@
   },
   "outputs": {
     "manuscripts/_shared/generated/case-method-outcomes.tex": "73b32ccf7dc064ec3ace895df3d55d4ef3eff7ed3323a15f3028f12ac02d5d3c",
-    "manuscripts/_shared/generated/contract-reference.tex": "d7e447d1c09b081f92401ed6f51981d4c8ea919ba947bfb836052c9a4708f1eb",
+    "manuscripts/_shared/generated/contract-reference.tex": "42be00966cb553d3949587d6e53477789cc711a1492b2f79b6c440f431e0ba1c",
     "manuscripts/_shared/generated/guard-validation.tex": "f3e3291365cfc5e263b7e6593b7694ee2543001898286233d77b8bc6df253787",
     "manuscripts/_shared/generated/learned-by-archetype.tex": "ada877dfaadf353cb3a71d6a3768412f91ea54a0cfbfbcea6d6fca76df3bc771",
     "manuscripts/_shared/generated/method-implementation-map.tex": "274eb2cb400081e45228537181968cc49ed0fb1e64b65015f6e56895b82b9694",

@@ -313,14 +313,14 @@ The reported test estimate uses 500 seed-disjoint cases from the frozen syntheti
 Table~\ref{tab:ablation-status} distinguishes the unmeasured component comparisons from the measured study. Table~\ref{tab:frontier-measured-summary} gives the test and product counts from the retained case summary. Figure~\ref{fig:outcome-boundary} contrasts feasibility and useful coverage.
 \begin{table}[ht]
 \centering\small
-\caption{Planned component ablations against the current frozen study, with contrasts required to isolate each contribution and its empirical status.}
+\caption{Each component's intended role, the change needed to isolate its contribution, and the evidence currently available. No component effect has been measured.}
 \label{tab:ablation-status}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}}
-\toprule Component & Contrast needed to isolate its contribution & Status \\ \midrule
-Dynamic schedule state & Retrain without current period, residual capacity, and assigned-value state & Not measured \\
-Graph message passing & Retrain with independent node embeddings under the same split and budget & Not measured \\
-Feasibility mask & Compare masked and unmasked synthetic stress arms with independent validation & Not measured; safety-critical \\
-Explicit stop actions & Retrain with a predeclared deterministic horizon rule & Not measured \\
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}}
+\toprule Component & Intended role in the method & Contrast needed to isolate its contribution & Evidence \\ \midrule
+Dynamic schedule state & Exposes current period, residual capacity, and assigned value to the actor & Retrain without these state fields under the same split and budget & Not measured \\
+Graph message passing & Propagates precedence-graph context between block representations & Retrain with independent node embeddings under the same split and budget & Not measured \\
+Feasibility mask & Restricts choices to the eligible, resource-feasible frontier & Compare masked and unmasked stress arms with independent validation; unmasked actions are not deployable & Not measured; safety-critical \\
+Explicit stop actions & Lets the actor terminate a period or schedule before the horizon & Retrain with a predeclared deterministic horizon rule & Not measured \\
 \bottomrule
 \end{tabular}
 \end{table}
