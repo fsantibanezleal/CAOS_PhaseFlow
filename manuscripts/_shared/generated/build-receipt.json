@@ -41,7 +41,7 @@
     "models/surrogate-parity.json": "a0314209368f4d7ae4be3745692a37b19f2a0b9329919a02adf01af314e33993",
     "models/training-report.json": "a84d23641323683406bd4fe56057944c0252205f0a10f4b217744c56b211cec3",
     "notebooks/data/frontier-evaluation-summary.json": "09df29c0604d3c4f45b2467c50a489268ea3dccd399e590207e9e39278659819",
-    "scripts/build_frontier_manuscript_table.py": "76b3f2305f4976bea1e84c4c240aff940a21e819bdc9474e7c71c6be86230e2d"
+    "scripts/build_frontier_manuscript_table.py": "eead9465baffaf4af003732b423982bd4b378a859a8ee4f4f011e02735d1b679"
   },
   "outputs": {
     "manuscripts/_shared/generated/case-method-outcomes.tex": "73b32ccf7dc064ec3ace895df3d55d4ef3eff7ed3323a15f3028f12ac02d5d3c",
@@ -57,7 +57,7 @@
     "manuscripts/bs1-expected-time-policy/figures/learned-holdout-by-archetype.pdf": "bc1b44418b7bd84b7b20f566e9113db6264da6fa55fd98cb8e54b4c01e651dc4",
     "manuscripts/bs1-expected-time-policy/figures/learned-real-holdout.pdf": "7b162b245eae58d40825ed8139f1747349ff077cedc93ec3536c711dd9147cfc",
     "manuscripts/bs1-expected-time-policy/figures/method-runtime.pdf": "816471f44d9c16e424b62331bbb9289d33c5a898e0e3181f38ff9260a20e63ad",
-    "manuscripts/state-conditioned-frontier-policy/generated_frontier_summary.tex": "5b0ba90bed7c98f547faa71964f8712f35220067bcd2bd01159e61fc00a5ddd1",
+    "manuscripts/state-conditioned-frontier-policy/generated_frontier_summary.tex": "d9db4ef0748115c66d959616a079ea71f2dbfa5d0cca5bbc11edf18572e5ed53",
     "manuscripts/technical-report/figures/bound-route-difference.pdf": "1e66a38e6d451d6c4213c362160ff44e8ff5021b19477e30dffcd1b7adc46dcb",
     "manuscripts/technical-report/figures/capacity-profile.pdf": "059addca415b3d36ed2f58fd586225c80af0cf5efc192b69a7b58a55ce32f73a",
     "manuscripts/technical-report/figures/case-inventory.pdf": "796f744535ae18a985d2a8b64065b64d22a135a8b40eea1aac13ae1fb50a0f89",

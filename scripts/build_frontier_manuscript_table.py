@@ -33,37 +33,53 @@ def build(root: Path) -> None:
     local_wins, local_n = product_wins('cpitD-local-search')
     ss = synthetic_summary
     rows = [
-        ('Synthetic test', str(len(synthetic)), f"{ss['partial']} partial; {ss['failed']} failed",
-         f"{ss['mean_normalized_npv_feasible']:.6f}", f"{ss['median_normalized_npv_feasible']:.3f}",
-         f"{mean_difference:.3f} [{paired_interval['lower']:.3f}, {paired_interval['upper']:.3f}]",
-         f"{wins}/{len(synthetic)}"),
-        ('Product cases', str(len(data['product_cases'])),
-         f"{data['product_summary']['partial']} partial; {data['product_summary']['failed']} failed",
-         'not pooled', 'not pooled',
-         f"greedy {greedy_wins}/{greedy_n}; exact ExTS {expected_wins}/{expected_n}; local search {local_wins}/{local_n}",
-         'fixed cases'),
+        ('Registered synthetic cases', str(len(synthetic))),
+        ('Schedule outcomes', f"{ss['partial']} partial; {ss['failed']} failed"),
+        ('Mean normalized NPV among valid schedules', f"{ss['mean_normalized_npv_feasible']:.6f}"),
+        ('Median normalized NPV among valid schedules', f"{ss['median_normalized_npv_feasible']:.3f}"),
+        ('Paired mean difference vs greedy TopoSort',
+         f"{mean_difference:.3f} [{paired_interval['lower']:.3f}, {paired_interval['upper']:.3f}]"),
+        ('Seeds where frontier NPV exceeds greedy', f"{wins}/{len(synthetic)}"),
+    ]
+    product_rows = [
+        ('Greedy TopoSort', greedy_wins, greedy_n),
+        ('Exact expected-time TopoSort', expected_wins, expected_n),
+        ('CPIT-D local search', local_wins, local_n),
     ]
     table = [
         '% Generated from notebooks/data/frontier-evaluation-summary.json after contract validation.',
         f"% Retained case audit: {audit}",
         r'\begin{table}[ht]',
-        r'\centering\scriptsize',
-        r'\setlength{\tabcolsep}{1.75pt}',
-        r'\caption{Measured outcomes by evaluation set. Synthetic paired differences are frontier minus greedy TopoSort, with a 95\% seed-cluster interval; product win counts are descriptive over supported fixed cases.}',
+        r'\centering\small',
+        r'\caption{State-conditioned policy outcomes on the frozen synthetic test. All 500 registered cases enter the reported denominators.}',
         r'\label{tab:frontier-measured-summary}',
-        r'\resizebox{\linewidth}{!}{%',
-        r'\begin{tabular}{>{\raggedright\arraybackslash}p{0.10\textwidth}r>{\raggedright\arraybackslash}p{0.15\textwidth}rr>{\raggedright\arraybackslash}p{0.37\textwidth}r}',
-        r'\toprule Set & $n$ & Status & \shortstack{Mean normalized\\NPV} & \shortstack{Median normalized\\NPV} & Paired comparison & Wins \\',
+        r'\begin{tabular}{>{\raggedright\arraybackslash}p{0.62\linewidth}>{\raggedleft\arraybackslash}p{0.28\linewidth}}',
+        r'\toprule Measure & Result \\',
         r'\midrule',
     ]
-    for row in rows:
-        table.append(' & '.join(row) + r' \\')
+    for label, value in rows:
+        table.append(f"{label} & {value}" + r' \\')
     table += [
         r'\bottomrule',
         r'\end{tabular}',
-        r'}',
         r'\vspace{2pt}',
-        r'\parbox{0.98\linewidth}{\footnotesize Synthetic statistics use all 500 cases. Product counts cover 11 scored cases; fixed-case counts are descriptive, not a population estimate.}',
+        r'\parbox{0.98\linewidth}{\footnotesize The paired interval is a 95\% seed-cluster interval. Positive mean difference is reported alongside the zero median NPV and limited coverage; it does not establish practical schedule utility.}',
+        r'\end{table}',
+        r'\begin{table}[ht]',
+        r'\centering\small',
+        r'\caption{Frontier-policy pairwise wins on the eleven supported fixed product cases. These counts are descriptive and are not a population estimate.}',
+        r'\label{tab:frontier-product-comparisons}',
+        r'\begin{tabular}{>{\raggedright\arraybackslash}p{0.58\linewidth}>{\centering\arraybackslash}p{0.24\linewidth}}',
+        r'\toprule Comparator & Frontier wins / scored cases \\',
+        r'\midrule',
+    ]
+    for method, method_wins, method_n in product_rows:
+        table.append(f"{method} & {method_wins}/{method_n}" + r' \\')
+    table += [
+        r'\bottomrule',
+        r'\end{tabular}',
+        r'\vspace{2pt}',
+        r'\parbox{0.98\linewidth}{\footnotesize Two additional registered product cases failed closed and are excluded from pairwise scoring. Eleven partial schedules are included.}',
         r'\end{table}',
     ]
     out = root / 'manuscripts/state-conditioned-frontier-policy/generated_frontier_summary.tex'
