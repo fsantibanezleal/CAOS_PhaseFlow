@@ -232,7 +232,7 @@ export function RiskPanel({ ensemble, es }: { ensemble: EnsembleReport; es: bool
         {es
           ? 'Esto NO es un programa entero estocástico de dos etapas. Es lo que hacen los planificadores: resolver muchas instancias deterministas con parámetros variados y leer la dispersión'
           : 'This is NOT a two-stage stochastic integer program. It is what planners do: solve many deterministic instances with varied parameters and read the spread'}{' '}
-        <Cite id="blom2024" />. {es ? 'El programa estocástico real es otro modelo' : 'The real stochastic program is a different model'} <Cite id="ramazan2013" />.
+        <Cite id="blom2025" />. {es ? 'El programa estocástico real es otro modelo' : 'The real stochastic program is a different model'} <Cite id="ramazan2013" />.
       </p>
     </div>
   );

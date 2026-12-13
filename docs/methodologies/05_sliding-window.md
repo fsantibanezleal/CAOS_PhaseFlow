@@ -5,7 +5,7 @@ Optimization Letters 5:365-377, 2011,
 [doi:10.1007/s11590-011-0306-2](https://doi.org/10.1007/s11590-011-0306-2). Enforce every constraint
 exactly inside a short window of periods, treat the rest of the horizon as an aggregated tail, fix only
 the first period of the answer, slide one period forward, repeat. It is the heuristic industrial
-platforms run: Blom, Pearce and Cote ([arXiv:2403.18213](https://arxiv.org/abs/2403.18213)) describe
+platforms run: Blom, Pearce and Côté ([Blom et al. (2025)](https://doi.org/10.1287/inte.2024.0152)) describe
 Rio Tinto's planning system seeding its large neighbourhood search with it, on models of 3.4 million
 variables (Oyu Tolgoi) and 6.6 million (the Pilbara).
 

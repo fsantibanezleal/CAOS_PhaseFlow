@@ -329,7 +329,7 @@ export const EXPERIMENTS: TopicGroup[] = [
         limits: [
           { en: 'Synthetic, correlated perturbation of block values; not a conditional simulation.', es: 'Perturbación sintética y correlacionada de los valores de bloque; no una simulación condicional.' },
         ],
-        refs: ['ramazan2013', 'blom2024'],
+        refs: ['ramazan2013', 'blom2025'],
       },
     ],
   },

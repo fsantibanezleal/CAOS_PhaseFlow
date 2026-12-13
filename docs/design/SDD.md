@@ -125,7 +125,7 @@ PhaseFlow evaluates published scheduling methods and the proposed BS-1 expected-
 
 ## Research basis used by the notebook curriculum
 
-- Blom, Pearce and Cote, stochastic mine-planning practice: https://arxiv.org/abs/2403.18213.
+- Blom, Pearce and Côté, deterministic large-neighborhood search for long-term open-pit mine planning, analyzed with scenario variation: https://doi.org/10.1287/inte.2024.0152.
 - Ramazan and Dimitrakopoulos, stochastic integer programming: https://doi.org/10.1007/s11081-012-9186-2.
 - Newman, Open-Pit Block-Sequencing Formulations: https://doi.org/10.1287/inte.2013.0731.
 - Meagher, Dimitrakopoulos and Avis, geological uncertainty and NPV: https://doi.org/10.1134/S1062739114030132.

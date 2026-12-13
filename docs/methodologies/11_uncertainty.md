@@ -21,7 +21,7 @@ attributed exactly that way. The 50 percent is about a **forecast** being wrong;
 
 ## 2. What it is: the practice
 
-Blom, Pearce and Cote ([arXiv:2403.18213](https://arxiv.org/abs/2403.18213)) describe Rio Tinto's
+Blom, Pearce and Côté ([Blom et al. (2025)](https://doi.org/10.1287/inte.2024.0152)) describe Rio Tinto's
 planners:
 
 > "In practice, mining engineers using this platform solve a stochastic problem by solving many instances
