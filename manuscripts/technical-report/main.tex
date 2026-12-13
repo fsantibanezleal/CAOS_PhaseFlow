@@ -11,6 +11,7 @@
 \newcommand{\versiondoi}{10.5281/zenodo.24888480}
 \newcommand{\conceptdoi}{10.5281/zenodo.24888479}
 \newcommand{\docrepo}{github.com/fsantibanezleal/CAOS\_PhaseFlow}
+\newcommand{\clioption}[1]{\texttt{-\mbox{}-#1}}
 \newcommand{\headerblock}{\begin{center}\fbox{\parbox{0.94\textwidth}{\small\raggedright
 \textbf{\doctype}\quad$\cdot$\quad\docversion, \docdate\quad$\cdot$\quad Licence CC BY 4.0\\
 CAOS Research, PhaseFlow open-pit production scheduling\\
@@ -189,28 +190,28 @@ The quantitative statements here are derived from the committed case traces, syn
 \section{Reproducibility}
 Source code, automated validations, model files, derived traces, notebooks, and data contracts are maintained at \href{https://github.com/fsantibanezleal/CAOS_PhaseFlow}{CAOS PhaseFlow}. The numerical baseline in this report is the committed \texttt{0.12.000} case index at \path{data/derived/manifests/index.json}. Its version-consistent all-method trace bake is bound to source commit \href{https://github.com/fsantibanezleal/CAOS_PhaseFlow/commit/15caab8c27b3c4007109bbf3c3a544666b5bd5c0}{\texttt{15caab8c27b3c4007109bbf3c3a544666b5bd5c0}}; each case's method outcomes are in \path{data/derived/<case-id>/trace.json}. The synthetic study configuration, split seeds, feature definitions and training report are identified in \path{docs/design/SDD.md}, \path{models/expected-time.json} and \path{models/training-report.json}. The local workflow requires Python 3.12 or newer and reads pinned dependencies from \path{requirements-precompute.txt} and \path{requirements-dev.txt}; these include NumPy 2.5.1 and OreBlocks 0.6.6. MineLib block files are not redistributed; obtain them under their source terms and configure an external data directory. The committed aggregates permit inspection of the reported benchmark but do not reconstruct restricted per-block instances.
 
-From the repository root, run \texttt{python manuscripts/build\_contract\_reference.py --root .} to rebuild the contract tables, \texttt{python manuscripts/build\_artifacts.py --root .} to rebuild shared figures and numeric tables, and \texttt{python scripts/build\_frontier\_manuscript\_table.py --root .} to rebuild the synthetic-test and product-case summary from committed evidence. These commands do not run a solver or alter the case traces.
+From the repository root, run \texttt{python manuscripts/build\_contract\_reference.py} \clioption{root} \texttt{.} to rebuild the contract tables, \texttt{python manuscripts/build\_artifacts.py} \clioption{root} \texttt{.} to rebuild shared figures and numeric tables, and \texttt{python scripts/build\_frontier\_manuscript\_table.py} \clioption{root} \texttt{.} to rebuild the synthetic-test and product-case summary from committed evidence. These commands do not run a solver or alter the case traces.
 
 To regenerate all thirteen cases from source, configure three absolute directories outside the checkout. The Windows PowerShell sequence below initializes the pinned environment and creates a source-bound external candidate through the same producer workflow used for a full bake; the Bash wrapper accepts the same variables and arguments. \path{CAOS\_DATA\_ROOT/minelib} must contain the MineLib files permitted for local use.
 \begin{quote}\footnotesize
 \texttt{\$env:CAOS\_VENVS\_ROOT = '<external-venvs>'}\\
 \texttt{\$env:CAOS\_TEMP\_ROOT = '<external-scratch>'}\\
 \texttt{\$env:CAOS\_DATA\_ROOT = '<external-data>'}\\
-\texttt{python scripts/local/workflow.py init --install}\\
+\texttt{python scripts/local/workflow.py init} \clioption{install}\\
 \texttt{python scripts/local/workflow.py generate}
 \end{quote}
-The equivalent product wrappers are \path{scripts/local/01\_init.ps1 -Install} and \path{scripts/local/02\_generate-data.ps1}; their Bash forms are \path{scripts/local/01\_init.sh --install} and \path{scripts/local/02\_generate-data.sh}. The case runner invoked inside that workflow is:
+The equivalent product wrappers are \path{scripts/local/01\_init.ps1 -Install} and \path{scripts/local/02\_generate-data.ps1}; their Bash forms are \texttt{scripts/local/01\_init.sh} \clioption{install} and \path{scripts/local/02\_generate-data.sh}. The case runner invoked inside that workflow is:
 \begin{quote}\footnotesize
-\texttt{python data-pipeline/run.py all --learned}\\
-\texttt{--jobs 3 --output <external-derived-root>}
+\texttt{python data-pipeline/run.py all} \clioption{learned}\\
+\clioption{jobs} \texttt{3} \clioption{output} \texttt{<external-derived-root>}
 \end{quote}
 The staged workflow also trains the models, measures the independent guard, creates browser-parity fixtures and preview-timing results, and validates the complete candidate. Generation is deterministic for fixed seeds and inputs, but its solver workload is substantial and measured runtime varies by machine. This command creates a candidate; it does not replace the committed evidence until the staged artifact and provenance checks pass.
-The product-case summary is also checked against the current trace bake by \texttt{python scripts/reconcile\_frontier\_summary\_with\_traces.py --check}. This read-only check matches all thirteen case statuses, stored assignment counts, objective values, bounds, gaps, runtimes, and 110 paired method rows; it does not run a solver or reopen an evaluation. The digest assigned to an earlier amended evaluation artifact remains unauthenticated: its file, exact timestamp, and two historical trace digests were not recovered. The results reported here rely on the current committed 0.12.000 traces; they do not depend on that unavailable historical artifact.
+The product-case summary is also checked against the current trace bake by \texttt{python scripts/reconcile\_frontier\_summary\_with\_traces.py} \clioption{check}. This read-only check matches all thirteen case statuses, stored assignment counts, objective values, bounds, gaps, runtimes, and 110 paired method rows; it does not run a solver or reopen an evaluation. The digest assigned to an earlier amended evaluation artifact remains unauthenticated: its file, exact timestamp, and two historical trace digests were not recovered. The results reported here rely on the current committed 0.12.000 traces; they do not depend on that unavailable historical artifact.
 Validate that external tree with:
 \begin{quote}\footnotesize
 \texttt{python scripts/check\_artifacts.py}\\
-\texttt{--root <external-stage>/data/derived}\\
-\texttt{--models-dir <external-stage>/models}
+\clioption{root} \texttt{<external-stage>/data/derived}\\
+\clioption{models-dir} \texttt{<external-stage>/models}
 \end{quote}
 This bake is compute-intensive and requires licensed MineLib source files for the two declared cases. From \path{manuscripts/technical-report}, compile with:
 \begin{quote}\footnotesize
@@ -224,14 +225,14 @@ The expected-time ablations use the frozen deposit-disjoint training and holdout
 \texttt{\$env:CAOS\_MODELS\_ROOT = '<external-model-stage>'}\\
 \texttt{\$env:PHASEFLOW\_TRAIN\_CACHE = '<external-training-cache>'}\\
 \texttt{python scripts/train\_learned.py}\\
-\texttt{python scripts/run\_expected\_time\_ablations.py --cache-dir \$env:PHASEFLOW\_TRAIN\_CACHE}\\
-\texttt{--output-dir '<external-ablation-dir>'}
+\texttt{python scripts/run\_expected\_time\_ablations.py} \clioption{cache-dir} \texttt{\$env:PHASEFLOW\_TRAIN\_CACHE}\\
+\clioption{output-dir} \texttt{<external-ablation-dir>}
 \end{quote}
 Render the validated output record into the paper table with:
 \begin{quote}\footnotesize
 \texttt{python scripts/render\_expected\_time\_ablations.py}\\
-\texttt{--record <external-ablation-dir>/expected-time-ablations.json}\\
-\texttt{--output manuscripts/bs1-expected-time-policy/generated\_ablations.tex}
+\clioption{record} \texttt{<external-ablation-dir>/expected-time-ablations.json}\\
+\clioption{output} \texttt{manuscripts/bs1-expected-time-policy/generated\_ablations.tex}
 \end{quote}
 The committed table identifies the record by SHA-256; the raw cache and record remain external and must be retained for bit-for-bit regeneration. Its candidate-wise confidence intervals are not paired-difference intervals, as specified in the results section.
 
