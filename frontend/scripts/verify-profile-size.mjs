@@ -60,11 +60,22 @@ try {
     // Resolve against the base directory instead of the origin root so GitHub Pages
     // project sites keep their repository path (for example /CAOS_PhaseFlow/app).
     const response = await page.goto(new URL('app', base.endsWith('/') ? base : `${base}/`).toString(),
-      { waitUntil: 'networkidle', timeout: 60000 });
+      // Vite keeps HMR open and transforms route modules on demand. Neither global
+      // network idleness nor DOMContentLoaded proves app readiness; wait for the
+      // actual view and canvases below.
+      { waitUntil: 'commit', timeout: 60000 });
     assert.equal(response?.status(), 200, `${width}x${height}: PhaseFlow must load`);
     assert.match(await page.title(), /^PhaseFlow\b/, `${width}x${height}: wrong app at ${base}`);
     const tab = page.getByRole('tab', { name: 'Profile and plan' });
+    await tab.waitFor({ state: 'visible', timeout: 60000 });
     await tab.click();
+    await page.waitForFunction(() => {
+      const hosts = [...document.querySelectorAll('.pf-canvas-host')];
+      return hosts.length === 2 && hosts.every((host) => {
+        const canvas = host.querySelector('canvas');
+        return host.getBoundingClientRect().height >= 200 && (canvas?.height ?? 0) > 0;
+      });
+    }, null, { timeout: 60000 });
     const initial = await measure(page);
     check(initial, width, height, `${width}x${height} initial`);
     if (captureRoot) await page.screenshot({ path: join(captureRoot, `profile-${width}x${height}.png`) });
