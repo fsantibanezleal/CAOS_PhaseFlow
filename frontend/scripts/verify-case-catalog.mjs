@@ -27,14 +27,19 @@ try {
     for (const locale of ['en', 'es']) {
       for (const [width, height] of sizes) {
         const context = await browser.newContext({ viewport: { width, height }, colorScheme });
+        await context.addInitScript((language) => localStorage.setItem('caos.lang', language), locale);
         const page = await context.newPage();
         const errors = [];
         page.on('pageerror', (error) => errors.push(String(error)));
         await page.goto(new URL('introduction', base.endsWith('/') ? base : `${base}/`).toString(),
           { waitUntil: 'networkidle', timeout: 60000 });
-        // A fresh shell context starts in Spanish; the toggle names the target language.
-        if (locale === 'en') await page.getByRole('button', { name: 'EN' }).click();
         await page.getByTestId('case-catalog-grid').waitFor({ state: 'visible', timeout: 30000 });
+        assert.equal(await page.locator('html').getAttribute('lang'), locale, `${locale}: shell locale is set before rendering`);
+        assert.equal(await page.locator('#pf-case-catalog-title').innerText(),
+          locale === 'es' ? 'Explora los casos y su evidencia' : 'Explore the case evidence', `${locale}: translated catalog title`);
+        assert.deepEqual(await page.locator('[data-case-filter]').allInnerTexts(), locale === 'es'
+          ? ['Todos los casos (13)', 'Datos reales (3)', 'Sintéticos (10)']
+          : ['All cases (13)', 'Real data (3)', 'Synthetic (10)'], `${locale}: filter copy`);
         const cards = page.locator('[data-testid="case-catalog-grid"] [data-case-id]');
         assert.equal(await cards.count(), 13, `${locale} ${colorScheme} ${width}: full case inventory`);
         const ids = await cards.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-case-id')));
@@ -78,19 +83,23 @@ try {
   }
   await context.close();
 
-  const failedContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  const failedPage = await failedContext.newPage();
-  await failedPage.route('**/data/manifests/index.json*', (route) => route.fulfill({
-    status: 503, contentType: 'application/json', body: '{"error":"catalog unavailable"}',
-  }));
-  await failedPage.goto(new URL('introduction', base.endsWith('/') ? base : `${base}/`).toString(),
-    { waitUntil: 'networkidle', timeout: 60000 });
-  const error = failedPage.getByRole('alert');
-  await error.waitFor({ state: 'visible', timeout: 30000 });
-  assert.match(await error.innerText(), /case catalog could not be loaded|no se pudo cargar el catálogo/i);
-  assert.equal(await error.getByRole('link', { name: /open the app|abrir la aplicación/i }).getAttribute('href'), '/app');
-  assert.equal(await failedPage.getByTestId('case-catalog-grid').count(), 0, 'a failed inventory must not appear empty or fabricated');
-  await failedContext.close();
+  for (const locale of ['en', 'es']) {
+    const failedContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await failedContext.addInitScript((language) => localStorage.setItem('caos.lang', language), locale);
+    const failedPage = await failedContext.newPage();
+    await failedPage.route('**/data/manifests/index.json*', (route) => route.fulfill({
+      status: 503, contentType: 'application/json', body: '{"error":"catalog unavailable"}',
+    }));
+    await failedPage.goto(new URL('introduction', base.endsWith('/') ? base : `${base}/`).toString(),
+      { waitUntil: 'networkidle', timeout: 60000 });
+    const error = failedPage.getByRole('alert');
+    await error.waitFor({ state: 'visible', timeout: 30000 });
+    assert.equal(await failedPage.locator('html').getAttribute('lang'), locale);
+    assert.match(await error.innerText(), locale === 'es' ? /no se pudo cargar el catálogo/i : /case catalog could not be loaded/i);
+    assert.equal(await error.getByRole('link', { name: locale === 'es' ? /abrir la aplicación/i : /open the app/i }).getAttribute('href'), '/app');
+    assert.equal(await failedPage.getByTestId('case-catalog-grid').count(), 0, 'a failed inventory must not appear empty or fabricated');
+    await failedContext.close();
+  }
   console.log('PASS public case catalog: 13 manifest-backed cards, EN/ES, light/dark, desktop/phone, filters, and all direct case routes');
 } finally {
   await browser?.close();
