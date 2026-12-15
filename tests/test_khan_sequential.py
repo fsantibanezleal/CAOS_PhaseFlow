@@ -117,6 +117,30 @@ def test_adversarial_independent_validation_and_canonical_npv():
     assert all(row["solverStatus"] == "optimal" for row in result.receipt["periods"])
 
 
+def test_empty_period_does_not_prevent_later_feasible_extraction():
+    instance = _instance(capacity=2.0, periods=2)
+    instance.cpit.limit[:, 0] = 0.0
+    result = ks.solve_khan_sequential(instance, np.ones(3, dtype=bool), time_budget_s=10.0)
+    assert result.period_of_block.tolist() == [1, 1, -1]
+    assert result.mined_blocks == 2
+    assert result.complete is False
+    assert result.optimization_complete is True
+    assert result.receipt["scheduleComplete"] is False
+    assert result.receipt["optimizationComplete"] is True
+    assert result.receipt["termination"] == "horizon-exhausted-with-unassigned-blocks"
+    assert [row["selectedBlocks"] for row in result.receipt["periods"]] == [0, 2]
+
+
+def test_solver_optimality_is_not_schedule_completeness():
+    instance = _instance(capacity=0.0, periods=2)
+    result = ks.solve_khan_sequential(instance, np.ones(3, dtype=bool), time_budget_s=10.0)
+    assert result.complete is False
+    assert result.optimization_complete is True
+    assert result.receipt["scheduledBlocks"] == 0
+    assert result.receipt["unassignedAllowedBlocks"] == 3
+    assert result.receipt["termination"] == "horizon-exhausted-with-unassigned-blocks"
+
+
 def test_adversarial_no_incumbent_is_explicitly_incomplete(monkeypatch):
     def no_incumbent(*, c, integrality, bounds, constraints, options):
         _forward_threads_warning()
@@ -150,7 +174,9 @@ def test_adversarial_budget_is_aggregate_and_thread_option_is_forwarded(monkeypa
     assert seen_options[1]["time_limit"] == pytest.approx(0.4)
     assert all(options["threads"] == 1 for options in seen_options)
     assert result.receipt["threadOptionForwarded"] is True
-    assert result.complete is False
+    assert result.complete is True
+    assert result.optimization_complete is False
+    assert result.receipt["optimizationComplete"] is False
     assert result.receipt["termination"] == "aggregate-time-budget-exceeded-at-period-1"
 
 

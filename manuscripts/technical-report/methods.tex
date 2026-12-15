@@ -73,6 +73,56 @@ Candidate truncation and the boundary state are potential sources of bias. A res
 
 The reporting unit is a case-level run, not one successful window. Total runtime includes candidate generation, solver setup, all window solves, incumbent checks, and final independent validation. This accounting allows the reader to compare the look-ahead expense with the improvement over its seed and to identify cases where no proposal was accepted. A refusal means that no admissible candidate from the tested restricted windows improved the incumbent; it does not imply that the full scheduling problem has no improving schedule.
 
+\subsection{Sequential fixed-destination CPIT selection}
+\label{sec:method-khan-sequential}
+Khan, Asad, and Topal propose a sequential production-scheduling heuristic whose period decision considers the value extracted now and the reserve left for later \cite{khan2024}. PhaseFlow implements a clean-room, fixed-destination CPIT adaptation as a published-method comparator. It does not reproduce the source paper's destination-choice model, input cases, solver configuration, or reported results. The source model's printed current-period and reserve terms reduce to a current-value maximum for a single fixed destination: within one period, the remaining-reserve contribution is constant in the binary decision, and the selected-value coefficient is positive under either discount-index reading discussed in the SDD amendment. This equivalence justifies the subproblem objective; it does not supply a distinct look-ahead signal.
+
+Let $R_t$ be the allowed ultimate-pit blocks not yet assigned before period $t$, $A_R$ the precedence arcs whose endpoints are both in $R_t$, $v_b$ the fixed-destination cash value, $a_{rb}$ the use of resource $r$, and $c_{rt}$ its period capacity. The method solves
+\begin{equation}
+\max_{x}\;\sum_{b\in R_t}v_bx_b,\qquad
+x_b\leq x_a\;((a,b)\in A_R),\qquad
+\sum_{b\in R_t}a_{rb}x_b\leq c_{rt}\;(r\in\mathcal R),\qquad
+x_b\in\{0,1\}.
+\label{eq:khan-sequential-period}
+\end{equation}
+A predecessor assigned in an earlier period has already been removed from $R_t$ and is satisfied; a predecessor still in $R_t$ must be selected in the same period as its successor. An allowed block whose required predecessor is outside the allowed pit is rejected before optimization. For each period, the implementation builds sparse precedence and resource matrices, solves one binary MIP with SciPy's `milp` interface to HiGHS, independently checks the returned incumbent, and assigns selected blocks to that period. A period with an optimal empty selection advances to the next period: a future capacity profile can make a block feasible even when the current limit is zero. The remaining set is rebuilt, and the process ends at the horizon or when no allowed block remains.
+
+\begin{algorithm}
+\caption{Sequential fixed-destination CPIT comparator}
+\label{alg:khan-sequential}
+\begin{algorithmic}[1]
+\Require Valid CPIT instance, allowed-pit mask, aggregate time budget $T$
+\State Initialize every allowed block as unassigned and $\tau\gets0$
+\For{$t=1,\ldots,H$}
+  \State $R_t\gets$ allowed blocks still unassigned
+  \If{$R_t=\varnothing$} \State \textbf{break} \EndIf
+  \State Build sparse precedence-closure and resource-capacity rows for $R_t$
+  \State Solve Equation~\ref{eq:khan-sequential-period} using the remaining part of $T$
+  \If{solver status is not optimal or the thread option is unverified}
+    \State retain only an independently feasible incumbent; record failure and stop
+  \Else
+    \State assign the selected blocks to period $t$; an empty selection advances to $t+1$
+  \EndIf
+\EndFor
+\State Recompute precedence, capacities, assignments and canonical discounted NPV
+\State Report solver completion separately from whether all allowed blocks were scheduled
+\end{algorithmic}
+\end{algorithm}
+
+The MIP is NP-hard in the worst case. With $n_t=|R_t|$, $m_t$ active arcs, and $q$ resources, each period model has $n_t$ binary variables, $m_t+q$ sparse rows, and storage proportional to the active arc and resource nonzeros. The sequence can issue up to $H$ solves, rebuilding the residual model after each assignment. These counts do not bound solve time; branching may be exponential. PhaseFlow pins SciPy and records its version, requests a zero relative MIP gap and one HiGHS thread, and shares one aggregate wall-clock budget across model construction and period solves. The supported input contract is deliberately narrow: fixed destination, upper-bound resource rows, finite values, nonnegative finite resource coefficients and capacities, and an explicit allowed-pit mask. The implementation reports a missing or invalid solver incumbent as an incomplete optimization rather than substituting an empty successful result.
+
+The complete schedule value and the remaining allowed-block count are recomputed from the final assignment vector:
+\begin{equation}
+V(S)=\sum_{t=1}^{H}\delta_t\sum_{b:\tau_b=t}v_b,\qquad
+U(S)=|B_{\mathrm{allowed}}|-\sum_{t=1}^{H}\sum_{b\in B_{\mathrm{allowed}}}\mathbf{1}[\tau_b=t].
+\label{eq:khan-sequential-audit}
+\end{equation}
+The product uses the discount convention already declared by the CPIT contract, not a second implementation hidden in the heuristic. An independent check recomputes precedence, period capacities, one-period assignment, horizon membership, $V(S)$, and $U(S)$ before a candidate can be serialized. A numerical incumbent is rounded only when every variable is finite and within $10^{-6}$ of an integer; otherwise the method rejects it. Capacity checks use a scale-aware tolerance and the original resource units, and the receipt retains the model-build and solve time for every reached period.
+
+The result contract has two distinct booleans. `optimizationComplete` means all reached period subproblems ended under the optimal-status rule; `scheduleComplete` means every allowed block received a period. A fully solved sequence may still leave blocks unassigned after the horizon and therefore produce only a feasible partial candidate. The pipeline admits a method row to the completed-schedule comparison only when the schedule-completeness field is true; the receipt still records the partial assignment count, termination reason, period statuses, bounds, gaps, nodes and timings for audit. Thus solver optimality is not mistaken for a complete mine plan. The EN/ES lesson demonstrates these fields and independently recomputes precedence, capacity use and discounted NPV on a small synthetic vein. Its single case explains the interface, not comparative performance at mine scale; the fresh-seed evaluation remains a separate, preregistered experiment.
+
+This decomposition trades away joint horizon choice to bound the number of binary decisions in each solve. A single full-horizon CPIT model has up to $H|B|$ assignment variables and can coordinate extraction across all periods, but it may consume substantially more memory and branch-and-bound work. The sequential model has at most $|R_t|$ binaries at period $t$ and uses a compiled HiGHS backend through the existing SciPy interface, while the Python layer builds sparse rows and validates assignments. A direct C++ or Rust solver binding could reduce interface overhead, yet no measured evidence shows that language overhead dominates this case, and changing the binding would add packaging and parity obligations. A greedy topological constructor is cheaper but does not solve the current-period closure subproblem. These alternatives are therefore recorded as tradeoffs, not performance conclusions. The 48-block notebook instance is deliberately instructional; it reports four assigned blocks and twenty-four unassigned allowed blocks under its declared capacities, so it is explicitly a partial candidate and is excluded from the complete-schedule NPV ranking. No mine-scale runtime or superiority claim follows from that example.
+
 \subsection{Destination-choice scheduling and restricted neighborhood search}
 \label{sec:method-destination}
 Destination choice changes both value and resource use. Let $D_b$ be the allowed destinations for block $b$, and let $y_{bd}$ indicate the destination selected for that block. A destination assignment determines block contribution $p_{bd}$ and resource consumption $a_{rbd}$. The formulation couples assignment with schedule periods: a block can be extracted at most once, a selected destination is consistent with its extraction decision, precedence is preserved, and period capacities use the coefficients for the assigned destination. It is therefore a different optimization model from fixed-destination CPIT. A schedule from this model is compared only with a bound and feasible candidates for the same destination-choice formulation.

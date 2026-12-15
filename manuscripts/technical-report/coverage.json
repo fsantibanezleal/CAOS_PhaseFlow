@@ -10,6 +10,7 @@
     "M-2": "sec:method-sliding",
     "M-3": "sec:method-destination",
     "M-4": "sec:method-replanning",
+    "M-5": "sec:method-khan-sequential",
     "BS-1": "sec:method-expected-time",
     "BS-2": "sec:method-frontier"
   },
