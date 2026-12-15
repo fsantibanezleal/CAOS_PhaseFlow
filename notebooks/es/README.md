@@ -6,7 +6,7 @@ Esta ruta en español avanza desde la formulación CPIT y la procedencia de dato
 
 - 01-problem/01-problem-and-published-data.ipynb : nivel 1: formular la decisión por período, distinguir los datos sintéticos de los agregados MineLib, ejecutar el primer plan e inspeccionar la carga de recursos.
 - 01-problem/02-bound-and-feasible-plan.ipynb : nivel 2: calcular certificados por recurso, comparar cuatro métodos del paquete frente a una cota, graficar carga y brechas y ejecutar controles independientes.
-- 01-problem/03-sliding-window-and-expected-ordering.ipynb : nivel 3: ejecutar la heurística de ventana deslizante respaldada por la literatura en la misma entrada que Expected, comparar valores y brechas medidas y explicar los límites del prefijo candidato y la cola optimista.
+- 01-problem/03-sliding-window-and-expected-ordering.ipynb : nivel 3: ejecutar orden por tiempo esperado, anticipación de ventana y selección entera secuencial en una veta fija; compararlos con una cota común, revisar recursos y estudiar sensibilidad a capacidad.
 
 ## Tema 02: elección del destino
 

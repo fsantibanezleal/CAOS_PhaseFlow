@@ -27,6 +27,7 @@
     "oreblocks.enforce_min_width",
     "oreblocks.improve_schedule",
     "oreblocks.exact_local_search",
+    "pipeline.model.khan_sequential.solve_khan_sequential",
     "oreblocks.evaluate_across",
     "oreblocks.perturb_values",
     "oreblocks.run_controls",

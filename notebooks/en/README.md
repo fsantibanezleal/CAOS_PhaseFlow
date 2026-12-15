@@ -6,7 +6,7 @@ This English path moves from CPIT decisions and data provenance through certifie
 
 - 01-problem/01-problem-and-published-data.ipynb : level 1: formulate the period decision, distinguish synthetic data from MineLib aggregates, run a first schedule, and inspect resource load.
 - 01-problem/02-bound-and-feasible-plan.ipynb : level 2: compute per-resource certificates, compare four package methods against one bound, plot resource use and gaps, and run independent controls.
-- 01-problem/03-sliding-window-and-expected-ordering.ipynb : level 3: run the literature-backed sliding-window heuristic on the same input as Expected, compare measured values and gaps, and explain candidate-prefix and optimistic-tail limits.
+- 01-problem/03-sliding-window-and-expected-ordering.ipynb : level 3: run expected-time ordering, sliding-window look-ahead and sequential integer selection on one fixed vein; compare them against a shared bound, check resource use, and study capacity sensitivity.
 
 ## Topic 02: destination choice
 

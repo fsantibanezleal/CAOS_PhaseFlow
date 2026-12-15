@@ -59,6 +59,11 @@ Literature runtimes use CPLEX on an i7-4712MQ with 8 GB RAM and are not transfer
 
 ## 5. Review record and release gate
 
-The primary-source transcription, case mismatch and exact experiment design are in the dated CAOS_MANAGE research dossiers linked in issue #76. The equation equivalence above is an explicit added analysis and is tested before data generation. After implementation, review the exact final code, tests, documentation and generated receipts against K-01 through K-08; adversarial validation is required before opening the frozen test outcomes. The EN/ES didactic notebook pair is added only after final test results exist, so it can teach the implemented method and its actual failures rather than speculate about outcomes.
+The primary-source transcription, case mismatch and exact experiment design are in the dated CAOS_MANAGE research dossiers linked in issue #76. The equation equivalence above is an explicit added analysis and is tested before data generation. After implementation, review the exact final code, tests, documentation and generated receipts against K-01 through K-08; adversarial validation is required before opening the frozen test outcomes. The EN/ES level-3 lesson runs a small, reproducible PhaseFlow teaching instance to explain the implementation and its contract. It makes no claim about the planned fresh-seed evaluation. The issue's paired benchmark, failure analysis and any manuscript update remain gated on protocol validation and final measured results.
 
 This amendment changes no template or shell pins, package identity, app route or deployment target. A deployment still requires every separate PhaseFlow release gate and exact live custom-domain verification.
+
+## 6. Implementation references
+
+- SciPy `milp` API and option semantics: https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.milp.html
+- HiGHS solver documentation: https://highs.dev/
