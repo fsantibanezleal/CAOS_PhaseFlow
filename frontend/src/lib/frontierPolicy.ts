@@ -47,6 +47,9 @@ export function frontierOutcome(trace: ScheduleTrace): FrontierOutcome | null {
 
 export function methodDisplayName(method: string, lang: 'en' | 'es'): string {
   if (method === 'frontier-policy') return lang === 'es' ? 'Política de frontera' : 'Frontier policy';
+  if (method === 'khan-sequential') {
+    return lang === 'es' ? 'CPIT secuencial (procedimiento de Khan)' : 'Sequential CPIT (Khan procedure)';
+  }
   return method;
 }
 
