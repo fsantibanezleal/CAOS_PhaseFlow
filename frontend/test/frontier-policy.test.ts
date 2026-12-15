@@ -53,6 +53,8 @@ test('the 0.12.000 frontier result exposes every partial and failed product case
 test('frontier-policy has a reader-facing bilingual name', () => {
   assert.equal(methodDisplayName('frontier-policy', 'en'), 'Frontier policy');
   assert.equal(methodDisplayName('frontier-policy', 'es'), 'Política de frontera');
+  assert.equal(methodDisplayName('khan-sequential', 'en'), 'Sequential CPIT (Khan procedure)');
+  assert.equal(methodDisplayName('khan-sequential', 'es'), 'CPIT secuencial (procedimiento de Khan)');
   assert.equal(methodDisplayName('toposort-greedy', 'en'), 'toposort-greedy');
   assert.equal(hasComparableCpitBound({ method: 'frontier-policy', rung: 'beyond' }), true);
   assert.equal(hasComparableCpitBound({ method: 'destination-local-search', rung: 'beyond' }), false);
