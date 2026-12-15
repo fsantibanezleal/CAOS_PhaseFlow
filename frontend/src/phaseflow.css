@@ -122,6 +122,21 @@
 .pf-story-table th, .pf-story-table td { padding: 0.5rem; border-bottom: 1px solid rgba(120, 130, 140, 0.45); text-align: start; }
 .pf-story-entry { display: inline-flex; min-height: 40px; align-items: center; font-weight: 650; }
 
+/* The comparison panel contains a seven-column evidence table. Keep it beside the 3D stage
+ * only when it has enough width to remain legible; tablet widths stack the panel below it. */
+@media (max-width: 900px) {
+  .app-shell.immersive { height: auto; min-height: 100dvh; overflow: visible; }
+  .app-shell.immersive > .page { display: block; overflow: visible; }
+  .app-shell.immersive > .page > .caos-story { height: auto; min-height: 100%; }
+  .caos-story { height: auto; min-height: 100%; }
+  .caos-story-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(max(46dvh, var(--caos-story-stage-minimum, 300px)), auto) auto;
+  }
+  .caos-story-panel { max-height: 30dvh; }
+  .caos-story-stage { min-height: max(300px, var(--caos-story-stage-minimum, 300px)); }
+}
+
 
 
 /* ---------- HUD, overlaid on the stage, never stacked as cards above it ---------- */
