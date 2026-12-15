@@ -86,7 +86,8 @@ jobs:
           [ "$code" -eq 0 ] || [ "$code" -eq 2 ]
 
   # The planted-defect suite tests the guards themselves (minutes, not seconds). It runs on develop only, and only when a push
-  # changes a guard, its tests, the template version or a workflow; a manual run always runs it. main never repeats it: main
+  # changes a guard implementation, adversarial test, template version or workflow. Product browser verifiers and app tests
+  # do not trigger this suite; their own web job tests them. A manual run always runs it. main never repeats it: main
   # receives develop's tree through a promotion, already checked (ADR-0074).
   product-plants:
     if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/develop'
@@ -106,7 +107,7 @@ jobs:
             echo "guards=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
           changed="$(git diff --name-only "$BEFORE" HEAD)"
-          if grep -qE '^(scripts/|tests/adversarial/|\.template-version$|\.github/workflows/|frontend/scripts/)' <<< "$changed"; then
+          if grep -qE '^(scripts/check_[^/]+\.py|scripts/(docs_tables|validate_guard)\.py|tests/adversarial/.*|\.template-version|\.github/workflows/.*|frontend/scripts/(check[_-][^/]+\.mjs|gate\.mjs|gen-contract-types\.mjs))$' <<< "$changed"; then
             echo "guards=true" >> "$GITHUB_OUTPUT"
           else
             echo "guards=false" >> "$GITHUB_OUTPUT"; echo "no guard changed: the planted-defect suite is not run"
