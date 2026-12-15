@@ -43,6 +43,7 @@ import oreblocks as ob
 from ..core.manifest import best_comparable
 from ..core.solver_receipts import reported_node_count
 from ..io.schema import MethodResult, PeriodRow
+from ..model.khan_sequential import solve_khan_sequential
 
 #: MEASURED budgets for the Bienstock-Zuckerberg joint bound on the time-expanded graph.
 #:
@@ -255,6 +256,33 @@ def _wrap(
         flagged_by_rule=flagged_by_rule,
         extra=dict(extra or {}),
     )
+
+
+def _append_khan_result(instance, allowed, bound, results, skipped, bound_report) -> None:
+    """Run the sequential comparator before other MILP arms can alter solver process state."""
+    try:
+        khan = solve_khan_sequential(instance, allowed, time_budget_s=300.0)
+        if khan.complete:
+            results.append(
+                _wrap(
+                    instance,
+                    "khan-sequential",
+                    "sota",
+                    True,
+                    khan,
+                    bound,
+                    khan.receipt["elapsedMs"],
+                    "clean-room single-fixed-destination CPIT adaptation; each period solves a sparse "
+                    "precedence-closed capacity MIP; the source residual term is decision-equivalent "
+                    "to current-value maximization under this contract",
+                    extra=khan.receipt,
+                )
+            )
+        else:
+            skipped["khan-sequential"] = str(khan.receipt["termination"])
+            bound_report.setdefault("method_runs", {})["khan-sequential"] = khan.receipt
+    except Exception as exc:  # noqa: BLE001 - one candidate must not suppress the other scientific arms
+        skipped["khan-sequential"] = f"failed: {type(exc).__name__}: {str(exc)[:180]}"
 
 
 def _local_search_receipt(result) -> dict | None:
@@ -472,6 +500,10 @@ def run_ladder(instance, learned=None, *, joint_bound: bool = True):
             "one resource: there is nothing to join, and Algorithm 4 on a single resource is the "
             "critical multiplier algorithm, which solves the LP relaxation exactly"
         )
+
+    # HiGHS model instances used by some OreBlocks LP/MILP calls share process resources. Run the new
+    # HiGHS arm before the PCPSP LP bound and all other method optimizers, after the CPIT bound is fixed.
+    _append_khan_result(instance, allowed, bound, results, skipped, bound_report)
 
     # ---- the PCPSP LP bound, for the destination rungs. The CPIT bound is NOT a bound for a plan that
     # chooses destinations: PCPSP is the richer problem and its optimum can sit above the CPIT LP.
