@@ -1,4 +1,4 @@
-// Verify the public Introduction presents every committed case and that each card opens its own App state.
+// Verify the public home (the evidence-first Introduction) presents every case and each card opens its App state.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
@@ -32,7 +32,7 @@ try {
         const page = await context.newPage();
         const errors = [];
         page.on('pageerror', (error) => errors.push(String(error)));
-        await page.goto(new URL('introduction', base.endsWith('/') ? base : `${base}/`).toString(),
+        await page.goto(new URL('', base.endsWith('/') ? base : `${base}/`).toString(),
           { waitUntil: 'commit', timeout: 60000 });
         await page.getByTestId('case-catalog-grid').waitFor({ state: 'visible', timeout: 30000 });
         assert.equal(await page.locator('html').getAttribute('lang'), locale, `${locale}: shell locale is set before rendering`);
@@ -87,7 +87,7 @@ try {
     await failedPage.route('**/data/manifests/index.json*', (route) => route.fulfill({
       status: 503, contentType: 'application/json', body: '{"error":"catalog unavailable"}',
     }));
-    await failedPage.goto(new URL('introduction', base.endsWith('/') ? base : `${base}/`).toString(),
+    await failedPage.goto(new URL('', base.endsWith('/') ? base : `${base}/`).toString(),
       { waitUntil: 'commit', timeout: 60000 });
     const error = failedPage.getByRole('alert');
     await error.waitFor({ state: 'visible', timeout: 30000 });
@@ -97,7 +97,7 @@ try {
     assert.equal(await failedPage.getByTestId('case-catalog-grid').count(), 0, 'a failed inventory must not appear empty or fabricated');
     await failedContext.close();
   }
-  console.log('PASS public case catalog: 13 manifest-backed cards, EN/ES, light/dark, desktop/phone, filters, and all direct case routes');
+  console.log('PASS public home case catalog: 13 manifest-backed cards, EN/ES, light/dark, desktop/phone, filters, and all direct case routes');
 } finally {
   await browser?.close();
   await server?.close();
