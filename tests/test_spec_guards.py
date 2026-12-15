@@ -23,7 +23,7 @@ def run(script: str, *args: str) -> subprocess.CompletedProcess:
 # ---------------------------------------------------------------- check_sdd
 
 SECTIONS = ("Problem and non-goals", "Research basis", "Sizing and contracts", "Technology and versions", "Resources",
-            "Lanes", "Method ladder", "Cases", "Oracles", "Deploy driver", "Risks and kill criteria", "ADR fit")
+            "Lanes", "Scheduling methods and validation", "Cases", "Oracles", "Deploy driver", "Risks and kill criteria", "ADR fit")
 RESEARCH = ("- Doe 1927, https://doi.org/10.1098/rspa.1927.0118\n- Miller 2012, doi 10.1007/s11538-012-9749-6\n"
             "- Roe 2000, https://doi.org/10.1137/S0036144500371907\n\nUNVERIFIED: none\n")
 RESOURCES = ("| stage | memory | disk | time | where it runs |\n|---|---|---|---|---|\n"
@@ -40,27 +40,26 @@ Data file: content/executive.json
 SCHEMA_REL = "frontend/node_modules/@fasl-work/caos-app-shell/src/content/executive.schema.json"
 
 
-LADDER = ("| id | tier | method | acceptance criterion | gate |\n|---|---|---|---|---|\n"
-          "| M-1 | classical | the textbook model | reproduces the closed form | `tests/test_x.py::test_a` |\n"
-          "| M-2 | sota | the current solver | agrees with the reference to 1e-6 | `tests/test_x.py::test_b` |\n"
-          "| BS-1 | beyond | a proposed method | beats the solver on the held-out cases or reports why not | `tests/test_x.py::test_b` |\n")
-BEYOND = "- BS-1: the hypothesis, the method and the evaluation that would confirm or refute it, with its source.\n"
+METHODS = ("| id | role | method | acceptance criterion | gate |\n|---|---|---|---|---|\n"
+          "| M-1 | constructive baseline | the textbook model | reproduces the closed form | `tests/test_x.py::test_a` |\n"
+          "| M-2 | published method | the current solver | agrees with the reference to 1e-6 | `tests/test_x.py::test_b` |\n"
+          "| BS-1 | proposed method | a proposed method | beats the solver on the held-out cases or reports why not | `tests/test_x.py::test_b` |\n")
+PROPOSALS = "- BS-1: the hypothesis, the method and the evaluation that would confirm or refute it, with its source.\n"
 
 
 def sdd_text(research: str = RESEARCH, resources: str = RESOURCES, skip: str = "", brief: str | None = BRIEF,
-             brief_after: str = "Problem and non-goals", ladder: str = LADDER, beyond: str | None = BEYOND) -> str:
-    """A product SDD: the twelve sections, the executive brief, a method ladder with its tiers and the section on the beyond
-    (method tiers, 0.13.001); ``beyond=None`` leaves that section out."""
+             brief_after: str = "Problem and non-goals", methods: str = METHODS, proposals: str | None = PROPOSALS) -> str:
+    """A product SDD with reader-facing method roles and a corresponding proposal section."""
     out = ["# SDD\n"]
     for name in SECTIONS:
         if name == skip:
             continue
-        body = {"Research basis": research, "Resources": resources, "Method ladder": ladder}.get(name, "text\n")
+        body = {"Research basis": research, "Resources": resources, "Scheduling methods and validation": methods}.get(name, "text\n")
         out.append(f"## {name}\n\n{body}\n")
         if name == brief_after and brief is not None:
             out.append(f"## Executive brief\n\n{brief}\n")
-        if name == "Oracles" and beyond is not None:
-            out.append(f"## Beyond the state of the art\n\n{beyond}\n")
+        if name == "Oracles" and proposals is not None:
+            out.append(f"## Proposed methods and evidence\n\n{proposals}\n")
     return "\n".join(out)
 
 
