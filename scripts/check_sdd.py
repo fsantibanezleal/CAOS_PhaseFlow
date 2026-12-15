@@ -107,7 +107,7 @@ BRIEF = "Executive brief"
 GUIDE = "see docs/guides/06_executive-brief.md"
 EXEC_FILE = "content/executive.json"
 EXEC_SCHEMA = "frontend/node_modules/@fasl-work/caos-app-shell/src/content/executive.schema.json"
-EXEC_SCHEMA_VERSION = "2.1.0"  # exact contract installed by the pinned shell 0.26.4; an older installed schema is refused
+EXEC_SCHEMA_VERSION = "2.1.0"  # exact contract installed by the pinned shell; an older installed schema is refused
 # The 4 C's of the proposal, in order (conventions/problem-context-first.md): the shell's FOUR_CS names, English and Spanish.
 FOUR_CS = (("Choice", "Elección"), ("Context", "Contexto"), ("Cost", "Costo"), ("Control", "Control"))
 MAX_WORDS = 30

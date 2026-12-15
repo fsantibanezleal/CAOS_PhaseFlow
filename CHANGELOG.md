@@ -5,7 +5,7 @@ Versions are `X.XX.XXX` (major.minor.patch, zero-padded); the manifests carry th
 
 ## [0.12.000] - Unreleased
 
-- Adopt Product Template 0.15.017 and App Shell 0.26.4; validate executive schema 2.1.0 with explicitly unquantified causes, bilingual notes, published-comparison metadata and decoded notebook-source controls.
+- Adopt Product Template 0.15.017 and App Shell 0.26.5; validate executive schema 2.1.0 with explicitly unquantified causes, bilingual notes, published-comparison metadata and decoded notebook-source controls. The shell update contains immersive Story layouts on tablets and wraps scene-callout values and units at narrow widths; PhaseFlow renders the schedule comparison as labeled cards through 900 px to keep values legible beside the interactive scene.
 - Adopt Product Template 0.15.016 tracked-text control-character guard and adversarial tests; map readiness-provider and content-integrity requirements RP-032/RP-033 to explicit checks.
 
 Approved development line for the state-conditioned frontier scheduler. This candidate now includes the frozen
