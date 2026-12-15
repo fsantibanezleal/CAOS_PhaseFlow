@@ -75,9 +75,7 @@ function renderApp() {
               <AppShell config={config}>
                 <Suspense fallback={<p data-state="loading" role="status">Loading PhaseFlow…</p>}>
                 <Routes>
-                  {/* Product-specific evidence is the public entry point. The generic shell landing hid
-                      the case inventory behind a second navigation step. */}
-                  <Route path="/" element={<Introduction />} />
+                  <Route path="/" element={<Landing />} />
                   <Route path="/app" element={<Tool />} />
                   <Route path="/story/:step" element={<Story />} />
                   <Route path="/introduction" element={<Introduction />} />
