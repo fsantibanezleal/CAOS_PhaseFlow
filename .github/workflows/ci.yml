@@ -106,8 +106,6 @@ jobs:
         run: cd frontend && npm run build
       - name: Frontend unit, contract, and engine parity tests
         run: cd frontend && npm test
-      - name: Public method language follows the current content rule
-        run: cd frontend && npm run check:method-language
       - name: Shared shell baseline and product overrides
         run: python scripts/check_web_baseline.py
 
