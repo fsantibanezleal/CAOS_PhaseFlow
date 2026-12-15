@@ -43,6 +43,19 @@ These are source-reported results under the article's model, parameterization, s
 
 An exact source-protocol reproduction and a product-contract comparison answer different questions. In the former, retain the paper's 5% discount, its 1–5 pattern, the source case economics and its declared algorithm settings. In the latter, every method must receive the same PhaseFlow graph, economic values, horizon, capacities, time budget and seed. Do not blend the two protocols or tune one method against the test results.
 
+### PhaseFlow case map at 0.12.000
+
+The committed manifests and case dossiers give this concrete mapping. Counts are from the product's UPIT and precedence records, not counts inferred from the source paper.
+
+| PhaseFlow case | Product contract | Relationship to GGHA evidence |
+|---|---|---|
+| `newman1-published` | 1,059 UPIT blocks, 3,922 arcs, 6 periods, 8% discount, mining and processing limits of 2,000,000 and 1,100,000 | Same named MineLib deposit, but the product preserves the published CPIT scenario. The article's shared 5% discount and 1–5 graph do not match it. Source-paper NPV and runtime are not a direct comparator result for this product scenario. |
+| `kd-declared` | 12,154 UPIT blocks, 219,778 arcs, 10 periods, 10% discount, two resources | MineLib block/precedence data are available; the published scheduling file is not. Its 10-period, 10% and capacity assumptions are declared by PhaseFlow, so no article case result can be attributed to this scenario. |
+| `zuck-small-declared` | 9,399 UPIT blocks, 145,640 arcs, 8 periods, 10% discount, two resources | The published scheduling file is not reachable and the input lacks a source-backed grade vector. PhaseFlow's scenario is declared. Its product schedule is currently fail-closed for the learned policy; that input limitation must not be hidden by a new method adapter. |
+| Product-owned synthetic cases | 4,621–14,400 UPIT blocks; 1–12 periods; discount rates 0–20%; one- or two-resource controls | Useful for controlled matched experiments on the exact PhaseFlow graph and economics, but they are not the article's MineLib cases and cannot reproduce its reported results. |
+
+Accordingly, the available evidence supports (a) a source-protocol reproduction only for MineLib inputs and assumptions that are actually available, and (b) a separate product comparison on the existing synthetic cases with every method receiving the same product contract. It does not support relabeling the declared KD or Zuck Small scenarios as the published paper's cases. For MineLib inputs, keep only aggregate output in the repository and browser; retain raw files and per-block schedules outside the repository under their license boundary.
+
 ## Recent large-neighborhood evidence
 
 Blom, Pearce and Côté's 2026 [Long-Term Open-Pit Mine Planning with Large Neighborhood Search](https://doi.org/10.1287/inte.2024.0152) is a primary, peer-reviewed industrial paper with a public [arXiv preprint](https://arxiv.org/abs/2403.18213). It seeds search with a sliding-window solution, then repeatedly solves restricted MIPs over path-shaped neighborhoods selected around blocks; it parallelizes neighborhood solves. Its two Rio Tinto cases contain 3.4 million and 6.6 million variables respectively.
