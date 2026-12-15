@@ -34,6 +34,8 @@ The product model and claims are bounded to these primary sources, authoritative
 - Rivera Letelier et al. (2020), production scheduling formulation and evaluated methods, https://doi.org/10.1287/opre.2019.1965
 - Cullenbine, Wood and Newman (2011), sliding time-window heuristic for open-pit block sequencing, https://doi.org/10.1007/s11590-011-0306-2
 - Khan, Asad and Topal (2024), sequential open-pit production scheduling, https://doi.org/10.1080/17480930.2023.2281201
+- Pathiranage and Neumann (2026), bi-objective chance-constrained evolutionary open-pit scheduling, https://doi.org/10.1016/j.swevo.2026.102543; contract comparison: `docs/design/research-screen-2026-12-15.md`
+- Catalán and Canut-de-Bon (2026), start-triggered information and probing under precedence, https://arxiv.org/abs/2612.18433; contract comparison: `docs/design/research-screen-2026-12-15.md`
 - SciPy `milp` API and option semantics, https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.milp.html
 - HiGHS optimization software documentation, https://highs.dev/
 - Teichteil-Königsbuch et al. (2023), graph policy with schedule generation for resource-constrained project scheduling, https://doi.org/10.1609/icaps.v33i1.27244
