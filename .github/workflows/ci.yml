@@ -124,9 +124,9 @@ jobs:
       - name: Install the existing guard prerequisites
         if: steps.changed.outputs.guards == 'true'
         run: cd frontend && npm ci
-      - name: Install the existing schema validator
+      - name: Install the offline pipeline runtime and schema validator
         if: steps.changed.outputs.guards == 'true'
-        run: pip install jsonschema==4.26.0
+        run: pip install -r requirements.txt jsonschema==4.26.0
       - name: Every product guard rejects a planted defect
         if: steps.changed.outputs.guards == 'true'
         run: pip install pytest==9.1.1 && python -m pytest tests/adversarial -q
