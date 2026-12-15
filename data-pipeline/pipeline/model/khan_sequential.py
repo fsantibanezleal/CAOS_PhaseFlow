@@ -26,6 +26,7 @@ class KhanSequentialResult:
     npv: float
     mined_blocks: int
     complete: bool
+    optimization_complete: bool
     receipt: dict
 
 
@@ -115,7 +116,7 @@ def solve_khan_sequential(instance, allowed: np.ndarray, *, time_budget_s: float
     start = time.perf_counter()
     records: list[dict] = []
     termination = "horizon-complete"
-    complete = True
+    optimization_complete = True
     threads_forwarded = False
 
     try:
@@ -132,7 +133,7 @@ def solve_khan_sequential(instance, allowed: np.ndarray, *, time_budget_s: float
             remaining_budget = time_budget_s - elapsed
             if remaining_budget <= 0:
                 termination = "aggregate-time-budget-exhausted-before-period"
-                complete = False
+                optimization_complete = False
                 records.append({
                     "period": period,
                     "remainingBlocks": int(remaining.size),
@@ -168,7 +169,7 @@ def solve_khan_sequential(instance, allowed: np.ndarray, *, time_budget_s: float
             threads_forwarded = any("passed to highs verbatim" in message.lower() for message in thread_messages)
             if not threads_forwarded:
                 termination = "thread-option-forwarding-unverified"
-                complete = False
+                optimization_complete = False
                 records.append({
                     "period": period,
                     "remainingBlocks": int(remaining.size),
@@ -222,25 +223,30 @@ def solve_khan_sequential(instance, allowed: np.ndarray, *, time_budget_s: float
             if time.perf_counter() - start > time_budget_s:
                 row["aggregateBudgetExceeded"] = True
                 termination = f"aggregate-time-budget-exceeded-at-period-{period}"
-                complete = False
+                optimization_complete = False
                 break
             if status_code != 0:
                 termination = f"solver-{status}-at-period-{period}"
-                complete = False
+                optimization_complete = False
                 break
             if not has_incumbent:
                 termination = f"solver-{status}-without-incumbent-at-period-{period}"
-                complete = False
+                optimization_complete = False
                 break
             if selected.size == 0:
-                termination = f"optimal-empty-period-{period}"
-                break
+                # A low-capacity period can be empty while a later period is feasible.
+                # Keep the remaining blocks available to the next period.
+                continue
         else:
             termination = "horizon-complete"
     finally:
         pass
 
     npv = _canonical_npv(cpit, values, period_of_block)
+    unassigned = int(np.count_nonzero(allowed_mask & (period_of_block < 0)))
+    schedule_complete = unassigned == 0
+    if termination == "horizon-complete" and unassigned:
+        termination = "horizon-exhausted-with-unassigned-blocks"
     receipt = {
         "method": "khan-sequential",
         "source": "Khan, Asad and Topal (2024), DOI 10.1080/17480930.2023.2281201",
@@ -258,10 +264,11 @@ def solve_khan_sequential(instance, allowed: np.ndarray, *, time_budget_s: float
         "threadOptionForwarded": bool(threads_forwarded),
         "timeBudgetSeconds": float(time_budget_s),
         "elapsedMs": round((time.perf_counter() - start) * 1000.0, 3),
-        "optimizationComplete": bool(complete),
+        "optimizationComplete": bool(optimization_complete),
+        "scheduleComplete": bool(schedule_complete),
         "termination": termination,
         "scheduledBlocks": int(np.count_nonzero(period_of_block >= 0)),
-        "unassignedAllowedBlocks": int(np.count_nonzero(allowed_mask & (period_of_block < 0))),
+        "unassignedAllowedBlocks": unassigned,
         "canonicalNpv": float(npv),
         "periods": records,
     }
@@ -269,7 +276,8 @@ def solve_khan_sequential(instance, allowed: np.ndarray, *, time_budget_s: float
         period_of_block=period_of_block,
         npv=npv,
         mined_blocks=int(np.count_nonzero(period_of_block >= 0)),
-        complete=complete,
+        complete=schedule_complete,
+        optimization_complete=optimization_complete,
         receipt=receipt,
     )
 
