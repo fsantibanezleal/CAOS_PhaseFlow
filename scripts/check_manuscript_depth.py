@@ -11,9 +11,9 @@ included with ``\\input``/``\\include`` are read), a bibliography, and ``coverag
 
     {"kind": "technical-report" | "manuscript",
      "title_support": ["tab:main-results", "fig:error-vs-step"],
-     "methods":   {"M-1": "sec:euler", ...},      # technical report: every row of the SDD's ## Method ladder
+     "methods":   {"M-1": "sec:euler", ...},      # technical report: every row of the SDD's method table
      "contracts": {"trace": "sec:data-trace", ...},# technical report: every row of docs/contracts/catalog.md
-     "claims":    {"BS-1": "sec:proposed", ...}}   # manuscript: the proposed methods (## Beyond the state of the art) it reports
+     "claims":    {"BS-1": "sec:proposed", ...}}   # manuscript: the proposed methods (## Proposed methods and evidence) it reports
 
 The ids are internal and never appear in the text: the map points each one at the ``\\label`` of the section that covers it.
 A folder named ``shared``, ``_shared``, ``common``, ``figures`` or ``assets`` holds support files and is not a manuscript.
@@ -329,10 +329,10 @@ def measures(doc: Doc) -> dict[str, int]:
 
 
 def sdd_ids(root: Path, findings: list[str] | None = None) -> tuple[list[str], set[str]]:
-    """The method ids of the SDD's ## Method ladder and the claim ids of its ## Beyond the state of the art."""
+    """The method ids in the SDD method table and the proposed-method ids in its evidence section."""
     sdd = root / "docs" / "design" / "SDD.md"
     findings = findings if findings is not None else []
-    ids = inventory_table(sdd, "method ladder", "tier", findings, root)
+    ids = inventory_table(sdd, "scheduling methods and validation", "role", findings, root)
     if not sdd.is_file():
         return [], set()
     markdown = visible(sdd.read_text(encoding="utf-8"), drop_inline=False)
@@ -344,10 +344,10 @@ def sdd_ids(root: Path, findings: list[str] | None = None) -> tuple[list[str], s
     for line in markdown.splitlines():
         if re.match(r"^\s{0,3}##\s", line):
             name = re.sub(r"^\s{0,3}##\s+(?:\d+\.\s*)?", "", line).strip().lower()
-            where = ("beyond" if name == "beyond the state of the art"
+            where = ("proposed" if name == "proposed methods and evidence"
                      else "novel" if name == "novel contributions" else None)
             continue
-        if where == "beyond":
+        if where == "proposed":
             claims.update(re.findall(r"\bBS-\d+\b", line))
         elif where == "novel":
             claims.update(re.findall(r"\bNC-\d+\b", line))
@@ -462,7 +462,7 @@ def check_doc(root: Path, doc: Doc, cov: dict, methods: list[str], claims: set[s
             out.append(f"{at}/coverage.json: claims is empty: a manuscript reports at least one proposed method")
         for i in mapped:
             if i not in claims:
-                out.append(f"{at}/coverage.json: claims maps {i}, which the SDD's '## Beyond the state of the art' or '## Novel contributions' does not list")
+                out.append(f"{at}/coverage.json: claims maps {i}, which the SDD's '## Proposed methods and evidence' or '## Novel contributions' does not list")
     for group, (min_words, min_eq) in REGION.items():
         regions: list[tuple[str, Section]] = []
         for i, lab in (cov.get(group) or {}).items():

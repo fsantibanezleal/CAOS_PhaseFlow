@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """The manuscripts gate (template 0.13.001; CAOS_MANAGE ``conventions/method-tiers-and-manuscripts.md`` section 2): every CAOS
-product has a detailed technical report on Zenodo under its own concept DOI, and each interesting beyond-the-state-of-the-art
-method has a manuscript of its own. ``product.json`` declares them in ``manuscripts``, a list of
+product has a detailed technical report on Zenodo under its own concept DOI, and each substantial proposed method has a manuscript
+of its own. ``product.json`` declares them in ``manuscripts``, a list of
 
     {"kind": "technical-report" | "manuscript", "concept_doi": "10.5281/zenodo.<N>", "title": "...", "version": "...",
      "covers": ["BS-1", ...]}
 
-``covers`` names the claims (``BS-<n>``) of the SDD's section ``## Beyond the state of the art`` the entry reports (a technical
+``covers`` names the proposed methods (``BS-<n>``) of the SDD's section ``## Proposed methods and evidence`` the entry reports (a technical
 report may cover none; a manuscript covers at least one). A product (a tree without ``.template-source``) fails without at least
 one ``technical-report``; the template may declare none, and validates what it declares. Static and offline by default:
 
@@ -35,13 +35,13 @@ FIELDS = ("kind", "concept_doi", "title", "version", "covers")
 CONCEPT_DOI = re.compile(r"^10\.5281/zenodo\.([1-9]\d*)$")
 RELEASE = re.compile(r"^(\d+)\.(\d{2})\.(\d{3})$")
 BS_ID = re.compile(r"^BS-\d+$")
-BEYOND_SECTION = "Beyond the state of the art"
+PROPOSED_SECTION = "Proposed methods and evidence"
 PLACEHOLDER = {"", "-", "?", "todo", "tbd", "tba", "unknown", "n/a", "na", "none", "placeholder", "..."}
 API = "https://zenodo.org/api/records/{}"
 
 
-def beyond_claims(root: Path) -> set[str] | None:
-    """The ``BS-<n>`` identifiers of the SDD's section on the beyond, None when the SDD or the section is absent."""
+def proposed_method_ids(root: Path) -> set[str] | None:
+    """The ``BS-<n>`` identifiers of the SDD proposal section, or None when the SDD/section is absent."""
     sdd = root / "docs" / "design" / "SDD.md"
     if not sdd.is_file():
         return None
@@ -53,7 +53,7 @@ def beyond_claims(root: Path) -> set[str] | None:
         if not fenced and (m := re.match(r"^##\s+(?:\d+\.\s*)?(.+?)\s*$", line)) and not line.startswith("###"):
             if body is not None:
                 break
-            if m[1].strip().lower() == BEYOND_SECTION.lower():
+            if m[1].strip().lower() == PROPOSED_SECTION.lower():
                 body = []
             continue
         if body is not None:
@@ -130,12 +130,12 @@ def findings_of(root: Path, release: bool = False) -> list[str]:
     if not template and not reports:
         out.append(f"product.json manuscripts has no technical-report: every product has a detailed technical report on Zenodo "
                    f"(CC BY 4.0, its own concept DOI), see {RULE} section 2")
-    claims = beyond_claims(root)
+    claims = proposed_method_ids(root)
     if claims is not None:
         for i, e in enumerate(entries):
             for c in e.get("covers", []) if isinstance(e, dict) and isinstance(e.get("covers"), list) else []:
                 if isinstance(c, str) and BS_ID.match(c) and c not in claims:
-                    out.append(f"product.json manuscripts[{i}] covers {c}, which the SDD's section '{BEYOND_SECTION}' does not list")
+                    out.append(f"product.json manuscripts[{i}] covers {c}, which the SDD section '{PROPOSED_SECTION}' does not list")
     version_file = root / "VERSION"
     current = release_of(version_file.read_text(encoding="utf-8")) if version_file.is_file() else None
     if current is not None:

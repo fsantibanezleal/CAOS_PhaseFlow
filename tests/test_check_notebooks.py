@@ -73,7 +73,7 @@ def make_repo(root: Path, claims: tuple[str, ...] = (), level4: tuple[str, ...] 
     (root / "product.json").write_text(json.dumps({"method_entrypoints": ["pipeline.engine.run"]}), encoding="utf-8")
     (root / "docs" / "design").mkdir(parents=True)
     section = "\n".join(f"- {c}: evidence, source" for c in claims) if claims else "None claimed."
-    (root / "docs" / "design" / "SDD.md").write_text(f"# SDD\n\n## Research basis\n\nDoe and Roe 1927, https://doi.org/10.1098/rspa.1927.0118\n\n## Oracles\n\ntext\n\n## Beyond the state of the art\n\n{section}\n\n## Deploy driver\n\ntext\n", encoding="utf-8")
+    (root / "docs" / "design" / "SDD.md").write_text(f"# SDD\n\n## Research basis\n\nDoe and Roe 1927, https://doi.org/10.1098/rspa.1927.0118\n\n## Oracles\n\ntext\n\n## Proposed methods and evidence\n\n{section}\n\n## Deploy driver\n\ntext\n", encoding="utf-8")
     (root / ".github" / "workflows").mkdir(parents=True)
     (root / ".github" / "workflows" / "ci.yml").write_text(
         "steps:\n  - run: python scripts/check_notebooks.py\n  - run: python scripts/check_readme_areas.py\n", encoding="utf-8")
@@ -119,10 +119,10 @@ def edit(root: Path, lang: str, rel: str, change) -> None:
     write_json(path, doc)
 
 
-def add_method_ladder(root: Path, rows: str = "") -> None:
+def add_methods(root: Path, rows: str = "") -> None:
     sdd = root / "docs/design/SDD.md"
-    sdd.write_text(sdd.read_text(encoding="utf-8") + "\n## Method ladder\n\n"
-                   "| id | tier | method | acceptance criterion | gate |\n|---|---|---|---|---|\n" + rows,
+    sdd.write_text(sdd.read_text(encoding="utf-8") + "\n## Scheduling methods and validation\n\n"
+                   "| id | role | method | acceptance criterion | gate |\n|---|---|---|---|---|\n" + rows,
                    encoding="utf-8")
 
 
@@ -208,9 +208,9 @@ def test_an_uncovered_claim_is_found(tmp_path: Path) -> None:
     assert found(root, "notebooks/es", "BS-2", "covered by no level 4 notebook")
     assert not found(root, "BS-1", "covered by no level 4")
     unknown = make_repo(tmp_path / "b", claims=("BS-1",), level4=("BS-1", "BS-9"))
-    assert found(unknown, "BS-9", "is not a claim of the SDD")
+    assert found(unknown, "BS-9", "is not a proposed method listed in the SDD")
     sdd = unknown / "docs" / "design" / "SDD.md"
-    sdd.write_text(sdd.read_text(encoding="utf-8").replace("## Beyond the state of the art", "## Something else"), encoding="utf-8")
+    sdd.write_text(sdd.read_text(encoding="utf-8").replace("## Proposed methods and evidence", "## Something else"), encoding="utf-8")
     assert found(unknown, "docs/design/SDD.md", "no section")
 
 
@@ -294,23 +294,23 @@ def test_adversarial_decoded_notebook_controls_are_refused(repo: Path, cell_type
 
 
 def test_adversarial_published_classical_comparison_metadata_is_allowed(repo: Path) -> None:
-    sdd = repo / "docs/design/SDD.md"
-    sdd.write_text(sdd.read_text(encoding="utf-8") + "\n## Method ladder\n\n| id | tier | method | acceptance criterion | gate |\n|---|---|---|---|---|\n| M-1 | classical | Constructive schedule | Feasible schedule | `tests/test_x.py::test_a` |\n| M-2 | sota | Sliding-window solver | Reference parity | `tests/test_x.py::test_b` |\n", encoding="utf-8")
+    add_methods(repo, "| M-1 | constructive baseline | Constructive schedule | Feasible schedule | `tests/test_x.py::test_a` |\n"
+                      "| M-2 | published method | Sliding-window solver | Reference parity | `tests/test_x.py::test_b` |\n")
     for lang in ("en", "es"):
         edit(repo, lang, "02-advanced/03-note.ipynb", lambda d: d["metadata"]["caos"].update(methods=["M-1", "M-2"]))
     assert CHECK.form_findings(repo) == []
 
 
 def test_adversarial_unknown_and_proposed_comparison_methods_are_rejected(repo: Path) -> None:
-    add_method_ladder(repo, "| M-2 | sota | Sliding-window solver | Reference parity | `tests/test_x.py::test_b` |\n"
-                           "| BS-1 | beyond | Proposed actor | Held-out evaluation | `tests/test_x.py::test_b` |\n")
+    add_methods(repo, "| M-2 | published method | Sliding-window solver | Reference parity | `tests/test_x.py::test_b` |\n"
+                      "| BS-1 | proposed method | Proposed actor | Held-out evaluation | `tests/test_x.py::test_b` |\n")
     for lang in ("en", "es"):
         edit(repo, lang, "02-advanced/03-note.ipynb", lambda d: d["metadata"]["caos"].update(methods=["M-2", "BS-1"]))
-    assert found(repo, "02-advanced/03-note.ipynb", "BS-1", "not a published method")
+    assert found(repo, "02-advanced/03-note.ipynb", "BS-1", "not a constructive baseline or published method")
 
 
 def test_adversarial_current_methods_are_named_in_both_level_three_notebooks(repo: Path) -> None:
-    add_method_ladder(repo, "| M-2 | sota | Sliding-window solver | Reference parity | `tests/test_x.py::test_b` |\n")
+    add_methods(repo, "| M-2 | published method | Sliding-window solver | Reference parity | `tests/test_x.py::test_b` |\n")
     for lang in ("en", "es"):
         edit(repo, lang, "02-advanced/03-note.ipynb", lambda d: d["metadata"]["caos"].update(methods=[]))
     assert found(repo, "02-advanced/03-note.ipynb", "lists the published methods")
@@ -320,8 +320,8 @@ def test_adversarial_current_methods_are_named_in_both_level_three_notebooks(rep
 
 
 def test_adversarial_method_metadata_is_level_three_list_and_mirrored(repo: Path) -> None:
-    add_method_ladder(repo, "| M-1 | classical | Constructive schedule | Feasible schedule | `tests/test_x.py::test_a` |\n"
-                           "| M-2 | sota | Sliding-window solver | Reference parity | `tests/test_x.py::test_b` |\n")
+    add_methods(repo, "| M-1 | constructive baseline | Constructive schedule | Feasible schedule | `tests/test_x.py::test_a` |\n"
+                      "| M-2 | published method | Sliding-window solver | Reference parity | `tests/test_x.py::test_b` |\n")
     edit(repo, "en", "02-advanced/02-note.ipynb", lambda d: d["metadata"]["caos"].update(methods=["M-1"]))
     assert found(repo, "02-advanced/02-note.ipynb", "only a level 3 notebook")
     edit(repo, "en", "02-advanced/02-note.ipynb", lambda d: d["metadata"]["caos"].update(methods=[]))

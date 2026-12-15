@@ -51,7 +51,7 @@ def product(root: Path) -> Path:
     (root / "docs/design").mkdir(parents=True)
     (root / "docs/contracts").mkdir(parents=True)
     (root / "docs/design/SDD.md").write_text(
-        "## Method ladder\n\n| id | tier | method |\n|---|---|---|\n| M-1 | classical | Real method |\n", encoding="utf-8")
+        "## Scheduling methods and validation\n\n| id | role | method |\n|---|---|---|\n| M-1 | constructive baseline | Real method |\n", encoding="utf-8")
     (root / "docs/contracts/catalog.md").write_text(
         "| id | version | owner |\n|---|---|---|\n| trace | 1.0.0 | pipeline |\n", encoding="utf-8")
     stage = root / "data-pipeline/pipeline/stages/evaluate.py"
@@ -213,7 +213,7 @@ def test_adversarial_unrendered_inventories_and_equations_fail(tmp_path: Path, s
     elif source == "hidden-catalog":
         catalog.write_text("<!--\n" + catalog.read_text() + "-->\n", encoding="utf-8")
     elif source == "malformed-method-row":
-        sdd.write_text(sdd.read_text().replace("| M-1 | classical | Real method |", "| M-1 |"), encoding="utf-8")
+        sdd.write_text(sdd.read_text().replace("| M-1 | constructive baseline | Real method |", "| M-1 |"), encoding="utf-8")
     else:
         change(root, lambda nb: nb["cells"][1].update(source=nb["cells"][1]["source"].replace("$$b=c$$", "\\begin{equation*}b=c\\end{equation}")))
     result = run(root)
@@ -263,7 +263,7 @@ def test_adversarial_authoritative_table_integrity(tmp_path: Path, kind: str) ->
     if kind == "missing-separator":
         source = source.replace("|---|---|---|\n", "")
     else:
-        source += "| M-1 | classical | Different method hidden by duplicate ID |\n"
+        source += "| M-1 | constructive baseline | Different method hidden by duplicate ID |\n"
     path.write_text(source, encoding="utf-8")
     result = run(root)
     assert result.returncode == 1 and "inventory" in result.stdout

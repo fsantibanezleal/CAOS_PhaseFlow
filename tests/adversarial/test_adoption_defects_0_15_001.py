@@ -278,9 +278,9 @@ def test_adversarial_a_stage_cannot_bring_its_own_provider_or_engine(tmp_path: P
 
 LADDER_SDD = ("# SDD\n\n## Visualization catalog\n\n| id | question |\n|---|---|\n"
               "| V5 | The Neumann series p_n = (I - C) sum_{k<n} (B C)^k f, with i<j and x <y |\n\n"
-              "## Method ladder\n\n| id | tier | method | acceptance criterion | gate |\n|---|---|---|---|---|\n"
-              "| M-1 | classical | A method | It converges | `tests/test_a.py` |\n"
-              "| B-lin | sota | Another method | It agrees | `tests/test_b.py` |\n")
+              "## Scheduling methods and validation\n\n| id | role | method | acceptance criterion | gate |\n|---|---|---|---|---|\n"
+              "| M-1 | constructive baseline | A method | It converges | `tests/test_a.py` |\n"
+              "| B-lin | published method | Another method | It agrees | `tests/test_b.py` |\n")
 
 
 def test_prose_less_than_is_text_and_never_reaches_the_html_parser(monkeypatch) -> None:
@@ -291,7 +291,7 @@ def test_prose_less_than_is_text_and_never_reaches_the_html_parser(monkeypatch) 
     original = structural._VisibleHTML.feed
     monkeypatch.setattr(structural._VisibleHTML, "feed", lambda self, data: (fed.append(data), original(self, data))[1])
     out = structural.visible_markdown(LADDER_SDD)
-    assert "## Method ladder" in out and "| B-lin |" in out and "sum_{k<n}" in out and "i<j" in out and "x <y" in out, out
+    assert "## Scheduling methods and validation" in out and "| B-lin |" in out and "sum_{k<n}" in out and "i<j" in out and "x <y" in out, out
     assert fed and not any(s in "".join(fed) for s in ("<n}", "<j ", "<y ")), fed
 
 
@@ -310,7 +310,7 @@ def test_the_ladder_below_a_prose_less_than_is_read_by_the_content_bar(tmp_path:
     sdd.parent.mkdir(parents=True)
     sdd.write_text(LADDER_SDD, encoding="utf-8")
     findings: list[str] = []
-    assert depth.inventory_table(sdd, "method ladder", "tier", findings, tmp_path) == {"M-1", "B-lin"}
+    assert depth.inventory_table(sdd, "scheduling methods and validation", "role", findings, tmp_path) == {"M-1", "B-lin"}
     assert findings == []
 
 

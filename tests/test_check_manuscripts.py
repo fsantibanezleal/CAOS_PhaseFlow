@@ -25,9 +25,9 @@ NOW, BEHIND, AHEAD = rel(13), rel(12), rel(14)
 
 REPORT = {"kind": "technical-report", "concept_doi": "10.5281/zenodo.1234567", "title": "A detailed technical report", "version": NOW,
           "covers": []}
-PAPER = {"kind": "manuscript", "concept_doi": "10.5281/zenodo.7654321", "title": "The beyond method, a preprint", "version": rel(1),
+PAPER = {"kind": "manuscript", "concept_doi": "10.5281/zenodo.7654321", "title": "A proposed scheduling method, a preprint", "version": rel(1),
          "covers": ["BS-1"]}
-SDD = "# SDD\n\n## Beyond the state of the art\n\n- BS-1: the hypothesis, the method and the evaluation.\n- BS-2: another one.\n"
+SDD = "# SDD\n\n## Proposed methods and evidence\n\n- BS-1: the hypothesis, the method and the evaluation.\n- BS-2: another one.\n"
 
 
 def tree(tmp: Path, manuscripts, *, template: bool = False, version: str = NOW, sdd: str | None = SDD, product: dict | None = None) -> Path:
@@ -115,7 +115,7 @@ def test_a_repeated_concept_doi_fails(tmp_path):
 
 def test_adversarial_a_manuscript_that_covers_a_claim_the_sdd_does_not_list_fails(tmp_path):
     r = run(tree(tmp_path, [REPORT, {**PAPER, "covers": ["BS-9"]}]))
-    assert fails(r, "BS-9", "Beyond the state of the art")
+    assert fails(r, "BS-9", "Proposed methods and evidence")
 
 
 def test_a_manuscript_is_not_a_report_and_must_cover_a_claim(tmp_path):
