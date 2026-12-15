@@ -9,6 +9,9 @@
     "M-3": [
       "02-destination-choice/03-published-binary-formulation.ipynb"
     ],
+    "M-5": [
+      "01-problem/03-sliding-window-and-expected-ordering.ipynb"
+    ],
     "M-4": [
       "03-uncertainty/03-replanning-across-realisations.ipynb"
     ],
