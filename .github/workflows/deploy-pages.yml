@@ -1,9 +1,12 @@
 name: Deploy Pages
 
+# Build the exact main commit only after the same commit passed CI; publish its
+# committed artifacts and check the live custom domain against that SHA.
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,33 +15,31 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash -eo pipefail {0}
 
 jobs:
   build:
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
+    env:
+      GITHUB_SHA: ${{ github.event.workflow_run.head_sha }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - name: Verify committed scientific artifacts
-        run: |
-          pip install -r requirements.txt
-          python scripts/check_artifacts.py
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Confirm the Pages deployment target
+        run: python scripts/check_deploy_place.py && test "$(tr -d '[:space:]' < deploy/TARGET)" = pages
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: The gates that decide whether this may ship
-        run: |
-          python scripts/check_content_standards.py
-          python scripts/check_template_residue.py
-          python scripts/check_readme_numbers.py
-          python scripts/docs_tables.py --check
-      - name: Build the SPA (copy-data.mjs overlays data/derived -> public/)
+      - name: Build the site from the committed artifacts
         run: cd frontend && npm ci && npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -47,10 +48,26 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: https://phaseflow.fasl-work.com/
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  live:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify the exact custom-domain release and every case route
+        run: python scripts/check_live.py --url "https://phaseflow.fasl-work.com/" --sha "${{ github.event.workflow_run.head_sha }}"
