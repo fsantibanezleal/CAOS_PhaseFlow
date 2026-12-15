@@ -287,6 +287,12 @@ def main() -> int:
     if temp_root is not None:
         temp_root.mkdir(parents=True, exist_ok=True)
         tmp_root = Path(tempfile.mkdtemp(prefix="run-notebooks-", dir=temp_root))
+    prior_temp_root = os.environ.get("CAOS_TEMP_ROOT")
+    if tmp_root is not None:
+        # The caller selected an external scratch root for this isolated check. Notebooks run in
+        # child kernels, so pass the runner-owned directory to those kernels and keep their writes
+        # contained in the directory that is removed below.
+        os.environ["CAOS_TEMP_ROOT"] = str(tmp_root)
     failures: list[str] = []
     try:
         for book in books:
@@ -314,6 +320,10 @@ def main() -> int:
                 print(f"  FAIL  {rel}: {why}")
     finally:
         if tmp_root is not None:
+            if prior_temp_root is None:
+                os.environ.pop("CAOS_TEMP_ROOT", None)
+            else:
+                os.environ["CAOS_TEMP_ROOT"] = prior_temp_root
             shutil.rmtree(tmp_root, ignore_errors=True)
     if failures:
         print(f"run_notebooks: {len(failures)} of {len(books)} notebooks failed: {', '.join(failures)}")
