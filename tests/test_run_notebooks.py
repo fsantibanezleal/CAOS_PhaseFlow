@@ -125,6 +125,32 @@ def test_adversarial_check_writes_only_under_the_temp_root_and_removes_it(produc
     assert set(Path(tempfile.gettempdir()).glob("run-notebooks-*")) == system_before, "never the system temp folder"
 
 
+def test_check_passes_runner_owned_scratch_to_kernel_and_restores_environment(
+    product: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "external-scratch"
+    root.mkdir()
+    inherited = tmp_path / "prior-scratch"
+    monkeypatch.setenv("CAOS_TEMP_ROOT", str(inherited))
+    observed: list[Path] = []
+
+    def execute(src: Path, dest: Path) -> str | None:
+        value = RUNNER.os.environ.get("CAOS_TEMP_ROOT")
+        assert value is not None
+        observed.append(Path(value))
+        dest.write_bytes((product / REL).read_bytes())
+        return None
+
+    monkeypatch.setattr(RUNNER, "execute", execute)
+
+    assert run(monkeypatch, "--check", "--tmp", str(root)) == 0
+    assert len(observed) == 1
+    assert observed[0].parent == root.resolve()
+    assert observed[0].name.startswith("run-notebooks-")
+    assert not observed[0].exists(), "the runner removes its isolated scratch after the check"
+    assert RUNNER.os.environ["CAOS_TEMP_ROOT"] == str(inherited), "the caller's environment is restored"
+
+
 def test_check_copy_includes_repository_scripts_invoked_by_a_notebook(product: Path, tmp_path: Path,
                                                                        monkeypatch: pytest.MonkeyPatch) -> None:
     script = product / "scripts" / "reconcile_frontier_summary_with_traces.py"
