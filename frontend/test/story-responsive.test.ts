@@ -25,7 +25,7 @@ after(async () => {
   await server?.close();
 });
 
-test('the seven-column story comparison gets a legible full-width panel on tablet widths', async () => {
+test('the story comparison table stays legible beside the scene on tablet widths', async () => {
   for (const width of [900, 820, 768]) {
     await page.setViewportSize({ width, height: 1024 });
     const panel = page.locator('.caos-story-panel');
@@ -34,15 +34,27 @@ test('the seven-column story comparison gets a legible full-width panel on table
       const evidence = document.querySelector('.caos-story-panel');
       return {
         columns: getComputedStyle(grid!).gridTemplateColumns.match(/\d+(?:\.\d+)?px/g)?.length ?? 0,
-        layoutWidth: grid!.getBoundingClientRect().width,
         panelWidth: evidence!.getBoundingClientRect().width,
+        tableDisplay: getComputedStyle(evidence!.querySelector('.pf-story-table')!).display,
+        rowDisplay: getComputedStyle(evidence!.querySelector('.pf-story-table tbody tr')!).display,
+        chartPointerReachable: (() => {
+          const chart = document.querySelector('.pf-chart');
+          if (!chart) return false;
+          const box = chart.getBoundingClientRect();
+          const element = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+          return element === chart || chart.contains(element);
+        })(),
       };
     });
-    assert.equal(dimensions.columns, 1, `${width}px must stack the story evidence panel`);
-    assert.ok(dimensions.panelWidth >= dimensions.layoutWidth * 0.95,
-      `${width}px evidence panel is only ${Math.round(dimensions.panelWidth)}px wide`);
+    assert.equal(dimensions.columns, 2, `${width}px keeps the scene in the shell-owned viewport`);
+    assert.ok(dimensions.panelWidth >= 240, `${width}px evidence panel is too narrow`);
+    assert.equal(dimensions.tableDisplay, 'block', `${width}px table converts to its responsive row layout`);
+    assert.equal(dimensions.rowDisplay, 'grid', `${width}px schedules display as readable cards`);
+    assert.equal(dimensions.chartPointerReachable, true, `${width}px chart remains reachable beside the panel`);
     assert.ok(await panel.locator('.pf-story-table tbody tr').count() >= 5,
       `${width}px must retain the complete schedule comparison`);
+    assert.ok(await panel.locator('.pf-story-table td[data-label="Matching bound"]').count() >= 5,
+      `${width}px cards must label the bound values`);
   }
   await page.setViewportSize({ width: 901, height: 1024 });
   const desktopColumns = await page.locator('.caos-story-layout').evaluate((node) =>

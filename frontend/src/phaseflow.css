@@ -122,19 +122,26 @@
 .pf-story-table th, .pf-story-table td { padding: 0.5rem; border-bottom: 1px solid rgba(120, 130, 140, 0.45); text-align: start; }
 .pf-story-entry { display: inline-flex; min-height: 40px; align-items: center; font-weight: 650; }
 
-/* The comparison panel contains a seven-column evidence table. Keep it beside the 3D stage
- * only when it has enough width to remain legible; tablet widths stack the panel below it. */
+/* Keep the Story scene in its shell-owned viewport so its linked chart remains pointer-reachable.
+ * On tablets, turn the four-column comparison table into labeled rows inside the narrow panel. */
 @media (max-width: 900px) {
-  .app-shell.immersive { height: auto; min-height: 100dvh; overflow: visible; }
-  .app-shell.immersive > .page { display: block; overflow: visible; }
-  .app-shell.immersive > .page > .caos-story { height: auto; min-height: 100%; }
-  .caos-story { height: auto; min-height: 100%; }
-  .caos-story-layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(max(46dvh, var(--caos-story-stage-minimum, 300px)), auto) auto;
+  .pf-story-table { display: block; width: 100%; font-size: .8rem; }
+  .pf-story-table thead {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
   }
-  .caos-story-panel { max-height: 30dvh; }
-  .caos-story-stage { min-height: max(300px, var(--caos-story-stage-minimum, 300px)); }
+  .pf-story-table tbody { display: grid; gap: .45rem; }
+  .pf-story-table tr {
+    display: grid; gap: .1rem; padding: .3rem .4rem;
+    border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+  }
+  .pf-story-table th, .pf-story-table td {
+    display: grid; grid-template-columns: minmax(5.5rem, .8fr) minmax(0, 1fr);
+    gap: .4rem; padding: .16rem .1rem; border: 0; overflow-wrap: anywhere;
+  }
+  .pf-story-table td::before {
+    content: attr(data-label); color: var(--color-fg-subtle); font-size: .68rem; font-weight: 600;
+  }
 }
 
 
