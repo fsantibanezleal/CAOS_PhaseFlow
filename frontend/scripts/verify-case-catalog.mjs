@@ -32,8 +32,10 @@ try {
         const page = await context.newPage();
         const errors = [];
         page.on('pageerror', (error) => errors.push(String(error)));
-        await page.goto(new URL('', base.endsWith('/') ? base : `${base}/`).toString(),
-          { waitUntil: 'commit', timeout: 60000 });
+        const home = new URL('', base.endsWith('/') ? base : `${base}/`);
+        const introductionPath = new URL('introduction', home).pathname.replace(/\/$/, '');
+        await page.goto(home.toString(), { waitUntil: 'commit', timeout: 60000 });
+        await page.waitForURL((url) => url.pathname.replace(/\/$/, '') === introductionPath, { timeout: 30000 });
         await page.getByTestId('case-catalog-grid').waitFor({ state: 'visible', timeout: 30000 });
         assert.equal(await page.locator('html').getAttribute('lang'), locale, `${locale}: shell locale is set before rendering`);
         assert.equal(await page.locator('#pf-case-catalog-title').innerText(),
