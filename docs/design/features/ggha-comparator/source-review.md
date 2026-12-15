@@ -1,0 +1,80 @@
+# Published scheduling methods: source review and compatibility
+
+**Status:** research only. No GGHA implementation, training, new split, or evaluation is authorized by this note. The existing PhaseFlow schedules, method results, and release state are unchanged.
+
+**Tracking:** [CAOS_PhaseFlow #76](https://github.com/fsantibanezleal/CAOS_PhaseFlow/issues/76)
+
+**Review date:** 2026-12-15
+
+## Question
+
+Can the 2026 Greedy Genetic Hybrid Heuristic (GGHA) be reproduced as a published-method comparator for PhaseFlow, and which other recent large-neighborhood evidence is close enough to affect the next product-method plan?
+
+The primary GGHA source is Sholqamy and Elwageeh (2026), [“A Greedy Genetic Hybrid Heuristic for Solving the Open-pit Production Scheduling Problem”](https://doi.org/10.1007/s42461-025-01445-4). The source article is CC BY 4.0. Its supporting MATLAB deposit, [Zenodo 17153215](https://doi.org/10.5281/zenodo.17153215), is CC BY-NC-ND 4.0 and explicitly prohibits commercial use and redistribution of modified versions. PhaseFlow is MIT-licensed. Therefore the deposited MATLAB files must not be copied, ported, or modified into this repository. A clean-room implementation may be considered from the paper's published description only, subject to review of applicable licensing and the required plan validation.
+
+## Published GGHA method
+
+The source fixes an ultimate pit and represents each whole block by one integer extraction period. The objective maximizes the discounted block value. Constraints enforce predecessor timing and per-period mining and processing tonnage. The compact period-index representation uses one decision per block, instead of a binary block-by-period array, and makes each block occur once by construction. This is a complete-extraction formulation; it does not model partial extraction of blocks.
+
+The method's implementation described in the article consists of:
+
+1. Build an initial population using a value-ranked greedy procedure. It selects high-economic-value blocks, adds their predecessors, attempts to assign them to the first period, and applies feasibility repairs.
+2. Select parents in proportion to normalized solution fitness.
+3. Apply multi-point crossover, using approximately one crossover point per ten block decisions, and mutation with probability 0.05 per block.
+4. Repair precedence first, then processing-capacity violations, then mining-capacity violations. Capacity repairs move excess blocks between periods while checking precedence.
+5. Retain improved offspring through elitism and terminate after 1,000 stalled iterations.
+
+The article reports eight MineLib instances with about 1,000–110,000 pit blocks, dataset economics, a common 5% discount rate, and a 1–5 predecessor pattern. Heuristic outcomes use 10–30 repeated runs per instance. For the six long-life instances, it reports a statistically significant NPV improvement against its earlier GA comparator (paired Wilcoxon `V=21`, `p=0.03125`) and no statistically significant runtime reduction (`V=15`, `p=0.4375`). It reports little difference on the short-life Newman1 and P4HD cases. It also reports GGHA about 13.1% slower than the GA on Zuck-large, where its greedy population construction struggles with scattered high-value units. The article says GGHA was slower than MiningMath; those MiningMath results are not an accessible, reproducible open-source comparator here.
+
+These are source-reported results under the article's model, parameterization, software and hardware. They are not PhaseFlow measurements and do not establish that GGHA beats PhaseFlow's current methods.
+
+## Compatibility with PhaseFlow
+
+| Dimension | GGHA source contract | PhaseFlow contract | Consequence |
+|---|---|---|---|
+| Pit | A fixed ultimate pit is supplied | Fixed admissible-pit set is part of each CPIT instance | Potentially compatible after exact set and predecessor checks |
+| Block decision | Each block receives exactly one period | A schedule can be incomplete when capacity and horizon prevent full extraction | GGHA's complete-by-construction search is not directly comparable if it silently forces blocks that PhaseFlow leaves unscheduled; preserve incomplete outcomes explicitly |
+| Precedence | Paper uses a 1–5 predecessor pattern | Cases use their recorded precedence graphs and geometric controls | The paper's pattern cannot be substituted for the PhaseFlow graph; compare on identical edge sets or report a separate source-protocol reproduction |
+| Economics | MineLib block values, 5% discount | Per-case manifest defines cash values, horizon and discount rate; Newman1 uses its published 8% scenario | Discount rate and all cash-flow inputs must be held identical within a paired PhaseFlow comparison |
+| Capacity | Mining and processing limits per period | Per-period mining and processing limits | Semantically aligned if units, ore eligibility and inequality conventions match exactly |
+| Scale | Source cases span roughly 1k–110k blocks | Current 13-case catalog contains published, declared-real and synthetic cases; synthetic deposits provide controllable scale | Published instances can anchor reproduction where source-compatible; generated large cases are needed to assess scaling beyond current small fixtures |
+| Objective | Discounted NPV of whole-block extraction | Discounted NPV independently recomputed from product contracts | Use the product's independent validator and NPV calculation for all emitted candidates |
+| Geometry | Simplified one-dimensional coordinate arrays and fixed 1–5 pattern | Full case graph, with no redistribution of licensed MineLib block geometry | Do not claim geometric equivalence where only aggregate licensed results are available |
+
+An exact source-protocol reproduction and a product-contract comparison answer different questions. In the former, retain the paper's 5% discount, its 1–5 pattern, the source case economics and its declared algorithm settings. In the latter, every method must receive the same PhaseFlow graph, economic values, horizon, capacities, time budget and seed. Do not blend the two protocols or tune one method against the test results.
+
+## Recent large-neighborhood evidence
+
+Blom, Pearce and Côté's 2026 [Long-Term Open-Pit Mine Planning with Large Neighborhood Search](https://doi.org/10.1287/inte.2024.0152) is a primary, peer-reviewed industrial paper with a public [arXiv preprint](https://arxiv.org/abs/2403.18213). It seeds search with a sliding-window solution, then repeatedly solves restricted MIPs over path-shaped neighborhoods selected around blocks; it parallelizes neighborhood solves. Its two Rio Tinto cases contain 3.4 million and 6.6 million variables respectively.
+
+This is relevant to scheduling at scale, but its model includes multiple destinations, material parcels, blending, stockpiles, fractional block progress, pit-opening capital decisions, and, in one case, minimum production constraints. Its company instances and implementation are not available as a directly reproducible PhaseFlow benchmark in the source reviewed here. The paper therefore informs neighborhood-design alternatives; it is not an interchangeable baseline for PhaseFlow's fixed-destination, whole-block CPIT formulation. The earlier product method screen must include this paper when assessing current methods, while labeling it as a richer-contract method.
+
+Prior-art implications for a PhaseFlow-owned method are strict: a path-based restricted-MIP neighborhood by itself is already published, as are adaptive destroy/repair and time-aggregation methods. A product method cannot claim novelty for renaming or combining those pieces. Any proposed mechanism must specify a concrete difference, cite the closest prior mechanisms, and define a falsifying matched experiment before implementation.
+
+## Implementation alternatives and measured requirements
+
+No backend choice is made in this research note. If a clean-room GGHA comparator is approved, assess these options against the implementation's actual workload:
+
+| Component | Candidate | Alternatives and evidence required |
+|---|---|---|
+| Period assignment representation | Compact integer period vector; population stored in a numeric array | Binary block-by-period encoding grows with horizon. Measure memory and operator costs at representative 1k, 10k, 100k-block scales rather than infer speed from array shape alone. |
+| Genetic population operations | Python/NumPy vectorized selection, crossover and mutation, with deterministic per-run RNG | Pure Python loops, Numba and native bindings remain alternatives. Profile end-to-end costs first; constraint repair and graph traversals may dominate vectorized genome operations. |
+| Constraint repair | Explicit precedence-safe and resource-safe product implementation, with independent validator | Existing OreBlocks operations may be reusable only where their exact semantics match the source repair. Reusing a different heuristic under the GGHA name would invalidate the comparator. |
+| Restricted exact repair, if explored for an own method | Existing sparse MILP stack and pinned HiGHS/CBC interfaces | A solver's compiled core does not remove Python model-construction and transfer costs. Record solver threads, timeouts, model-build time, memory and complete end-to-end budgets. |
+| Deployment | Offline pipeline and deterministic static replay | The GA belongs in the precompute lane; no browser model download or request-time optimization is implied. |
+| Hardware | CPU baseline first | GPU, Rust, C++ and browser/WASM are not selected without representative measurements showing a total-cost benefit after transfers, build/distribution constraints, and repair work are included. |
+
+For any later acceptance study, report genome population size and memory, generations and stall count, repair passes, edge traversals, complete/partial/invalid schedules, validation and export time, wall-clock time, peak resident memory and hardware. These are requirements for a plan, not measurements or authorization to run experiments.
+
+## Decision and next evidence
+
+1. GGHA is a plausible published comparator, not a PhaseFlow-owned method. Its source code is not reusable in this product; only a reviewed clean-room implementation from the article may be considered.
+2. The 2026 path-based LNS paper is a key related method, but its richer model and inaccessible industrial data prevent direct result comparison. It narrows the novelty space for any PhaseFlow LNS proposal.
+3. Before implementation, the owner-reviewed plan must resolve exact data mapping, complete-versus-partial schedule semantics, the correct strongest comparator, fresh disjoint evaluation data, a single matched resource envelope, and predeclared success/falsification criteria. The consumed 500-case frontier test and prior product-case results remain closed to new selection or confirmatory analysis.
+4. This note does not select a new method, claim superiority or novelty, change the SDD, authorize a split, open test outcomes, train a model, run a benchmark, or change release readiness.
+
+## References
+
+- Sholqamy, M., and Elwageeh, M. (2026). “A Greedy Genetic Hybrid Heuristic for Solving the Open-pit Production Scheduling Problem.” *Mining, Metallurgy & Exploration*, 43, 829–845. [Article](https://doi.org/10.1007/s42461-025-01445-4). [Restricted code deposit](https://doi.org/10.5281/zenodo.17153215).
+- Blom, M., Pearce, A. R., and Côté, P. (2026). “Long-Term Open-Pit Mine Planning with Large Neighborhood Search.” *INFORMS Journal on Applied Analytics*, 56(2), 115–132. [Published article](https://doi.org/10.1287/inte.2024.0152). [Public preprint, version 3](https://arxiv.org/abs/2403.18213).
+- Nancel-Penard, P., Morales, N., and Cornillier, F. (2022). “A recursive time aggregation-disaggregation heuristic for the multidimensional and multiperiod precedence-constrained knapsack problem: An application to the open-pit mine block sequencing problem.” *European Journal of Operational Research*, 303(3), 1088–1099. [Article](https://doi.org/10.1016/j.ejor.2022.04.005).
