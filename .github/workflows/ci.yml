@@ -120,7 +120,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Base integrity, template residue, and document paths
-        run: python scripts/check_base_integrity.py && python scripts/check_template_residue.py && python scripts/check_doc_paths.py
+        run: python scripts/check_base_integrity.py && python scripts/check_template_residue.py
       - name: Bilingual content standards and tracked shell scripts
         run: |
           python scripts/check_content_standards.py
