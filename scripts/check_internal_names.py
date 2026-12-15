@@ -121,8 +121,8 @@ def data_keys(root: Path) -> frozenset[str]:
     return frozenset(out)
 
 
-def ladder_ids(root: Path) -> set[str]:
-    """The ids of the SDD's ``## Method ladder``, by the content-bar check's inventory parse (the same reader, the same rows)."""
+def method_ids(root: Path) -> set[str]:
+    """The ids of the SDD method table, read by the notebook content-bar inventory parser."""
     sdd = root / "docs" / "design" / "SDD.md"
     if not sdd.is_file():
         return set()
@@ -130,8 +130,8 @@ def ladder_ids(root: Path) -> set[str]:
     depth = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = depth
     spec.loader.exec_module(depth)
-    # a malformed or absent ladder is check_sdd.py's finding; here the ids it does hold are what a reader must not see
-    return {i for i in depth.inventory_table(sdd, "method ladder", "tier", [], root) if i.strip()}
+    # A malformed or absent table is check_sdd.py's finding; any ids present are still forbidden in reader-facing text.
+    return {i for i in depth.inventory_table(sdd, "scheduling methods and validation", "role", [], root) if i.strip()}
 
 
 def ladder_pattern(ids: set[str]) -> re.Pattern[str] | None:
@@ -395,7 +395,7 @@ def app_findings(root: Path) -> list[str]:
 
 def findings_of(root: Path) -> list[str]:
     global LADDER, DATA_KEYS
-    LADDER = ladder_pattern(ladder_ids(root))
+    LADDER = ladder_pattern(method_ids(root))
     DATA_KEYS = data_keys(root)
     out: list[str] = []
     nb = root / "notebooks"

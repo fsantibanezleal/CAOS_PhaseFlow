@@ -13,10 +13,10 @@ import pytest
 from planting import guard, make_tree
 
 NAMES_INPUTS = ("scripts/check_internal_names.py", "scripts/check_notebook_depth.py", "scripts/check_notebooks.py")
-SDD = ("# SDD\n\n## Method ladder\n\n| id | tier | method | acceptance criterion | gate |\n|---|---|---|---|---|\n"
-       "| M-1 | classical | A method | It converges | `tests/test_a.py` |\n"
-       "| B-lin | sota | Another method | It agrees | `tests/test_b.py` |\n"
-       "| M0 | beyond | A third method | It holds | `tests/test_c.py` |\n")
+SDD = ("# SDD\n\n## Scheduling methods and validation\n\n| id | role | method | acceptance criterion | gate |\n|---|---|---|---|---|\n"
+       "| M-1 | constructive baseline | A method | It converges | `tests/test_a.py` |\n"
+       "| B-lin | published method | Another method | It agrees | `tests/test_b.py` |\n"
+       "| M0 | proposed method | A third method | It holds | `tests/test_c.py` |\n")
 NB = "notebooks/en/01-topic/01-lesson.ipynb"
 PAGE = "frontend/src/pages/Page.tsx"
 FIG = "manuscripts/report/figures/fig1.py"

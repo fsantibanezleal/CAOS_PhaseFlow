@@ -121,19 +121,19 @@ Design budgets, to be measured and enforced before release; no stage has yet bee
 
 Offline: native solver and independent lifting with full matrix, validation and checksummed export. Replay: committed artifact documents read by the browser. Live: disabled until native browser packaging, matched-result parity, resource and latency measurements pass; replay parameter selections must never be labeled as a newly solved scenario. No server lane is planned.
 
-## Method ladder
+## Scheduling methods and validation
 
 Each promised method is a real executable vertical, not a citation. The final set and compatible cells are fixed in the machine-readable matrix before implementation.
 
-| id | tier | method | acceptance criterion | gate |
+| id | role | method | acceptance criterion | gate |
 |---|---|---|---|---|
-| M-1 | classical | Explicitly lifted soft QP solved with pinned OSQP | Same canonical objective, recovered slack and objective agree with an independent high-accuracy oracle within the per-case tolerance; hard rows remain within tolerance. | Contract, oracle, and per-case tests |
-| M-2 | sota | Authors' generalized slack projection OSQP implementation | Reproduce supported quadratic, L1, elastic-net and selected grouped cases at the exact source pin; objective, slack, and residual reports validated against lifting. | Provenance/source-pin and method-case matrix gate |
-| M-3 | sota | DAQP side-specific weights | Lower/upper linear/quadratic semantics map exactly; only compatible convex cases are compared, and unsupported cases are marked incompatible with reason. | Adapter parity and case compatibility gate |
-| M-4 | sota | FlexQP exact L1 feasibility restoration | Reconstruct from the paper only if its algorithm, assumptions and test oracle are independently reviewed; report as restoration, not a substitute for arbitrary fixed penalty objectives. | Mathematical implementation review and oracle gate |
-| M-6 | sota | ElastiQP 0.2.0 dual active set | Pure L1 positive-definite side costs and hard equalities match independent lifting; hard inequalities and quadratic costs are refused. | Published adapter parity and original dual recovery tests |
-| BS-1 | beyond | AAGSP side-specific generalized projection | Mathematical review passes; independent lifted oracle agrees on all supported cases; preregistered practitioner outcome improves on compatible matched cases without hard-constraint or accuracy regression. | Proof, novelty, adversarial tests, and held-out benchmark gates |
-| BS-2 | beyond | Directional disjoint group-peak update preserving original interval rows | Fixed positive diagonal metric, alpha in(0,2), convex closed monotone scalar price, positive directional scales, nonempty soft box and an attained saddle point; original-space checks pass. Registered144-instance paired10% criterion is false; no novelty or timing superiority established. | `tests/coupled/test_coupled_correctness.py`, `tests/coupled/test_coupled_export.py`, `tests/test_coupled_lessons.py` |
+| M-1 | constructive baseline | Explicitly lifted soft QP solved with pinned OSQP | Same canonical objective, recovered slack and objective agree with an independent high-accuracy oracle within the per-case tolerance; hard rows remain within tolerance. | Contract, oracle, and per-case tests |
+| M-2 | published method | Authors' generalized slack projection OSQP implementation | Reproduce supported quadratic, L1, elastic-net and selected grouped cases at the exact source pin; objective, slack, and residual reports validated against lifting. | Provenance/source-pin and method-case matrix gate |
+| M-3 | published method | DAQP side-specific weights | Lower/upper linear/quadratic semantics map exactly; only compatible convex cases are compared, and unsupported cases are marked incompatible with reason. | Adapter parity and case compatibility gate |
+| M-4 | published method | FlexQP exact L1 feasibility restoration | Reconstruct from the paper only if its algorithm, assumptions and test oracle are independently reviewed; report as restoration, not a substitute for arbitrary fixed penalty objectives. | Mathematical implementation review and oracle gate |
+| M-6 | published method | ElastiQP 0.2.0 dual active set | Pure L1 positive-definite side costs and hard equalities match independent lifting; hard inequalities and quadratic costs are refused. | Published adapter parity and original dual recovery tests |
+| BS-1 | proposed method | AAGSP side-specific generalized projection | Mathematical review passes; independent lifted oracle agrees on all supported cases; preregistered practitioner outcome improves on compatible matched cases without hard-constraint or accuracy regression. | Proof, novelty, adversarial tests, and held-out benchmark gates |
+| BS-2 | proposed method | Directional disjoint group-peak update preserving original interval rows | Fixed positive diagonal metric, alpha in(0,2), convex closed monotone scalar price, positive directional scales, nonempty soft box and an attained saddle point; original-space checks pass. Registered144-instance paired10% criterion is false; no novelty or timing superiority established. | `tests/coupled/test_coupled_correctness.py`, `tests/coupled/test_coupled_export.py`, `tests/test_coupled_lessons.py` |
 
 Deep FlexQP remains a conditional unavailable comparator because trained code/weights/data were unavailable. Its former M-5 row is excluded from the executable ladder, rather than fabricating a learned-policy result. The fixed FlexQP reconstruction does not claim trained-policy reproduction.
 
@@ -257,7 +257,7 @@ Detailed EARS requirements and validation rows are created in the product repo f
 
 No requirement is accepted solely because it renders, builds, or returns HTTP 200. No full release is claimed until all method and case gates pass; no superiority claim until the held-out acceptance criterion passes.
 
-## Beyond the state of the art
+## Proposed methods and evidence
 
 BS-1: AAGSP tests the hypothesis that a side-specific separable elastic penalty update can preserve OSQP's original KKT dimensions while improving setup/solve work against matched explicit lifting in a practitioner-relevant regime. The completed held-out comparison did not establish the registered timing improvement; BS-1 remains an unaccepted research hypothesis. The native implementation must include projection, objective, dual conjugate, scaling and recession behavior. An independent explicit-lift oracle, hard-row residual checks and paired measurements refute or support it. It cannot be described as novel or superior before the evidence and prior-art review justify that claim.
 

@@ -162,7 +162,7 @@ def contained(path: Path, root: Path) -> bool:
 
 def inventories(root: Path, findings: list[str]) -> dict[str, set[str]]:
     wanted = {
-        "methods": inventory_table(root / "docs/design/SDD.md", "method ladder", "tier", findings, root),
+        "methods": inventory_table(root / "docs/design/SDD.md", "scheduling methods and validation", "role", findings, root),
         "contracts": inventory_table(root / "docs/contracts/catalog.md", None, "version", findings, root),
         "stages": set(), "packages": set(),
     }

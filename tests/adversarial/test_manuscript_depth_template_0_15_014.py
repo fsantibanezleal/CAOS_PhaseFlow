@@ -68,7 +68,9 @@ def report_tex(title: str = REPORT_TITLE, abstract: str | None = prose(250)) -> 
             + "".join(f"\\subsection{{The {c} document}}\\label{{sec:data-{c}}}\n{prose(200)}" for c in ("trace", "case-index"))),
         sec("System architecture", prose(900)),
         sec("Methods", prose(300)
-            + "".join(f"\\subsection{{Solver {i}}}\\label{{sec:m{i}}}\n{prose(700)}{eqs(2, f'm{i}')}" for i in (1, 2))
+            + "".join(f"\\subsection{{{name}}}\\label{{sec:{label}}}\n{prose(700)}{eqs(2, label)}"
+                      for name, label in (("Forward Euler", "m1"), ("RK45", "m2"),
+                                          ("Error-controlled schedule policy", "bs1")))
             + algos),
         sec("Experimental protocol", prose(900)),
         sec("Results", prose(500) + floats("fig", 10, "r") + floats("tab", 8, "r")),
@@ -101,13 +103,14 @@ def paper_tex(title: str = PAPER_TITLE, *, ablation: bool = True, uncertainty: b
     ], 25, abstract)
 
 
-SDD = ("# SDD\n\n## Method ladder\n\n| id | tier | method | acceptance criterion | gate |\n|---|---|---|---|---|\n"
-       "| M-1 | classical | Forward Euler | x | y |\n| M-2 | sota | RK45 | x | y |\n\n"
-       "## Beyond the state of the art\n\n- BS-1: an error-controlled step policy.\n\n## Next\n")
+SDD = ("# SDD\n\n## Scheduling methods and validation\n\n| id | role | method | acceptance criterion | gate |\n|---|---|---|---|---|\n"
+       "| M-1 | constructive baseline | Forward Euler | x | y |\n| M-2 | published method | RK45 | x | y |\n"
+       "| BS-1 | proposed method | An error-controlled step policy | x | y |\n\n"
+       "## Proposed methods and evidence\n\n- BS-1: an error-controlled step policy.\n\n## Next\n")
 CATALOG = ("# Catalog\n\n| id | version | owner |\n|---|---|---|\n| trace | 1.0.0 | a |\n| case-index | 2.0.0 | b |\n\n"
            "## History\n\n| id | version |\n|---|---|\n| other | 1.0.0 |\n")
 REPORT_COV = {"kind": "technical-report", "title_support": ["tab:r0", "fig:r1"],
-              "methods": {"M-1": "sec:m1", "M-2": "sec:m2"},
+              "methods": {"M-1": "sec:m1", "M-2": "sec:m2", "BS-1": "sec:bs1"},
               "contracts": {"trace": "sec:data-trace", "case-index": "sec:data-case-index"}}
 PAPER_COV = {"kind": "manuscript", "title_support": ["tab:p0"], "claims": {"BS-1": "sec:proposed"}}
 
@@ -301,9 +304,9 @@ def test_adversarial_ladder_ids_without_a_hyphen_are_still_checked(tmp_path):
     sdd = SDD.replace("| M-1 |", "| M1 |").replace("| M-2 |", "| B-lin |")
     f = depth.check(product(tmp_path, sdd=sdd, report_cov={**REPORT_COV, "methods": {"M1": "sec:m1"}}))
     assert has(f, "methods does not map B-lin"), f
-    assert depth.sdd_ids(product(tmp_path / "b", sdd=sdd))[0] == ["M1", "B-lin"]
+    assert depth.sdd_ids(product(tmp_path / "b", sdd=sdd))[0] == ["M1", "B-lin", "BS-1"]
 
 
 def test_ladder_coverage_stops_at_the_end_of_its_table(tmp_path):
     sdd = SDD + "\n| Classification | Method |\n|---|---|\n| Classical | Bond |\n| Statistical | Sobol |\n"
-    assert depth.sdd_ids(product(tmp_path, sdd=sdd))[0] == ["M-1", "M-2"]
+    assert depth.sdd_ids(product(tmp_path, sdd=sdd))[0] == ["M-1", "M-2", "BS-1"]
