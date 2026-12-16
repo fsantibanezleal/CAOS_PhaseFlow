@@ -3,6 +3,12 @@
 All notable changes to PhaseFlow. Format: Keep a Changelog, newest on top.
 Versions are `X.XX.XXX` (major.minor.patch, zero-padded); the manifests carry the semver form.
 
+## [Unreleased]
+
+- Keep the current version and baked artifacts stable while template, UI and evidence work accumulates on develop; require a dated version entry when preparing a release.
+- Reuse up to 128 fresh-source Python syntax trees in the SDD gate and admit live named JavaScript/JSX tests with adversarial parsing controls; the SDD mapping records the new contract-normalizer guarantees.
+- Allow a dated release entry below `[Unreleased]` on develop while refusing an unreleased changelog on main or an explicit release check.
+
 ## [0.12.000] - Unreleased
 
 - Adopt the template 0.15.018 bounded contract normalizer and its actual-producer/compiler controls; keep the canonical PhaseFlow contract sources unchanged and require generated browser types to remain byte-current.

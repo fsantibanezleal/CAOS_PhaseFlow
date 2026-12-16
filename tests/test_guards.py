@@ -318,6 +318,24 @@ def test_version_guard_reads_code_not_history(tmp_path):
     assert "a.py" not in bad.stdout and "a.ts" not in bad.stdout
 
 
+def test_version_guard_allows_unreleased_work_only_between_releases(tmp_path, monkeypatch):
+    """The product version and baked documents stay fixed while work accumulates on develop."""
+    monkeypatch.delenv("GITHUB_REF", raising=False)
+    root = _version_tree(tmp_path)
+    _put(root, "CHANGELOG.md", "# Changelog\n\n## [Unreleased]\n\n- work\n\n## [0.03.000] - 2026-10-07\n")
+    dev = _run("check_version_coherence.py", str(root))
+    assert dev.returncode == 0, dev.stdout
+    explicit_release = _run("check_version_coherence.py", str(root), "--release")
+    assert explicit_release.returncode == 1 and "Unreleased on a release" in explicit_release.stdout
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
+    main_release = _run("check_version_coherence.py", str(root))
+    assert main_release.returncode == 1 and "Unreleased on a release" in main_release.stdout
+    monkeypatch.delenv("GITHUB_REF")
+    _put(root, "CHANGELOG.md", "# Changelog\n\n## [Unreleased]\n\n## [0.02.000] - 2026-10-01\n")
+    wrong = _run("check_version_coherence.py", str(root))
+    assert wrong.returncode == 1 and "release entry is 0.02.000, not 0.03.000" in wrong.stdout
+
+
 def _web_tree(tmp: Path, pin: str, app_css: str) -> Path:
     root = tmp / "repo"
     shell = "frontend/node_modules/@fasl-work/caos-app-shell"
