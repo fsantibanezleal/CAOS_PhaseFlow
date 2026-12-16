@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { Callout, Scene3DFrame, SceneCallouts, StoryFrame, type StoryStep } from '@fasl-work/caos-app-shell';
+import { Callout, Scene3DFrame, SceneCallouts, StoryFrame, useShellLang, type StoryStep } from '@fasl-work/caos-app-shell';
 import { dec, fmtInt, fmtMoney, fmtTonnes, fmtTonnesParts, resourceLabel } from '../lib/artifacts.ts';
 import { stageLabel, useCase } from '../lib/useCase.ts';
 import { ProductionChart } from '../viz/Charts.tsx';
@@ -48,44 +48,96 @@ function PhaseFlowStoryStage({ items, className, children, overlay, onBand }: {
   onBand: (band: number) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
+  const lang = useShellLang();
   const calloutContentKey = storyCalloutContentKey(items);
   const [band, setBand] = useState(0);
-  const [height, setHeight] = useState(0);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [cardLayoutReady, setCardLayoutReady] = useState(true);
   const [settledCalloutKey, setSettledCalloutKey] = useState('');
   const settleTimer = useRef<number | null>(null);
+  const cardSettleTimer = useRef<number | null>(null);
+  const observedCardSizes = useRef(new Map<string, { width: number; height: number }>());
+  const width = Math.round(size.width * 2) / 2;
+  const height = Math.round(size.height * 2) / 2;
+  const layoutKey = JSON.stringify([calloutContentKey, lang, width, height]);
   useLayoutEffect(() => {
     const element = host.current;
     if (!element) return undefined;
-    const measure = () => setHeight(element.clientHeight);
+    const measure = (entry?: ResizeObserverEntry) => {
+      const next = { width: entry?.contentRect.width ?? element.clientWidth, height: entry?.contentRect.height ?? element.clientHeight };
+      setSize((previous) => Math.abs(previous.width - next.width) < 0.5 && Math.abs(previous.height - next.height) < 0.5
+        ? previous : next);
+    };
     measure();
     if (typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
+    const hostObserver = new ResizeObserver(([entry]) => measure(entry));
+    hostObserver.observe(element);
+
+    // SceneCallouts can briefly place replacement cards using stale heights while its own
+    // ResizeObserver catches up. Watch intrinsic card changes and mask the product layer until
+    // the shell's next layout has had time to settle. Do not remount for card changes: the shell
+    // must keep its size observer alive while it measures replacement boxes.
+    const cardObserver = new ResizeObserver((entries) => {
+      let changed = false;
+      for (const entry of entries) {
+        const id = (entry.target as HTMLElement).dataset.caosCallout;
+        if (!id) continue;
+        const box = entry.borderBoxSize?.[0];
+        const next = { width: box?.inlineSize ?? entry.target.clientWidth, height: box?.blockSize ?? entry.target.clientHeight };
+        const previous = observedCardSizes.current.get(id);
+        if (previous && (Math.abs(previous.width - next.width) >= 0.5 || Math.abs(previous.height - next.height) >= 0.5)) changed = true;
+        observedCardSizes.current.set(id, next);
+      }
+      if (changed) {
+        setCardLayoutReady(false);
+        if (cardSettleTimer.current !== null) window.clearTimeout(cardSettleTimer.current);
+        cardSettleTimer.current = window.setTimeout(() => setCardLayoutReady(true), 100);
+      }
+    });
+    const observeCards = () => element.querySelectorAll<HTMLElement>('[data-caos-callout]').forEach((card) => cardObserver.observe(card));
+    observeCards();
+    const childObserver = new MutationObserver(observeCards);
+    childObserver.observe(element, { childList: true, subtree: true });
+    return () => {
+      hostObserver.disconnect();
+      cardObserver.disconnect();
+      childObserver.disconnect();
+      if (cardSettleTimer.current !== null) window.clearTimeout(cardSettleTimer.current);
+    };
   }, []);
   useEffect(() => {
     setSettledCalloutKey('');
+    setCardLayoutReady(false);
     return () => {
       if (settleTimer.current !== null) window.clearTimeout(settleTimer.current);
       settleTimer.current = null;
+      if (cardSettleTimer.current !== null) window.clearTimeout(cardSettleTimer.current);
+      cardSettleTimer.current = null;
     };
-  }, [calloutContentKey]);
+  }, [layoutKey]);
   const placed = useMemo(() => items.map((item) => ({
     ...item,
     anchor: anchorInDrawing(item.anchor, band, height),
   })), [items, band, height]);
-  // Step changes keep the portal mounted. Remount the shell callout measurer when the
-  // displayed content changes so its row layout cannot reuse the previous step's card sizes.
-  const calloutLayoutReady = settledCalloutKey === calloutContentKey;
+  // Step, locale, stage-size, and intrinsic card-size changes invalidate measured geometry.
+  // Keep the overlay hidden until the shell reports a measured layout and it remains stable.
+  const calloutLayoutReady = settledCalloutKey === layoutKey && cardLayoutReady;
   return <div ref={host} className={className} data-state={calloutLayoutReady ? 'ready' : 'loading'}>
     <div className={`pf-story-callout-settle${calloutLayoutReady ? ' is-ready' : ''}`}>
-      <SceneCallouts key={calloutContentKey} items={placed} placement="header" onLayout={({ bandHeight }) => {
+      <SceneCallouts key={layoutKey} items={placed} placement="header" onLayout={({ bandHeight }) => {
         setBand((previous) => previous === bandHeight ? previous : bandHeight);
         onBand(bandHeight);
         setSettledCalloutKey('');
         if (settleTimer.current !== null) window.clearTimeout(settleTimer.current);
-        const key = calloutContentKey;
-        settleTimer.current = window.setTimeout(() => setSettledCalloutKey(key), 32);
+        const key = layoutKey;
+        settleTimer.current = window.setTimeout(() => {
+          setSettledCalloutKey(key);
+        }, 100);
+        // A shell layout can settle before a font or intrinsic card resize arrives. Keep the
+        // card gate on its own trailing-edge timer so a later size change gets a fresh window.
+        setCardLayoutReady(false);
+        if (cardSettleTimer.current !== null) window.clearTimeout(cardSettleTimer.current);
+        cardSettleTimer.current = window.setTimeout(() => setCardLayoutReady(true), 100);
       }} />
     </div>
     {overlay?.(band, height)}
