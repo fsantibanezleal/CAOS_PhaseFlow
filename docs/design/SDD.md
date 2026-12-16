@@ -174,7 +174,28 @@ already deployed in 0.07.002; the gate protects it.
 | BS-1 | proposed method | Expected-time ensemble policy: five seed-disjoint learned predictors rank blocks, then precedence-safe TopoSort constructs the schedule | On deposit-disjoint holdouts, compare feasibility and discounted NPV with M-1 through M-3 and exact ExTS; report transfer failures and per-case results | adversarial feature/training tests; ONNX and browser parity; level-4 bilingual learned-planning notebook; rebaked manifests |
 | BS-2 | proposed method | State-conditioned frontier policy: a graph-conditioned actor selects only currently eligible, resource-feasible blocks from the partial schedule state | Independently validate every output; report completeness/coverage, NPV, comparable certified gap, runtime, memory and every failure on frozen seed/family-disjoint tests and all declared cases | `docs/design/features/learned-frontier/`; adversarial action-mask and leakage tests; independent schedule validator; two bilingual notebook pairs; full 0.12.000 bake |
 
+## Method ladder
+
+This inventory is the stable crosswalk used by manuscript coverage maps. The detailed acceptance criteria and executable gates remain in the preceding method table.
+
+| id | tier | method name |
+|---|---|---|
+| M-1 | classical | Greedy and topological-order CPIT construction |
+| M-2 | published-method comparison | Sliding-window MILP look-ahead |
+| M-3 | published-method comparison | Destination-choice binary scheduling with restricted neighborhood search |
+| M-4 | published-method comparison | Fixed-policy scenario replanning |
+| M-5 | published-method comparison | Sequential fixed-destination CPIT selection |
+| BS-1 | beyond the state of the art | Expected-time ensemble policy |
+| BS-2 | beyond the state of the art | State-conditioned frontier policy |
+
 The dated [published-method source review](features/ggha-comparator/source-review.md) evaluates the 2026 GGHA fixed-pit heuristic and a recent industrial large-neighborhood method against PhaseFlow's fixed-destination, whole-block contract. It records source-reported results, licensing, comparability limits and implementation alternatives. It selects no new method and does not authorize implementation or evaluation.
+
+## Beyond the state of the art
+
+| id | proposed method | evidence section |
+|---|---|---|
+| BS-1 | Expected-time ensemble policy | `Proposed methods and evidence` |
+| BS-2 | State-conditioned frontier policy | `Proposed methods and evidence` |
 
 ## Proposed methods and evidence
 
