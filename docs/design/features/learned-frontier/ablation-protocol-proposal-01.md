@@ -1,6 +1,6 @@
 # Frontier-policy ablation protocol proposal 01
 
-**Status: proposed; awaiting plan validation. No new data have been generated and no training or evaluation has been run under this proposal.** The committed 0.12.000 result and its interpretation remain unchanged. The consumed 500-case test split remains closed.
+**Status: protocol design validated 2026-12-16; execution and evidence remain pending.** The committed 0.12.000 result and its interpretation remain unchanged. This protocol has generated no ablation split, fitted no condition checkpoint, opened no ablation test outcomes, and has not reused the consumed 500-case test split.
 
 ## Purpose and evidence boundary
 
@@ -53,3 +53,9 @@ The external training environment is provisioned at `E:/_Training/CAOS_PhaseFlow
 ## Required validation before execution
 
 The plan review must validate the intervention definitions, fresh-split allocation and leakage check, primary/secondary metrics, failure handling, multiple-comparison correction, resource ceiling, and falsifying outcomes. Record the validated plan and exact pre-run source commit. Then generate and hash the fresh split, run training and evaluation once, preserve the immutable receipts, reconcile the manuscript and English/Spanish teaching materials, and obtain independent review of the final exact bytes. Until that sequence completes, all four ablations remain explicitly **unmeasured**.
+
+### 2026-12-16 protocol design review
+
+**Verdict: validated for the four predeclared component contrasts and the stated conditional graph-population inference.** The interventions leave the product policy untouched; the no-message arm zeros only edge-derived messages while retaining the declared static degree/depth columns; the no-mask arm scores every block and records an invalid selection as a failure with no NPV; and the no-stop arm advances automatically only when the current period has no feasible frontier action. Every returned valid schedule remains subject to independent constraint and objective checks. The primary utility, paired 20-cell estimand, null-centred test, Holm adjustment, secondary conditional-NPV denominators, missing-row behavior, one-shot test boundary, and compute/memory/time refusal conditions are explicit and internally consistent. No contrast is a requirement to win, and this component study cannot establish cross-method superiority or satisfy the separate PhaseFlow-originated-method criterion.
+
+The product now implements the four behavior switches, records them in checkpoint receipts, keeps ablation checkpoints out of the production ensemble selector, and has adversarial tests for the invalid-action, state-removal, message-removal, and no-stop transitions. The split builder allocates the declared disjoint ranges and commits canonical per-graph digests; the metadata-only reuse scanner is designed to inspect seed fields without parsing prior result fields. A successful preflight receipt, exact protocol hash, clean source commit, frozen condition checkpoints and normalizers, runtime-only pilot limits, and sealed test-access ledger remain execution prerequisites. The external Python 3.12.10, CPU PyTorch 2.14.1, and OreBlocks 0.6.6 environment is installed under `E:/_Training/CAOS_PhaseFlow`; no model output or study data has been written there. The independent review of final experiment artifacts remains outstanding until those exact artifacts exist.
