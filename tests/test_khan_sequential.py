@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sys
 import json
+import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 import warnings
@@ -13,6 +14,29 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "data-pipeline"))
 
 from pipeline.model import khan_sequential as ks  # noqa: E402
+
+
+def test_pipeline_import_does_not_require_optional_scipy():
+    script = r"""
+import builtins
+import sys
+from pathlib import Path
+
+root = Path.cwd()
+sys.path.insert(0, str(root / "data-pipeline"))
+original_import = builtins.__import__
+
+def without_scipy(name, *args, **kwargs):
+    if name == "scipy" or name.startswith("scipy."):
+        raise ModuleNotFoundError("SciPy deliberately unavailable for base-import check")
+    return original_import(name, *args, **kwargs)
+
+builtins.__import__ = without_scipy
+from pipeline import pipeline
+from pipeline.model import khan_sequential
+"""
+    completed = subprocess.run([sys.executable, "-c", script], cwd=ROOT, capture_output=True, text=True)
+    assert completed.returncode == 0, completed.stderr
 
 
 def _instance(*, values=(5.0, 9.0, 6.0), capacity=2.0, periods=2):
