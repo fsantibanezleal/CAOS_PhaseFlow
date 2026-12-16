@@ -222,10 +222,10 @@ export default function Story() {
         {es ? `Período ${st.cursor + 1}` : `Period ${st.cursor + 1}`}
       </span>}
     </div> : null;
-    const aggregateLinks = !replayable ? <section className="pf-story-aggregate-links" aria-label={es ? 'Datos vinculados al gráfico' : 'Data linked to the chart'}>
-      <p>{es ? 'Selecciona una medida para inspeccionar la evidencia relacionada.' : 'Select a measure to inspect its related evidence.'}</p>
-      <div>
-        {linkedMarkers.map((item, index) => <button
+    const aggregateControls = !replayable ? <section className="pf-story-linked pf-story-aggregate-controls" aria-label={es ? 'Datos vinculados al gráfico' : 'Data linked to the chart'}>
+      <strong>{es ? 'Datos del gráfico' : 'Chart data'}</strong>
+      <div className="pf-story-linked-list">
+        {linkedMarkers.map((item) => <button
           key={item.id}
           type="button"
           data-linked-view="scene"
@@ -234,12 +234,13 @@ export default function Story() {
           aria-label={es ? `Dato del gráfico: ${item.label.es}` : `Chart data: ${item.label.en}`}
           aria-pressed={selectedLinked === item.id}
           onClick={() => setSelectedLinked(item.id)}
-        >{index + 1}. {es ? item.label.es : item.label.en}</button>)}
+        >{es ? item.label.es : item.label.en}</button>)}
       </div>
-    </section> : null;
+    </section> : undefined;
     const stage = <Scene3DFrame
       label={es ? `Rajo programado, ${trace.title.es}, ${method.method}, período ${st.cursor + 1}` : `Scheduled pit, ${trace.title.en}, ${method.method}, period ${st.cursor + 1}`}
       legendLabel={es ? 'Evidencia del período' : 'Period evidence'}
+      controls={aggregateControls}
       legend={replayable ? <span>{label.title}: {label.sub}{chosenLevel != null ? ` · ${es ? 'banco resaltado en ámbar' : 'amber highlight marks selected bench'}` : ''}</span> : undefined}
     >
       <PhaseFlowStoryStage items={dataCallouts} className={replayable ? 'pf-story-stage' : 'pf-story-aggregate'} overlay={linkMarkers} onBand={setStoryBand}>
@@ -250,7 +251,6 @@ export default function Story() {
           : <>
             <StableProductionChart periods={method.periods} bound={method.bound} theme={st.theme} height={160} />
             <p className="pf-cap pf-muted">{manifest.instance.n_blocks.toLocaleString(st.lang)} {es ? 'bloques declarados; los datos por bloque no se redistribuyen.' : 'declared blocks; block-level data is not redistributed.'} {manifest.instance.n_blocks ? manifest.engine.oreblocks ?? manifest.engine.source ?? '' : ''}</p>
-            {aggregateLinks}
           </>}
       </PhaseFlowStoryStage>
     </Scene3DFrame>;
@@ -263,7 +263,7 @@ export default function Story() {
         : binding?.pct == null ? (es ? 'no disponible' : 'not available') : `${dec(binding.pct, 1)}%`;
     const panel = (title: string, body: ReactNode) => <section className="pf-panel pf-story-panel"><h2>{title}</h2>
       <section className="pf-story-linked" aria-label={es ? 'Explorador de datos vinculados' : 'Linked data explorer'}>
-        <h3>{es ? 'Explorar los datos de la escena' : 'Explore the scene data'}</h3>
+        <h3>{replayable ? (es ? 'Explorar los datos de la escena' : 'Explore the scene data') : (es ? 'Explorar los datos del gráfico' : 'Explore the chart data')}</h3>
         <div className="pf-story-linked-list">
           {linkedMarkers.map((item) => <button
             key={item.id}

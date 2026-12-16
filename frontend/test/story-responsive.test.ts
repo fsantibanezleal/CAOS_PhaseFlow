@@ -145,7 +145,10 @@ test('published aggregate story reserves its annotation band above the chart', a
         chartOverflow: Boolean(plot && plot.scrollHeight > plot.clientHeight + 2),
         stageBottom: stage?.bottom ?? Number.NaN,
         viewport: viewport ? { left: viewport.left, top: viewport.top, right: viewport.right, bottom: viewport.bottom } : null,
-        linkedChartData: document.querySelectorAll('.pf-story-aggregate-links [data-linked-view="scene"][data-linked-id]').length,
+        linkedChartData: {
+          scene: document.querySelectorAll('.pf-story-aggregate-controls [data-linked-view="scene"][data-linked-id]').length,
+          panel: document.querySelectorAll('.pf-story-panel [data-linked-view="panel"][data-linked-id]').length,
+        },
         overlayCount: document.querySelectorAll('.caos-story-stage .caos-scene3d-status, .caos-story-stage .caos-scene3d-legend, .caos-story-stage .pf-story-cursor, .caos-story-stage .pf-story-links').length,
       };
     });
@@ -157,8 +160,8 @@ test('published aggregate story reserves its annotation band above the chart', a
     assert.ok(dimensions.viewport && dimensions.chartTop >= dimensions.viewport.top - 1
       && dimensions.chartBottom <= dimensions.viewport.bottom + 1,
     `${width}px ${lang}/${theme}: the complete chart control must fit inside the shell's clipping viewport: ${JSON.stringify(dimensions)}`);
-    assert.equal(dimensions.linkedChartData, 3,
-      `${width}px ${lang}/${theme}: aggregate results expose three linked chart-data controls`);
+    assert.deepEqual(dimensions.linkedChartData, { scene: 3, panel: 3 },
+      `${width}px ${lang}/${theme}: aggregate results expose three linked chart-data controls paired to panel evidence`);
     assert.ok(dimensions.plotHeight >= 150, `${width}px ${lang}/${theme}: the plot remains usefully sized`);
     assert.equal(dimensions.chartOverflow, false, `${width}px ${lang}/${theme}: chart labels stay inside the plot`);
     assert.equal(dimensions.overlayCount, 0, `${width}px ${lang}/${theme}: frame captions and cursor badges do not cover the aggregate chart`);
