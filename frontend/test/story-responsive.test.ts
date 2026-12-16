@@ -61,3 +61,56 @@ test('the story comparison table stays legible beside the scene on tablet widths
     getComputedStyle(node).gridTemplateColumns.match(/\d+(?:\.\d+)?px/g)?.length ?? 0);
   assert.equal(desktopColumns, 2, 'desktop keeps the side-by-side guided layout');
 });
+
+test('Spanish phone story callouts remain inside the measured scene on every direct step', async () => {
+  await page.evaluate(() => {
+    localStorage.setItem('caos.lang', 'es');
+    localStorage.setItem('caos.theme', 'light');
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  for (const step of ['deposit', 'method', 'constraints', 'compare']) {
+    await page.goto(new URL(`story/${step}`, base.endsWith('/') ? base : `${base}/`).toString(), { waitUntil: 'commit' });
+    await page.locator('[data-caos-callout]').nth(2).waitFor({ state: 'visible' });
+    await page.waitForFunction(() => document.documentElement.lang === 'es');
+
+    // Sample after React, ResizeObserver and font layout have each had time to update. This catches
+    // a card that briefly reuses a previous step's measured height or band before settling.
+    for (let sample = 0; sample < 12; sample += 1) {
+      const facts = await page.evaluate(() => {
+        const stage = document.querySelector<HTMLElement>('[data-story] [data-stage]')?.getBoundingClientRect();
+        const productStage = document.querySelector<HTMLElement>('.pf-story-stage, .pf-story-aggregate')?.getBoundingClientRect();
+        const calls = [...document.querySelectorAll<HTMLElement>('[data-caos-callout]')].map((element) => {
+          const rect = element.getBoundingClientRect();
+          return { id: element.dataset.caosCallout, left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+        });
+        return {
+          lang: document.documentElement.lang,
+          theme: document.documentElement.dataset.theme,
+          stage: stage && { left: stage.left, right: stage.right, top: stage.top, bottom: stage.bottom },
+          productStage: productStage && { left: productStage.left, right: productStage.right, top: productStage.top, bottom: productStage.bottom },
+          calls,
+        };
+      });
+      assert.equal(facts.calls.length, 3, `${step} sample ${sample}: all three primary callouts must render`);
+      assert.ok(facts.stage, `${step} sample ${sample}: the scene must be measurable`);
+      assert.equal(facts.lang, 'es', `${step} sample ${sample}: Spanish labels must be rendered`);
+      assert.equal(facts.theme, 'light', `${step} sample ${sample}: light-theme layout must be measured`);
+      for (const call of facts.calls) {
+        assert.ok(call.left >= facts.stage!.left - 1 && call.right <= facts.stage!.right + 1
+          && call.top >= facts.stage!.top - 1 && call.bottom <= facts.stage!.bottom + 1,
+        `${step} sample ${sample}: ${call.id} escaped the scene: ${JSON.stringify({ call, stage: facts.stage })}`);
+        assert.ok(call.left >= facts.productStage!.left - 1 && call.right <= facts.productStage!.right + 1
+          && call.top >= facts.productStage!.top - 1 && call.bottom <= facts.productStage!.bottom + 1,
+        `${step} sample ${sample}: ${call.id} escaped the product scene: ${JSON.stringify({ call, stage: facts.productStage })}`);
+      }
+      for (let i = 0; i < facts.calls.length; i += 1) for (let j = i + 1; j < facts.calls.length; j += 1) {
+        const a = facts.calls[i]!, b = facts.calls[j]!;
+        assert.ok(a.left >= b.right || a.right <= b.left || a.top >= b.bottom || a.bottom <= b.top,
+          `${step} sample ${sample}: ${a.id} overlaps ${b.id}`);
+      }
+      await page.waitForTimeout(40);
+    }
+  }
+  await page.setViewportSize({ width: 901, height: 1024 });
+});
