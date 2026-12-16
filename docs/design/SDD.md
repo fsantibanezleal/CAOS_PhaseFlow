@@ -71,7 +71,7 @@ not redistribute per-block data or per-block schedules for MineLib instances.
 
 ## Repository workflow and data roots
 
-The product adopts the latest published CAOS Product Template `0.15.018` and pins the published CAOS App Shell `0.26.7`.
+The product adopts the latest published CAOS Product Template `0.15.019` and pins the published CAOS App Shell `0.26.7`.
 The numbered PowerShell and Bash entrypoints share the template's receipt-based `scripts/local/workflow.py`;
 the product-specific JSON plan invokes the actual PhaseFlow registry pipeline, stages the trained models,
 computes readiness from staged outputs, and runs PhaseFlow's artifact and document validators. A complete
