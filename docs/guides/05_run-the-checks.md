@@ -1,42 +1,40 @@
-# 05 · Run the checks locally
+# 05 · Run the checks
 
-Everything CI runs can be run on a laptop, and so can the slower checks CI deliberately does not run.
+PhaseFlow keeps expensive scientific and browser validation local. GitHub Actions runs bounded checks on develop and main; it never trains a model, bakes a case, benchmarks methods, or runs the full pipeline test suite. The deployment job publishes the artifact built by CI and checks the deployed files for the exact commit.
 
 ## What CI runs
 
-```bash
-ruff check data-pipeline tests
-python scripts/check_artifacts.py          # CONTRACT 2 on the committed evidence
-python scripts/check_template_residue.py   # no template leftovers
-python scripts/check_content_standards.py  # no em-dash or emoji in tracked content
-python scripts/check_readme_numbers.py     # the README trust anchor equals the artifact
-python scripts/docs_tables.py --check      # every measured table in docs/ equals the artifacts
-python scripts/check_ci_budget.py          # trunk-only triggers, no training in CI
-cd frontend && npm ci && npm run build && npm test   # typecheck, build, engine and parity tests
-```
+The Python checks job runs ruff, verifies committed artifacts and their frontier summaries, checks version and contract history, validates notebook/manuscript structure and content, and runs repository, documentation, and CI-budget guards. The parallel web job performs one npm ci, validates the web SDD and SVG constraints, builds the routes, runs frontend contract/parity unit tests, and checks the shared-shell baseline. The planted-defect suite runs only on develop when a push changes guard code or adversarial tests; a manual run can request it. See .github/workflows/ci.yml for the exact command list and conditions.
 
-The deploy job runs the same gates again before it publishes.
+For a release on main, CI uploads the built frontend/dist artifact. The reusable deploy workflow deploys that artifact and runs scripts/check_live.py against the GitHub Pages deployment URL and source SHA. It does not repeat dependency installation, the web build, or the CI checks. The live check verifies the build identity, the standard and focus routes, the served case-index identity, and missing-file behavior; it does not inspect rendered visual layout or prove the custom domain is serving that release.
 
-## What CI does not run, and you should before a release
+## Run the local release checks
+
+Run the complete scientific and browser checks from the product checkout before release:
 
 ```bash
-python -m pytest -q --basetemp "<the machine's temp folder>/pytest"   # the pipeline tests; one bakes a whole case
-cd frontend && npm run verify:theme       # browser gates (Playwright): theme, profile size,
-cd frontend && npm run verify:profile     #   grade source, focus capacity, infeasible plans,
-cd frontend && npm run verify:stage       #   and the 3D pit's pixels after the page settles
+python -m pytest -q --basetemp "<external-temp-root>/phaseflow-pytest"
+cd frontend
+npm ci
+npm test
+npm run gate -- --out "<external-temp-root>/phaseflow-shell-gate"
 ```
 
-`verify:stage` reads the canvas rather than the stage's "drawn" flag: in 0.08 headless Chromium dropped
-the WebGL context once after the first frame and the on-demand stage stayed blank with the flag set. Set
-`PHASEFLOW_BASE` to run any browser gate against a built (`vite preview`) or deployed site.
+Use the device's configured external temporary root rather than the repository or operating-system temp folder. The full measured gate writes a substantial capture set. If it stops for lack of space, it is an incomplete run: free or configure adequate external space, then rerun the full gate. A subset of captures is not release evidence.
 
-Point pytest's `--basetemp` and Playwright's browsers (`PLAYWRIGHT_BROWSERS_PATH`) at the machine's temp
-folder, not the system drive or the repository. The pipeline suite includes a sandbox bake of a whole
-case (the degenerate control, every method, about two minutes) that asserts the committed trace is
-byte-identical afterwards: tests never write canonical artifacts.
+The gate includes the browser catalog matrix, Story responsiveness, and the measured shared-shell run across routes, tabs, cases, languages, themes, and supported viewport sizes. Smaller targeted checks are useful while editing; they do not replace the full release gate. For example:
+
+```bash
+npm run verify:case-catalog
+npm run verify:profile
+npm run verify:theme
+npm run verify:stage
+```
+
+To run a browser verifier against a built preview or the live product, set PHASEFLOW_BASE to its base URL and run the corresponding verifier. After deployment, inspect the actual custom-domain site at https://phaseflow.fasl-work.com/, confirm HTTPS and the deployed build.json SHA, and exercise the Introduction catalog and case routes. The GitHub Pages origin check alone is not evidence that the custom-domain app is current.
+
+Pipeline tests use isolated temporary directories and assert that canonical artifacts are unchanged. They may bake a small case locally; that work is deliberately absent from CI and CD. Do not run any pipeline command that overwrites committed evidence as part of a web-only change.
 
 ## When a check fails
 
-Fix the cause, never the check. Each guard exists because a defect once passed every other gate: a stale
-README table, 23 plans over capacity with all gates green, a plan above its own bound, a wiki that disagreed
-with its artifacts. If a check is wrong, change it in its own commit and say why.
+Fix the cause, never the check. A failed run is not converted into a pass by dropping scenarios, themes, languages, viewports, or cases. If a verifier is wrong, correct it in its own scoped change and record the evidence.
