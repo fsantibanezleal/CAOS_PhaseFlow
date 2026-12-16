@@ -140,7 +140,7 @@ def _validate_external_paths(args: argparse.Namespace) -> tuple[Path, Path]:
     return model_run, data_run
 
 
-def _episode_factory(rows: list[dict]):
+def _episode_factory(rows: list[dict], *, env_options: dict | None = None):
     # The sequence is deterministic and reaches each frozen seed before cycling.
     cursor = 0
 
@@ -149,16 +149,19 @@ def _episode_factory(rows: list[dict]):
         row = rows[cursor % len(rows)]
         cursor += 1
         graph = generate_graph(row["seed"], row["family"], row["size"])
-        return FrontierPolicyEnv(graph.instance, graph.node_features)
+        return FrontierPolicyEnv(graph.instance, graph.node_features, **(env_options or {}))
 
     return make
 
 
 def _validate_member(
-    model: MaskedGraphActorCritic, rows: list[dict], budget_check: Callable[[], bool],
+    model: MaskedGraphActorCritic, rows: list[dict], budget_check: Callable[[], bool], *,
+    env_options: dict | None = None,
 ) -> dict | None:
-    total = 0.0
-    feasible = 0
+    total_npv = 0.0
+    total_utility = 0.0
+    valid_count = 0
+    invalid_count = 0
     count = 0
     model.eval()
     try:
@@ -166,7 +169,7 @@ def _validate_member(
             if not budget_check():
                 return None
             graph = generate_graph(row["seed"], row["family"], row["size"])
-            env = FrontierPolicyEnv(graph.instance, graph.node_features)
+            env = FrontierPolicyEnv(graph.instance, graph.node_features, **(env_options or {}))
             observation = env.observation()
             graph_embedding = model.encode_graph(observation)
             while not env.terminated:
@@ -175,19 +178,35 @@ def _validate_member(
                 action, _, _ = model.select_action(
                     observation, deterministic=True, graph_embedding=graph_embedding,
                 )
-                observation, _, _, _ = env.step(action)
-                if observation is not None and observation.num_blocks != len(graph.instance.values):
+                observation, reward, done, info = env.step(action)
+                if info.get("kind") == "invalid-action":
+                    total_utility += float(reward)
+                    invalid_count += 1
+                elif observation is not None and observation.num_blocks != len(graph.instance.values):
                     raise ValueError("validation state graph changed within an episode")
+            if env.invalid_action is not None:
+                count += 1
+                continue
             result = env.result(graph.tonnage)
             normalizer = max(float(np.abs(graph.instance.values).sum()), 1e-12)
-            total += result.npv / normalizer
-            feasible += int(np.isfinite(result.npv))
+            normalized_npv = result.npv / normalizer
+            total_npv += normalized_npv
+            total_utility += normalized_npv
+            valid_count += int(np.isfinite(result.npv))
             count += 1
     finally:
         model.train()
     if not count or not budget_check():
         return None
-    return {"mean_normalized_npv": total / count, "all_feasible": feasible == count, "cases": count}
+    valid_denominator = valid_count
+    return {
+        "mean_normalized_npv": total_npv / valid_denominator if valid_denominator else None,
+        "mean_selection_utility": total_utility / count,
+        "all_feasible": valid_count == count,
+        "validator_passing": valid_count,
+        "invalid_action_count": invalid_count,
+        "cases": count,
+    }
 
 
 def _atomic_json(path: Path, payload: dict) -> None:
