@@ -29,6 +29,7 @@ from pipeline.model.frontier_ppo import (  # noqa: E402
 )
 from pipeline.model import frontier_ppo  # noqa: E402
 from train_frontier_policy import _validate_member  # noqa: E402
+import train_frontier_policy as frontier_trainer  # noqa: E402
 
 
 def _instance() -> FrontierInstance:
@@ -98,6 +99,76 @@ def test_adversarial_environment_rejects_a_block_outside_the_mask():
     env = FrontierPolicyEnv(_instance(), np.ones((3, 2)))
     with pytest.raises(ValueError, match="outside the current feasible action mask"):
         env.step(2)
+
+
+def test_ablation_without_dynamic_state_is_invariant_to_schedule_state():
+    env = FrontierPolicyEnv(_instance(), np.ones((3, 2)))
+    first = env.observation()
+    model = MaskedGraphActorCritic(2, 4, use_dynamic_state=False)
+    changed_state = frontier_ppo.FrontierObservation(
+        first.node_features, first.edge_index, torch.ones_like(first.state_features), first.admissible,
+    )
+    first_logits, first_value = model(first)
+    changed_logits, changed_value = model(changed_state)
+    assert torch.equal(first_logits, changed_logits)
+    assert torch.equal(first_value, changed_value)
+
+
+def test_ablation_without_message_passing_ignores_edge_index_only():
+    env = FrontierPolicyEnv(_instance(), np.ones((3, 2)))
+    observation = env.observation()
+    changed_edges = frontier_ppo.FrontierObservation(
+        observation.node_features, torch.tensor([[1, 2], [0, 1]], dtype=torch.long),
+        observation.state_features, observation.admissible,
+    )
+    torch.manual_seed(7)
+    full = MaskedGraphActorCritic(2, 4)
+    without_messages = MaskedGraphActorCritic(2, 4, use_message_passing=False)
+    without_messages.load_state_dict(full.state_dict())
+    assert not torch.equal(full.encode_graph(observation), full.encode_graph(changed_edges))
+    assert torch.equal(without_messages.encode_graph(observation), without_messages.encode_graph(changed_edges))
+
+
+def test_ablation_without_action_mask_scores_all_blocks_and_penalizes_invalid_action():
+    features = np.array([[0.0, 0.0], [0.0, 0.0], [1.0, 0.0]])
+    env = FrontierPolicyEnv(_instance(), features, penalize_invalid_actions=True)
+    observation = env.observation()
+    model = MaskedGraphActorCritic(2, 4, use_message_passing=False, enforce_action_mask=False)
+    with torch.no_grad():
+        for parameter in model.parameters():
+            parameter.zero_()
+        model.node_input.weight[0, 0] = 1.0
+        model.message_layers[0].weight[0, 0] = 1.0
+        model.message_layers[1].weight[0, 0] = 1.0
+        model.actor[0].weight[0, 0] = 1.0
+        model.actor[-1].weight[0, 0] = 1.0
+    logits, _ = model(observation)
+    assert torch.isfinite(logits).all()
+    assert torch.argmax(logits).item() == 2  # deliberately prefer a block outside the frontier
+    masked = MaskedGraphActorCritic(2, 4, use_message_passing=False)
+    masked.load_state_dict(model.state_dict())
+    assert int(masked.select_action(observation)[0]) in {0, 1}
+    _, reward, done, info = env.step(int(torch.argmax(logits)))
+    assert done and reward == -1.0
+    assert info == {"kind": "invalid-action", "action": 2, "utility": -1.0}
+    with pytest.raises(ValueError, match="no schedule result or NPV"):
+        env.result()
+
+
+def test_ablation_without_stop_actions_advances_only_when_frontier_is_empty():
+    env = FrontierPolicyEnv(_instance(), np.ones((3, 2)), stop_actions=False)
+    assert env.action_count == 3
+    observation = env.observation()
+    model = MaskedGraphActorCritic(2, 4, use_stop_actions=False)
+    logits, _ = model(observation)
+    assert logits.shape == (3,)
+    _, _, done, _ = env.step(0)
+    assert not done and env.period == 0
+    _, _, done, _ = env.step(1)
+    assert not done and env.period == 1
+    _, _, done, _ = env.step(2)
+    assert done
+    assert env.result().npv == pytest.approx(10 + 8 + 20 / 1.1)
 
 
 def test_adversarial_environment_preserves_discounted_return_and_stop_reason():
@@ -255,6 +326,50 @@ def test_training_emits_capped_run_receipt_and_checkpoint_round_trips(tmp_path: 
     assert torch.equal(loaded.feature_scale, model.feature_scale)
     with pytest.raises(ValueError, match="SHA-256"):
         load_checkpoint(run.selected_checkpoint, expected_sha256="0" * 64)
+
+
+def test_ablation_checkpoint_restores_and_binds_all_policy_options(tmp_path: Path):
+    model = MaskedGraphActorCritic(
+        2, 4, use_dynamic_state=False, use_message_passing=False,
+        enforce_action_mask=False, use_stop_actions=False,
+    )
+    checkpoint = tmp_path / "ablation.pt"
+    digest = frontier_ppo._atomic_checkpoint(model, checkpoint)
+    options = {
+        "use_dynamic_state": False, "use_message_passing": False,
+        "enforce_action_mask": False, "use_stop_actions": False,
+    }
+    loaded = load_checkpoint(checkpoint, expected_sha256=digest, expected_policy_options=options)
+    assert not loaded.use_dynamic_state
+    assert not loaded.use_message_passing
+    assert not loaded.enforce_action_mask
+    assert not loaded.use_stop_actions
+    with pytest.raises(ValueError, match="differ from the experiment receipt"):
+        load_checkpoint(
+            checkpoint, expected_sha256=digest,
+            expected_policy_options={**options, "enforce_action_mask": True},
+        )
+
+
+def test_ablation_validation_penalizes_invalid_actions_without_assigning_npv(monkeypatch):
+    graph = type("Graph", (), {
+        "instance": _instance(), "node_features": np.ones((3, 2)), "tonnage": np.ones(3),
+    })()
+    monkeypatch.setattr(frontier_trainer, "generate_graph", lambda *_args: graph)
+    model = MaskedGraphActorCritic(2, 4, enforce_action_mask=False)
+    monkeypatch.setattr(model, "select_action", lambda *_args, **_kwargs: (2, 0.0, 0.0))
+    report = frontier_trainer._validate_member(
+        model, [{"seed": 1, "family": "funnel", "size": 3}], lambda: True,
+        env_options={"penalize_invalid_actions": True},
+    )
+    assert report == {
+        "mean_normalized_npv": None,
+        "mean_selection_utility": -1.0,
+        "all_feasible": False,
+        "validator_passing": 0,
+        "invalid_action_count": 1,
+        "cases": 1,
+    }
 
 
 def test_budget_expiry_during_validation_does_not_select_partial_checkpoint(tmp_path: Path, monkeypatch):

@@ -61,7 +61,10 @@ class FrontierObservation:
 class FrontierPolicyEnv:
     """One finite-horizon discounted block-scheduling episode with three action types."""
 
-    def __init__(self, instance: FrontierInstance, node_features: np.ndarray):
+    def __init__(
+        self, instance: FrontierInstance, node_features: np.ndarray, *,
+        stop_actions: bool = True, penalize_invalid_actions: bool = False,
+    ):
         self.instance = instance
         features = np.asarray(node_features, dtype=np.float32)
         if features.ndim != 2 or features.shape[0] != len(instance.values) or features.shape[1] == 0:
@@ -76,11 +79,16 @@ class FrontierPolicyEnv:
         self.period = 0
         self.terminated = False
         self.stop_reason = "horizon-complete"
+        self.stop_actions = bool(stop_actions)
+        self.penalize_invalid_actions = bool(penalize_invalid_actions)
+        self.invalid_action: int | None = None
         self._value_scale = max(float(np.abs(instance.values).sum()), 1e-12)
+        if not self.stop_actions:
+            self._advance_to_actionable_period()
 
     @property
     def action_count(self) -> int:
-        return len(self.instance.values) + 2
+        return len(self.instance.values) + (2 if self.stop_actions else 0)
 
     @property
     def state_feature_count(self) -> int:
@@ -93,7 +101,8 @@ class FrontierPolicyEnv:
         mask = torch.zeros(len(self.instance.values) + 2, dtype=torch.bool)
         if frontier:
             mask[list(frontier)] = True
-        mask[-2:] = True  # stop-period and stop-schedule are always explicit choices
+        if self.stop_actions:
+            mask[-2:] = True  # stop-period and stop-schedule are always explicit choices
         used = np.zeros(self.instance.resources.shape[1], dtype=np.float64)
         for assignment in self.assignments:
             if assignment.period == self.period:
@@ -111,13 +120,17 @@ class FrontierPolicyEnv:
         )
 
     def step(self, action: int) -> tuple[FrontierObservation | None, float, bool, dict]:
-        """Apply one masked action; invalid actions fail instead of being repaired."""
+        """Apply an action; diagnostic unmasked runs terminate invalid choices with -1 utility."""
         if self.terminated:
             raise RuntimeError("cannot step a terminated schedule")
         if not isinstance(action, int) or isinstance(action, bool) or not 0 <= action < self.action_count:
             raise ValueError("action index is outside the declared block/stop action space")
         before = self.observation()
         if not bool(before.admissible[action]):
+            if self.penalize_invalid_actions:
+                self.invalid_action = action
+                self.terminated = True
+                return None, -1.0, True, {"kind": "invalid-action", "action": action, "utility": -1.0}
             raise ValueError("policy selected an action outside the current feasible action mask")
         n = len(self.instance.values)
         if action < n:
@@ -125,7 +138,11 @@ class FrontierPolicyEnv:
             exponent = self.period if self.instance.period_one_undiscounted else self.period + 1
             reward = float(self.instance.values[action] / (1 + self.instance.discount_rate) ** exponent / self._value_scale)
             info = {"kind": "assign", "block": action, "period": self.period}
+            if not self.stop_actions:
+                self._advance_to_actionable_period()
         elif action == n:
+            if not self.stop_actions:
+                raise ValueError("period-stop actions are disabled in this diagnostic condition")
             info = {"kind": "stop-period", "period": self.period}
             if self.period + 1 >= self.instance.capacities.shape[0]:
                 self.terminated = True
@@ -135,6 +152,8 @@ class FrontierPolicyEnv:
                 self.period += 1
                 reward = 0.0
         else:
+            if not self.stop_actions:
+                raise ValueError("schedule-stop actions are disabled in this diagnostic condition")
             self.terminated = True
             self.stop_reason = "stop-schedule"
             reward = 0.0
@@ -146,7 +165,17 @@ class FrontierPolicyEnv:
         """Validate the final policy schedule before returning product metrics."""
         if not self.terminated:
             raise RuntimeError("cannot finalize an incomplete policy episode")
+        if self.invalid_action is not None:
+            raise ValueError("an invalid diagnostic action has no schedule result or NPV")
         return validate_policy_result(self.instance, self.assignments, tonnage=tonnage, stopped=self.stop_reason)
+
+    def _advance_to_actionable_period(self) -> None:
+        """Diagnostic no-stop transition skips periods with no currently feasible block."""
+        while not self.terminated and not feasible_frontier(self.instance, self.assignments, self.period):
+            if self.period + 1 >= self.instance.capacities.shape[0]:
+                self.terminated = True
+                return
+            self.period += 1
 
 
 def validate_policy_result(
@@ -176,13 +205,21 @@ def validate_policy_result(
 class MaskedGraphActorCritic(nn.Module):
     """Two message-passing layers, a shared block actor, two stop logits and a pooled critic."""
 
-    def __init__(self, node_feature_count: int, state_feature_count: int, hidden: int = 64):
+    def __init__(
+        self, node_feature_count: int, state_feature_count: int, hidden: int = 64, *,
+        use_dynamic_state: bool = True, use_message_passing: bool = True,
+        enforce_action_mask: bool = True, use_stop_actions: bool = True,
+    ):
         super().__init__()
         if node_feature_count < 1 or state_feature_count < 1 or hidden != 64:
             raise ValueError("feature widths must be positive and the reviewed hidden width is fixed at 64")
         self.node_feature_count = node_feature_count
         self.state_feature_count = state_feature_count
         self.hidden = hidden
+        self.use_dynamic_state = bool(use_dynamic_state)
+        self.use_message_passing = bool(use_message_passing)
+        self.enforce_action_mask = bool(enforce_action_mask)
+        self.use_stop_actions = bool(use_stop_actions)
         self.node_input = nn.Linear(node_feature_count, hidden)
         self.register_buffer("feature_mean", torch.zeros(node_feature_count, dtype=torch.float32))
         self.register_buffer("feature_scale", torch.ones(node_feature_count, dtype=torch.float32))
@@ -231,7 +268,10 @@ class MaskedGraphActorCritic(nn.Module):
         standardized = (x - self.feature_mean) / self.feature_scale
         h = torch.tanh(self.node_input(standardized))
         for layer in self.message_layers:
-            incoming, outgoing = self._mean_messages(h, edge_index)
+            if self.use_message_passing:
+                incoming, outgoing = self._mean_messages(h, edge_index)
+            else:
+                incoming = outgoing = torch.zeros_like(h)
             h = torch.tanh(layer(torch.cat((h, incoming, outgoing), dim=1)))
         return h
 
@@ -245,16 +285,24 @@ class MaskedGraphActorCritic(nn.Module):
         h = self.encode_graph(observation) if graph_embedding is None else graph_embedding
         if h.shape != (observation.num_blocks, self.hidden) or not torch.isfinite(h).all():
             raise ValueError("cached graph embedding does not match the current graph and model")
-        eligible = torch.nonzero(observation.admissible[:h.shape[0]], as_tuple=False).flatten()
+        if not self.use_dynamic_state:
+            state = torch.zeros_like(state)
+        if self.enforce_action_mask:
+            eligible = torch.nonzero(observation.admissible[:h.shape[0]], as_tuple=False).flatten()
+        else:
+            eligible = torch.arange(h.shape[0], device=h.device)
         block_logits = torch.full((h.shape[0],), -torch.inf, dtype=h.dtype, device=h.device)
         if eligible.numel():
             state_nodes = state.expand(eligible.numel(), -1)
             frontier_logits = self.actor(torch.cat((h[eligible], state_nodes), dim=1)).squeeze(-1)
             block_logits = block_logits.index_copy(0, eligible, frontier_logits)
-        stop_logits = self.stop_actor(state)
-        logits = torch.cat((block_logits, stop_logits))
-        if apply_mask:
-            logits = logits.masked_fill(~observation.admissible, -torch.inf)
+        if self.use_stop_actions:
+            stop_logits = self.stop_actor(state)
+            logits = torch.cat((block_logits, stop_logits))
+        else:
+            logits = block_logits
+        if apply_mask and self.enforce_action_mask:
+            logits = logits.masked_fill(~observation.admissible[:logits.shape[0]], -torch.inf)
         pooled = h.mean(dim=0)
         value = self.critic(torch.cat((pooled, state))).squeeze(-1)
         return logits, value
@@ -484,24 +532,45 @@ def _atomic_checkpoint(model: MaskedGraphActorCritic, path: Path) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".pending")
     torch.save({"state_dict": model.state_dict(), "node_features": model.node_feature_count,
-                "state_features": model.state_feature_count, "hidden": model.hidden}, temporary)
+                "state_features": model.state_feature_count, "hidden": model.hidden,
+                "policy_options": {
+                    "use_dynamic_state": model.use_dynamic_state,
+                    "use_message_passing": model.use_message_passing,
+                    "enforce_action_mask": model.enforce_action_mask,
+                    "use_stop_actions": model.use_stop_actions,
+                }}, temporary)
     os.replace(temporary, path)
     return _sha256(path)
 
 
-def load_checkpoint(path: str | Path, *, expected_sha256: str) -> MaskedGraphActorCritic:
+def load_checkpoint(
+    path: str | Path, *, expected_sha256: str, expected_policy_options: dict | None = None,
+) -> MaskedGraphActorCritic:
     """Load only a hash-matched CPU checkpoint and restore its declared architecture."""
     checkpoint = Path(path).expanduser().resolve()
     if not checkpoint.is_file() or _sha256(checkpoint) != expected_sha256:
         raise ValueError("checkpoint is missing or its SHA-256 differs from the frozen receipt")
     payload = torch.load(checkpoint, map_location="cpu", weights_only=True)
-    required = {"state_dict", "node_features", "state_features", "hidden"}
-    if not isinstance(payload, dict) or set(payload) != required:
+    legacy_required = {"state_dict", "node_features", "state_features", "hidden"}
+    current_required = legacy_required | {"policy_options"}
+    if not isinstance(payload, dict) or set(payload) not in (legacy_required, current_required):
         raise ValueError("checkpoint payload does not match the frozen frontier-policy schema")
     if payload["hidden"] != 64 or payload["node_features"] < 1 or payload["state_features"] < 1:
         raise ValueError("checkpoint architecture is outside the reviewed model contract")
+    options = payload.get("policy_options", {
+        "use_dynamic_state": True, "use_message_passing": True,
+        "enforce_action_mask": True, "use_stop_actions": True,
+    })
+    option_names = {
+        "use_dynamic_state", "use_message_passing", "enforce_action_mask", "use_stop_actions",
+    }
+    if (not isinstance(options, dict) or set(options) != option_names
+            or any(type(value) is not bool for value in options.values())):
+        raise ValueError("checkpoint policy options do not match the frozen ablation contract")
+    if expected_policy_options is not None and options != expected_policy_options:
+        raise ValueError("checkpoint policy options differ from the experiment receipt")
     model = MaskedGraphActorCritic(
-        int(payload["node_features"]), int(payload["state_features"]), int(payload["hidden"]),
+        int(payload["node_features"]), int(payload["state_features"]), int(payload["hidden"]), **options,
     )
     model.load_state_dict(payload["state_dict"], strict=True)
     model.eval()
@@ -539,6 +608,7 @@ def train_member(
     patience: int = 5,
     config: PPOConfig = PPOConfig(),
     training_contract: dict,
+    validation_metric: str = "mean_normalized_npv",
 ) -> MemberRun:
     """Train one member to fixed transition/CPU/wall caps and retain its full run receipt.
 
@@ -546,6 +616,8 @@ def train_member(
     separate post-freeze evaluator and are not accepted by this training interface.
     """
     first_validation = validation_interval if first_validation_after is None else first_validation_after
+    if validation_metric not in {"mean_normalized_npv", "mean_selection_utility"}:
+        raise ValueError("validation metric must be a declared normalized NPV or selection utility")
     if (max_transitions < 1 or max_cpu_seconds <= 0 or max_wall_seconds <= 0
             or not isinstance(validation_interval, int) or isinstance(validation_interval, bool)
             or validation_interval < 1 or not isinstance(first_validation, int)
@@ -603,6 +675,8 @@ def train_member(
     transitions = 0
     next_validation = first_validation
     best_metric: float | None = None
+    best_validator_yield = -1.0
+    best_invalid_rate = float("inf")
     best_path = run_dir / "best.pt"
     best_hash = ""
     stale_checkpoints = 0
@@ -645,14 +719,27 @@ def train_member(
                     else "validation-interrupted"
                 )
                 break
-            metric = float(report.get("mean_normalized_npv", float("nan")))
+            metric = float(report.get(validation_metric, float("nan")))
             all_feasible = report.get("all_feasible") is True
             if not np.isfinite(metric):
-                raise ValueError("validation must report a finite mean_normalized_npv")
+                raise ValueError(f"validation must report a finite {validation_metric}")
             step_path = run_dir / f"step-{transitions:09d}.pt"
             _atomic_checkpoint(model, step_path)
-            if best_metric is None or metric > best_metric:
+            cases = max(1, int(report.get("cases", 1)))
+            validator_yield = float(report.get(
+                "validator_passing", cases if all_feasible else 0,
+            )) / cases
+            invalid_rate = float(report.get("invalid_action_count", 0)) / cases
+            is_better = (
+                best_metric is None or metric > best_metric
+                or (metric == best_metric and validator_yield > best_validator_yield)
+                or (metric == best_metric and validator_yield == best_validator_yield
+                    and invalid_rate < best_invalid_rate)
+            )
+            if is_better:
                 best_metric = metric
+                best_validator_yield = validator_yield
+                best_invalid_rate = invalid_rate
                 best_hash = _atomic_checkpoint(model, best_path)
                 stale_checkpoints = 0
             elif all_feasible:
@@ -696,6 +783,7 @@ def train_member(
         "validation_history": list(receipt.validation_history), "last_update": receipt.final_update,
         "first_validation_after": first_validation, "validation_interval": validation_interval,
         "ppo_config": config.__dict__,
+        "validation_metric": validation_metric,
         "budget": {
             "cpu_cap_seconds": max_cpu_seconds,
             "wall_cap_seconds": max_wall_seconds,
