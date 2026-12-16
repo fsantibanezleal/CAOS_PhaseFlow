@@ -48,8 +48,11 @@ function PhaseFlowStoryStage({ items, className, children, overlay, onBand }: {
   onBand: (band: number) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
+  const calloutContentKey = storyCalloutContentKey(items);
   const [band, setBand] = useState(0);
   const [height, setHeight] = useState(0);
+  const [settledCalloutKey, setSettledCalloutKey] = useState('');
+  const settleFrames = useRef<number[]>([]);
   useLayoutEffect(() => {
     const element = host.current;
     if (!element) return undefined;
@@ -60,18 +63,33 @@ function PhaseFlowStoryStage({ items, className, children, overlay, onBand }: {
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    setSettledCalloutKey('');
+    return () => {
+      settleFrames.current.forEach((frame) => cancelAnimationFrame(frame));
+      settleFrames.current = [];
+    };
+  }, [calloutContentKey]);
   const placed = useMemo(() => items.map((item) => ({
     ...item,
     anchor: anchorInDrawing(item.anchor, band, height),
   })), [items, band, height]);
   // Step changes keep the portal mounted. Remount the shell callout measurer when the
   // displayed content changes so its row layout cannot reuse the previous step's card sizes.
-  const calloutContentKey = storyCalloutContentKey(items);
-  return <div ref={host} className={className}>
-    <SceneCallouts key={calloutContentKey} items={placed} placement="header" onLayout={({ bandHeight }) => {
-      setBand((previous) => previous === bandHeight ? previous : bandHeight);
-      onBand(bandHeight);
-    }} />
+  const calloutLayoutReady = settledCalloutKey === calloutContentKey;
+  return <div ref={host} className={className} data-state={calloutLayoutReady ? 'ready' : 'loading'}>
+    <div className={`pf-story-callout-settle${calloutLayoutReady ? ' is-ready' : ''}`}>
+      <SceneCallouts key={calloutContentKey} items={placed} placement="header" onLayout={({ bandHeight }) => {
+        setBand((previous) => previous === bandHeight ? previous : bandHeight);
+        onBand(bandHeight);
+        setSettledCalloutKey('');
+        settleFrames.current.forEach((frame) => cancelAnimationFrame(frame));
+        const key = calloutContentKey;
+        settleFrames.current = [requestAnimationFrame(() => {
+          settleFrames.current = [requestAnimationFrame(() => setSettledCalloutKey(key))];
+        })];
+      }} />
+    </div>
     {overlay?.(band, height)}
     <div className="pf-story-drawing" style={band > 0 ? { paddingTop: band } : undefined}>{children}</div>
   </div>;
