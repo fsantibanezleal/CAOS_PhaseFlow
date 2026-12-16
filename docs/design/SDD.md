@@ -185,12 +185,12 @@ This inventory is the stable crosswalk used by manuscript coverage maps. The det
 | M-3 | published-method comparison | Destination-choice binary scheduling with restricted neighborhood search |
 | M-4 | published-method comparison | Fixed-policy scenario replanning |
 | M-5 | published-method comparison | Sequential fixed-destination CPIT selection |
-| BS-1 | beyond the state of the art | Expected-time ensemble policy |
-| BS-2 | beyond the state of the art | State-conditioned frontier policy |
+| BS-1 | proposed | Expected-time ensemble policy |
+| BS-2 | proposed | State-conditioned frontier policy |
 
 The dated [published-method source review](features/ggha-comparator/source-review.md) evaluates the 2026 GGHA fixed-pit heuristic and a recent industrial large-neighborhood method against PhaseFlow's fixed-destination, whole-block contract. It records source-reported results, licensing, comparability limits and implementation alternatives. It selects no new method and does not authorize implementation or evaluation.
 
-## Beyond the state of the art
+## Proposed methods
 
 | id | proposed method | evidence section |
 |---|---|---|
