@@ -1,12 +1,12 @@
 # 05 · Run the checks
 
-PhaseFlow keeps expensive scientific and browser validation local. GitHub Actions runs bounded checks on develop and main; it never trains a model, bakes a case, benchmarks methods, or runs the full pipeline test suite. The deployment job publishes the artifact built by CI and checks the deployed files for the exact commit.
+PhaseFlow keeps expensive scientific and browser validation local. GitHub Actions runs bounded checks on `develop` and `main`; it never trains a model, bakes a case, benchmarks methods, or runs the full pipeline test suite. The deployment job publishes the artifact built by CI and checks the deployed files for the exact commit.
 
 ## What CI runs
 
-The Python checks job runs ruff, verifies committed artifacts and their frontier summaries, checks version and contract history, validates notebook/manuscript structure and content, and runs repository, documentation, and CI-budget guards. The parallel web job performs one npm ci, validates the web SDD and SVG constraints, builds the routes, runs frontend contract/parity unit tests, and checks the shared-shell baseline. The planted-defect suite runs only on develop when a push changes guard code or adversarial tests; a manual run can request it. See .github/workflows/ci.yml for the exact command list and conditions.
+The Python `checks` job runs `ruff`, verifies committed artifacts and their frontier summaries, checks version and contract history, validates notebook/manuscript structure and content, and runs repository, documentation, and CI-budget guards. The parallel `web` job performs one `npm ci`, validates the web SDD and SVG constraints, builds the routes, runs frontend contract/parity unit tests, and checks the shared-shell baseline. The planted-defect suite runs only on `develop` when a push changes guard code or adversarial tests; a manual run can request it. See [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) for the exact command list and conditions.
 
-For a release on main, CI uploads the built frontend/dist artifact. The reusable deploy workflow deploys that artifact and runs scripts/check_live.py against the GitHub Pages deployment URL and source SHA. It does not repeat dependency installation, the web build, or the CI checks. The live check verifies the build identity, the standard and focus routes, the served case-index identity, and missing-file behavior; it does not inspect rendered visual layout or prove the custom domain is serving that release.
+For a release on `main`, CI uploads the built `frontend/dist` artifact. The reusable deploy workflow deploys that artifact and runs `scripts/check_live.py` against the GitHub Pages deployment URL and source SHA, then repeats the same lightweight check against [the custom domain](https://phaseflow.fasl-work.com/) over HTTPS. The custom-domain check retries for up to three minutes while Pages propagates and requires that URL to serve the exact release SHA. CD does not repeat dependency installation, the web build, or the CI checks. The live check verifies the build identity, standard and focus routes, the served case-index identity, and missing-file behavior; it does not inspect rendered visual layout.
 
 ## Run the local release checks
 
@@ -31,7 +31,7 @@ npm run verify:theme
 npm run verify:stage
 ```
 
-To run a browser verifier against a built preview or the live product, set PHASEFLOW_BASE to its base URL and run the corresponding verifier. After deployment, inspect the actual custom-domain site at https://phaseflow.fasl-work.com/, confirm HTTPS and the deployed build.json SHA, and exercise the Introduction catalog and case routes. The GitHub Pages origin check alone is not evidence that the custom-domain app is current.
+To run a browser verifier against a built preview or the live product, set `PHASEFLOW_BASE` to its base URL and run the corresponding verifier. After deployment, inspect the actual custom-domain site, confirm HTTPS and the deployed `build.json` SHA, and exercise the Introduction catalog and case routes. The Pages-origin check alone does not establish that the custom-domain app is current.
 
 Pipeline tests use isolated temporary directories and assert that canonical artifacts are unchanged. They may bake a small case locally; that work is deliberately absent from CI and CD. Do not run any pipeline command that overwrites committed evidence as part of a web-only change.
 
