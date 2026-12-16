@@ -132,8 +132,12 @@ function PhaseFlowStoryStage({ items, className, children, overlay, onBand }: {
         const key = layoutKey;
         settleTimer.current = window.setTimeout(() => {
           setSettledCalloutKey(key);
-          setCardLayoutReady(true);
         }, 100);
+        // A shell layout can settle before a font or intrinsic card resize arrives. Keep the
+        // card gate on its own trailing-edge timer so a later size change gets a fresh window.
+        setCardLayoutReady(false);
+        if (cardSettleTimer.current !== null) window.clearTimeout(cardSettleTimer.current);
+        cardSettleTimer.current = window.setTimeout(() => setCardLayoutReady(true), 100);
       }} />
     </div>
     {overlay?.(band, height)}
