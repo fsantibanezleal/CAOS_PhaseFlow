@@ -160,6 +160,7 @@ def test_ablation_without_stop_actions_advances_only_when_frontier_is_empty():
     assert env.action_count == 3
     observation = env.observation()
     model = MaskedGraphActorCritic(2, 4, use_stop_actions=False)
+    assert model.stop_actor is None
     logits, _ = model(observation)
     assert logits.shape == (3,)
     _, _, done, _ = env.step(0)

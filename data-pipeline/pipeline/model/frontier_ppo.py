@@ -225,7 +225,10 @@ class MaskedGraphActorCritic(nn.Module):
         self.register_buffer("feature_scale", torch.ones(node_feature_count, dtype=torch.float32))
         self.message_layers = nn.ModuleList(nn.Linear(hidden * 3, hidden) for _ in range(2))
         self.actor = nn.Sequential(nn.Linear(hidden + state_feature_count, hidden), nn.Tanh(), nn.Linear(hidden, 1))
-        self.stop_actor = nn.Sequential(nn.Linear(state_feature_count, hidden), nn.Tanh(), nn.Linear(hidden, 2))
+        self.stop_actor = (
+            nn.Sequential(nn.Linear(state_feature_count, hidden), nn.Tanh(), nn.Linear(hidden, 2))
+            if self.use_stop_actions else None
+        )
         self.critic = nn.Sequential(nn.Linear(hidden + state_feature_count, hidden), nn.Tanh(), nn.Linear(hidden, 1))
 
     def set_feature_normalizer(self, mean: Sequence[float], scale: Sequence[float]) -> None:
@@ -297,6 +300,8 @@ class MaskedGraphActorCritic(nn.Module):
             frontier_logits = self.actor(torch.cat((h[eligible], state_nodes), dim=1)).squeeze(-1)
             block_logits = block_logits.index_copy(0, eligible, frontier_logits)
         if self.use_stop_actions:
+            if self.stop_actor is None:
+                raise RuntimeError("the frozen policy declares stop actions but has no stop head")
             stop_logits = self.stop_actor(state)
             logits = torch.cat((block_logits, stop_logits))
         else:
