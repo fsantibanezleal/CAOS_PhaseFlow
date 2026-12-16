@@ -386,6 +386,33 @@ def read_pins(root: Path) -> set[str]:
     return {line for line in requirement_lines(root) if is_exact(line)}
 
 
+PLACEHOLDER_CODE = re.compile(r"^\s*raise\s+NotImplementedError\b", re.M)
+
+
+def placeholder_findings(rel: str, cells: list[dict], bar: dict) -> list[str]:
+    """NB-094: reject placeholder prose, code comments and unimplemented notebook cells."""
+    spec = bar["placeholder"]
+    tokens = re.compile(r"(?<![A-Za-z0-9_])(" + "|".join(re.escape(t) for t in spec["tokens"]) + r")(?![A-Za-z0-9_])")
+    out: list[str] = []
+    for i, cell in enumerate(cells):
+        text = text_of(cell.get("source", ""))
+        kind = cell.get("cell_type")
+        if kind == "markdown":
+            flat = " ".join(text.split()).lower()
+            phrase = next((p for p in spec["phrases"] if p.lower() in flat), None)
+            hit = tokens.search(text)
+            if hit or phrase:
+                out.append(f"{rel}: bar: markdown cell {i + 1} holds the placeholder {(hit.group(1) if hit else phrase)!r}: a notebook ships written content only")
+        elif kind == "code":
+            comments = "\n".join(line.split("#", 1)[1] for line in text.splitlines() if "#" in line)
+            hit = tokens.search(comments)
+            if hit:
+                out.append(f"{rel}: bar: code cell {i + 1} holds the placeholder {hit.group(1)!r} in a comment: a notebook ships written content only")
+            if PLACEHOLDER_CODE.search(text):
+                out.append(f"{rel}: bar: code cell {i + 1} raises NotImplementedError: a notebook ships written content only")
+    return out
+
+
 def unpinned_lines(root: Path) -> list[str]:
     return [line for line in requirement_lines(root) if not is_exact(line)]
 
@@ -1874,6 +1901,7 @@ def reading_findings(rel: str, r: Reading, bar: dict) -> list[str]:
     for sentence in bar["filler"]:
         if sentence.lower() in flat:
             out.append(f"{rel}: bar: generic filler sentence {sentence!r} (it would fit any product)")
+    out.extend(placeholder_findings(rel, r.cells, bar))
     question, answer = MARKERS[r.lang]
     if not r.question():
         out.append(f"{rel}: bar: the first cell does not state the question ({question})")

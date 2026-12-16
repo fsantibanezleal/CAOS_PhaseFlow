@@ -3,8 +3,19 @@
 All notable changes to PhaseFlow. Format: Keep a Changelog, newest on top.
 Versions are `X.XX.XXX` (major.minor.patch, zero-padded); the manifests carry the semver form.
 
+## [Unreleased]
+
+- Keep the current version and baked artifacts stable while template, UI and evidence work accumulates on develop; require a dated version entry when preparing a release.
+- Reuse up to 128 fresh-source Python syntax trees in the SDD gate and admit live named JavaScript/JSX tests with adversarial parsing controls; the SDD mapping records the new contract-normalizer guarantees.
+- Allow a dated release entry below `[Unreleased]` on develop while refusing an unreleased changelog on main or an explicit release check.
+- Adopt template 0.15.018 contract-catalog union validation and classify typed raw numeric buffers as binary, including when their bytes decode as UTF-8; PhaseFlow keeps its current single catalog and its existing product-specific method roles.
+- Pin the Redocly matcher compatibility guard and its consumer integration check to the reviewed `minimatch` 11.0.10 lock entry; keep source-byte, local-path and pre-mutation refusal controls.
+
 ## [0.12.000] - Unreleased
 
+- Adopt the template 0.15.018 bounded contract normalizer and its actual-producer/compiler controls; keep the canonical PhaseFlow contract sources unchanged and require generated browser types to remain byte-current.
+- Adopt the template NB-094 notebook placeholder refusal and bilingual regression plants while preserving PhaseFlow's current proposed-method and method-coverage rules; all 38 committed notebooks pass.
+- Adopt the template's strict declared-data copier, destination-boundary adversaries, and owned-fixture framework; pin Vitest to the fixture contract's tested 5.0.3 release and run all copier/framework adversaries in the regular test suite.
 - Adopt Product Template 0.15.017 and App Shell 0.26.5; validate executive schema 2.1.0 with explicitly unquantified causes, bilingual notes, published-comparison metadata and decoded notebook-source controls. The shell update contains immersive Story layouts on tablets and wraps scene-callout values and units at narrow widths; PhaseFlow renders the schedule comparison as labeled cards through 900 px to keep values legible beside the interactive scene.
 - Adopt Product Template 0.15.016 tracked-text control-character guard and adversarial tests; map readiness-provider and content-integrity requirements RP-032/RP-033 to explicit checks.
 
