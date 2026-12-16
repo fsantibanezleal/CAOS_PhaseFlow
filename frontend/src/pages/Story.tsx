@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { createPortal } from 'react-dom';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { Callout, Scene3DFrame, SceneCallouts, StoryFrame, type StoryStep } from '@fasl-work/caos-app-shell';
-import { dec, fmtInt, fmtMoney, fmtTonnes, resourceLabel } from '../lib/artifacts.ts';
+import { dec, fmtInt, fmtMoney, fmtTonnes, fmtTonnesParts, resourceLabel } from '../lib/artifacts.ts';
 import { stageLabel, useCase } from '../lib/useCase.ts';
 import { ProductionChart } from '../viz/Charts.tsx';
 import { ScheduleView3D } from '../viz/ScheduleView3D.tsx';
@@ -167,6 +167,7 @@ export default function Story() {
   const steps = useMemo<{ steps: StoryStep[]; stage: ReactNode | null }>(() => {
     if (!trace || !manifest || !method || !period) return { steps: [], stage: null };
     const es = st.lang === 'es';
+    const periodTonnage = fmtTonnesParts(period.minedTonnes);
     const benchBlocks = chosenLevel == null || !trace.blocks ? [] : trace.blocks.level.map((level, index) => ({ level, index })).filter((item) => item.level === chosenLevel).map((item) => item.index);
     const benchTonnage = trace.blocks?.tonnage ? benchBlocks.reduce((sum, index) => sum + trace.blocks!.tonnage[index], 0) : null;
     const benchGrade = benchBlocks.length && trace.blocks?.grade ? benchBlocks.reduce((sum, index) => sum + trace.blocks!.grade[index], 0) / benchBlocks.length : null;
@@ -186,7 +187,7 @@ export default function Story() {
       },
       {
         id: 'period-tonnes', eyebrow: bilingual(es ? 'Movimiento del período' : 'Period movement', es ? 'Movimiento del período' : 'Movimiento del período'),
-        value: fmtTonnes(period.minedTonnes), unit: bilingual('tonnes', 'toneladas'), state: period.blocks ? 'selected' as const : 'inactive' as const,
+        value: periodTonnage.value, unit: bilingual(periodTonnage.unit, periodTonnage.unit), state: period.blocks ? 'selected' as const : 'inactive' as const,
         anchor: { x: 0.52, y: 0.34 }, source: traceSource,
       },
       {

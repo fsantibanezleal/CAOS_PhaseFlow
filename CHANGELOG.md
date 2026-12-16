@@ -6,6 +6,7 @@ Versions are `X.XX.XXX` (major.minor.patch, zero-padded); the manifests carry th
 ## [Unreleased]
 
 - Adopt published CAOS Product Template 0.15.019 and App Shell 0.26.7. Reviewed the template's story-width feature; PhaseFlow uses the shared `StoryFrame` and `Scene3DFrame`, not the template-owned story card, so that CSS change does not apply. Validate this consumer on the complete PhaseFlow browser matrix before release.
+- Format Story tonnage callouts as a separate value and physical unit so the shared shell renders each unit once in English and Spanish.
 - Keep the current version and baked artifacts stable while template, UI and evidence work accumulates on develop; require a dated version entry when preparing a release.
 - Reuse up to 128 fresh-source Python syntax trees in the SDD gate and admit live named JavaScript/JSX tests with adversarial parsing controls; the SDD mapping records the new contract-normalizer guarantees.
 - Allow a dated release entry below `[Unreleased]` on develop while refusing an unreleased changelog on main or an explicit release check.
