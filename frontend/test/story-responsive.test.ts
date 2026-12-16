@@ -134,6 +134,7 @@ test('published aggregate story reserves its annotation band above the chart', a
       const chart = plot?.getBoundingClientRect();
       const plotBounds = plotArea?.getBoundingClientRect();
       const stage = document.querySelector<HTMLElement>('.caos-story-stage')?.getBoundingClientRect();
+      const viewport = document.querySelector<HTMLElement>('.caos-scene3d-viewport')?.getBoundingClientRect();
       return {
         cardCount: cards.length,
         cardBottom: Math.max(...cardRects.map((rect) => rect.bottom)),
@@ -143,6 +144,8 @@ test('published aggregate story reserves its annotation band above the chart', a
         plotHeight: plotBounds?.height ?? 0,
         chartOverflow: Boolean(plot && plot.scrollHeight > plot.clientHeight + 2),
         stageBottom: stage?.bottom ?? Number.NaN,
+        viewport: viewport ? { left: viewport.left, top: viewport.top, right: viewport.right, bottom: viewport.bottom } : null,
+        linkedChartData: document.querySelectorAll('.pf-story-aggregate-links [data-linked-view="scene"][data-linked-id]').length,
         overlayCount: document.querySelectorAll('.caos-story-stage .caos-scene3d-status, .caos-story-stage .caos-scene3d-legend, .caos-story-stage .pf-story-cursor, .caos-story-stage .pf-story-links').length,
       };
     });
@@ -151,6 +154,11 @@ test('published aggregate story reserves its annotation band above the chart', a
       `${width}px ${lang}/${theme}: chart must begin after the annotation band: ${JSON.stringify(dimensions)}`);
     assert.ok(dimensions.chartBottom <= dimensions.stageBottom + 1,
       `${width}px ${lang}/${theme}: the complete chart must remain inside the story stage: ${JSON.stringify(dimensions)}`);
+    assert.ok(dimensions.viewport && dimensions.chartTop >= dimensions.viewport.top - 1
+      && dimensions.chartBottom <= dimensions.viewport.bottom + 1,
+    `${width}px ${lang}/${theme}: the complete chart control must fit inside the shell's clipping viewport: ${JSON.stringify(dimensions)}`);
+    assert.equal(dimensions.linkedChartData, 3,
+      `${width}px ${lang}/${theme}: aggregate results expose three linked chart-data controls`);
     assert.ok(dimensions.plotHeight >= 150, `${width}px ${lang}/${theme}: the plot remains usefully sized`);
     assert.equal(dimensions.chartOverflow, false, `${width}px ${lang}/${theme}: chart labels stay inside the plot`);
     assert.equal(dimensions.overlayCount, 0, `${width}px ${lang}/${theme}: frame captions and cursor badges do not cover the aggregate chart`);

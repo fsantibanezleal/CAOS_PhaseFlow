@@ -222,6 +222,21 @@ export default function Story() {
         {es ? `Período ${st.cursor + 1}` : `Period ${st.cursor + 1}`}
       </span>}
     </div> : null;
+    const aggregateLinks = !replayable ? <section className="pf-story-aggregate-links" aria-label={es ? 'Datos vinculados al gráfico' : 'Data linked to the chart'}>
+      <p>{es ? 'Selecciona una medida para inspeccionar la evidencia relacionada.' : 'Select a measure to inspect its related evidence.'}</p>
+      <div>
+        {linkedMarkers.map((item, index) => <button
+          key={item.id}
+          type="button"
+          data-linked-view="scene"
+          data-linked-id={item.id}
+          data-linked-selected={selectedLinked === item.id ? 'true' : 'false'}
+          aria-label={es ? `Dato del gráfico: ${item.label.es}` : `Chart data: ${item.label.en}`}
+          aria-pressed={selectedLinked === item.id}
+          onClick={() => setSelectedLinked(item.id)}
+        >{index + 1}. {es ? item.label.es : item.label.en}</button>)}
+      </div>
+    </section> : null;
     const stage = <Scene3DFrame
       label={es ? `Rajo programado, ${trace.title.es}, ${method.method}, período ${st.cursor + 1}` : `Scheduled pit, ${trace.title.en}, ${method.method}, period ${st.cursor + 1}`}
       legendLabel={es ? 'Evidencia del período' : 'Period evidence'}
@@ -235,6 +250,7 @@ export default function Story() {
           : <>
             <StableProductionChart periods={method.periods} bound={method.bound} theme={st.theme} height={160} />
             <p className="pf-cap pf-muted">{manifest.instance.n_blocks.toLocaleString(st.lang)} {es ? 'bloques declarados; los datos por bloque no se redistribuyen.' : 'declared blocks; block-level data is not redistributed.'} {manifest.instance.n_blocks ? manifest.engine.oreblocks ?? manifest.engine.source ?? '' : ''}</p>
+            {aggregateLinks}
           </>}
       </PhaseFlowStoryStage>
     </Scene3DFrame>;
@@ -316,7 +332,7 @@ export default function Story() {
   const storySteps = steps.steps.map((item) => ({ ...item, stage: <div className="pf-story-stage-slot" data-story-stage-slot="" /> }));
   return <>
     <StoryStagePortal activeStep={activeId}>{steps.stage}</StoryStagePortal>
-    <StoryFrame steps={storySteps} activeId={activeId} mobileStageMinHeight={Math.min(900, Math.max(620, Math.round(storyBand + 490)))} onStepChange={go} onExit={exit}
+    <StoryFrame steps={storySteps} activeId={activeId} mobileStageMinHeight={Math.min(900, Math.max(820, Math.round(storyBand + 620)))} onStepChange={go} onExit={exit}
       labels={{ steps: bilingual('Case story', 'Recorrido del caso'), previous: bilingual('Previous', 'Anterior'), next: bilingual('Next', 'Siguiente'), play: bilingual('Play', 'Reproducir'), pause: bilingual('Pause', 'Pausar'), exit: bilingual('Return to the workbench', 'Volver al espacio de trabajo') }} />
   </>;
 }
