@@ -114,3 +114,46 @@ test('Spanish phone story callouts remain inside the measured scene on every dir
   }
   await page.setViewportSize({ width: 901, height: 1024 });
 });
+
+test('published aggregate story reserves its annotation band above the chart', async () => {
+  for (const width of [390, 1280]) for (const lang of ['en', 'es']) for (const theme of ['light', 'dark']) {
+    await page.evaluate(({ lang: nextLang, theme: nextTheme }) => {
+      localStorage.setItem('caos.lang', nextLang);
+      localStorage.setItem('caos.theme', nextTheme);
+    }, { lang, theme });
+    await page.setViewportSize({ width, height: width < 500 ? 844 : 800 });
+    await page.goto(new URL('story/deposit?case=newman1-published', base.endsWith('/') ? base : `${base}/`).toString(), { waitUntil: 'commit' });
+    await page.locator('.pf-story-aggregate .pf-story-drawing .pf-chart').waitFor({ state: 'visible' });
+    await page.waitForFunction(() => document.querySelector('.pf-story-aggregate')?.getAttribute('data-state') === 'ready');
+    await page.waitForTimeout(60);
+    const dimensions = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll<HTMLElement>('.pf-story-aggregate [data-caos-callout]')];
+      const plot = document.querySelector<HTMLElement>('.pf-story-aggregate .pf-story-drawing .pf-chart');
+      const plotArea = document.querySelector<HTMLElement>('.pf-story-aggregate .pf-story-drawing .pf-chart .u-wrap');
+      const cardRects = cards.map((card) => card.getBoundingClientRect());
+      const chart = plot?.getBoundingClientRect();
+      const plotBounds = plotArea?.getBoundingClientRect();
+      const stage = document.querySelector<HTMLElement>('.caos-story-stage')?.getBoundingClientRect();
+      return {
+        cardCount: cards.length,
+        cardBottom: Math.max(...cardRects.map((rect) => rect.bottom)),
+        chartTop: chart?.top ?? Number.NaN,
+        chartBottom: chart?.bottom ?? Number.NaN,
+        chartHeight: chart?.height ?? 0,
+        plotHeight: plotBounds?.height ?? 0,
+        chartOverflow: Boolean(plot && plot.scrollHeight > plot.clientHeight + 2),
+        stageBottom: stage?.bottom ?? Number.NaN,
+        overlayCount: document.querySelectorAll('.caos-story-stage .caos-scene3d-status, .caos-story-stage .caos-scene3d-legend, .caos-story-stage .pf-story-cursor, .caos-story-stage .pf-story-links').length,
+      };
+    });
+    assert.equal(dimensions.cardCount, 3, `${width}px ${lang}/${theme}: published evidence cards render`);
+    assert.ok(dimensions.chartTop >= dimensions.cardBottom - 1,
+      `${width}px ${lang}/${theme}: chart must begin after the annotation band: ${JSON.stringify(dimensions)}`);
+    assert.ok(dimensions.chartBottom <= dimensions.stageBottom + 1,
+      `${width}px ${lang}/${theme}: the complete chart must remain inside the story stage: ${JSON.stringify(dimensions)}`);
+    assert.ok(dimensions.plotHeight >= 150, `${width}px ${lang}/${theme}: the plot remains usefully sized`);
+    assert.equal(dimensions.chartOverflow, false, `${width}px ${lang}/${theme}: chart labels stay inside the plot`);
+    assert.equal(dimensions.overlayCount, 0, `${width}px ${lang}/${theme}: frame captions and cursor badges do not cover the aggregate chart`);
+  }
+  await page.setViewportSize({ width: 901, height: 1024 });
+});
