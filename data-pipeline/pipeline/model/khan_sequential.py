@@ -13,11 +13,16 @@ import warnings
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.optimize import Bounds, LinearConstraint, milp
-from scipy.sparse import csc_matrix, coo_matrix, vstack
 
 
 _STATUS = {0: "optimal", 1: "limit", 2: "infeasible", 3: "unbounded", 4: "solver-error"}
+
+
+def milp(*args, **kwargs):
+    """Load the optional SciPy solver only when the comparator is actually invoked."""
+    from scipy.optimize import milp as scipy_milp
+
+    return scipy_milp(*args, **kwargs)
 
 
 @dataclass(frozen=True)
@@ -32,6 +37,10 @@ class KhanSequentialResult:
 
 def _period_model(instance, remaining: np.ndarray, period: int, period_of_block: np.ndarray):
     """Build sparse closure and resource constraints on original block indices."""
+    # SciPy is an optional offline-solver dependency. Keep importing the pipeline and its
+    # artifact/guard tooling possible in the lightweight base environment.
+    from scipy.sparse import csc_matrix, coo_matrix, vstack
+
     cpit = instance.cpit
     n = cpit.n_blocks
     local = np.full(n, -1, dtype=np.int64)
@@ -101,6 +110,11 @@ def solve_khan_sequential(instance, allowed: np.ndarray, *, time_budget_s: float
     """
     if not np.isfinite(time_budget_s) or time_budget_s <= 0:
         raise ValueError("time_budget_s must be finite and positive")
+
+    # Loading the comparator is cheap without SciPy; require the optional solver stack only
+    # when a user actually selects this method for an offline solve.
+    import scipy
+    from scipy.optimize import Bounds, LinearConstraint
 
     cpit = instance.cpit
     n = cpit.n_blocks
@@ -259,7 +273,7 @@ def solve_khan_sequential(instance, allowed: np.ndarray, *, time_budget_s: float
             "decisionEquivalentForFixedDestination": True,
         },
         "solver": "scipy.optimize.milp / HiGHS",
-        "scipyVersion": __import__("scipy").__version__,
+        "scipyVersion": scipy.__version__,
         "threads": 1,
         "threadOptionForwarded": bool(threads_forwarded),
         "timeBudgetSeconds": float(time_budget_s),
