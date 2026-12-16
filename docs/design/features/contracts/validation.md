@@ -2,11 +2,11 @@
 
 ## 2026-12-16 template 0.15.018 adoption
 
-**PASS — full frontend unit command.** `cd frontend && npm test` passed the contract-producer compatibility tests, the normalizer's actual-producer and TypeScript compilation controls, all existing product unit tests, copier-boundary controls and owned-fixture adversaries. The focused copier/framework run reported 91 passed and one intentional skip.
+**PASS: full frontend unit command.** `cd frontend && npm test` passed the contract-producer compatibility tests, the normalizer's actual-producer and TypeScript compilation controls, all existing product unit tests, copier-boundary controls and owned-fixture adversaries. The focused copier/framework run reported 91 passed and one intentional skip.
 
-**PASS — production build.** `cd frontend && npm run build` confirmed generated contract types were current, TypeScript compiled, Vite produced the production bundles, and the post-build route materializer created all declared pages.
+**PASS: production build.** `cd frontend && npm run build` confirmed generated contract types were current, TypeScript compiled, Vite produced the production bundles, and the post-build route materializer created all declared pages.
 
-**PASS — contract inventory and readiness.** `scripts/check_contracts.py docs/contracts/catalog.md --repo-root .`, `scripts/check_documents.py` and `scripts/check_readiness.py` accepted the nine declared product contracts and current documents.
+**PASS: contract inventory and readiness.** `scripts/check_contracts.py docs/contracts/catalog.md --repo-root .`, `scripts/check_documents.py` and `scripts/check_readiness.py` accepted the nine declared product contracts and current documents.
 
 | Requirement | Adversarial check | Gate |
 |---|---|---|
