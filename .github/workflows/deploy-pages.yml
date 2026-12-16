@@ -41,5 +41,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: The live site is this build
+      - name: The Pages origin serves this build
         run: python scripts/check_live.py --url "${{ needs.deploy.outputs.page_url }}" --sha "${{ github.sha }}"
+      - name: The custom domain serves this build over HTTPS
+        run: python scripts/check_live.py --url "https://phaseflow.fasl-work.com/" --sha "${{ github.sha }}" --tries 36 --wait 5
