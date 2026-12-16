@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / "data-pipeline"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from pipeline.model.frontier_ablation_protocol import validate_ablation_manifest  # noqa: E402
+from pipeline.model.frontier_ablation_conditions import CONDITIONS, MEMBER_SEEDS  # noqa: E402
 from pipeline.model.frontier_data import FEATURE_NAMES, GENERATOR_VERSION  # noqa: E402
 from pipeline.model.frontier_features import (  # noqa: E402
     feature_contract_sha256,
@@ -44,45 +45,7 @@ from train_frontier_policy import (  # noqa: E402
 
 PROTOCOL = ROOT / "docs/design/features/learned-frontier/ablation-protocol-proposal-01.md"
 CASE_INDEX = ROOT / "data/derived/manifests/index.json"
-MEMBER_SEEDS = (1103, 2207, 3301, 4409, 5519)
 RUN_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-CONDITIONS = {
-    "full-policy": {
-        "policy_options": {
-            "use_dynamic_state": True, "use_message_passing": True,
-            "enforce_action_mask": True, "use_stop_actions": True,
-        },
-        "env_options": {},
-    },
-    "no-dynamic-state": {
-        "policy_options": {
-            "use_dynamic_state": False, "use_message_passing": True,
-            "enforce_action_mask": True, "use_stop_actions": True,
-        },
-        "env_options": {},
-    },
-    "no-message-passing": {
-        "policy_options": {
-            "use_dynamic_state": True, "use_message_passing": False,
-            "enforce_action_mask": True, "use_stop_actions": True,
-        },
-        "env_options": {},
-    },
-    "no-action-mask": {
-        "policy_options": {
-            "use_dynamic_state": True, "use_message_passing": True,
-            "enforce_action_mask": False, "use_stop_actions": True,
-        },
-        "env_options": {"penalize_invalid_actions": True},
-    },
-    "no-stop-actions": {
-        "policy_options": {
-            "use_dynamic_state": True, "use_message_passing": True,
-            "enforce_action_mask": True, "use_stop_actions": False,
-        },
-        "env_options": {"stop_actions": False},
-    },
-}
 
 
 def _sha256(path: Path) -> str:
@@ -198,6 +161,7 @@ def train(args: argparse.Namespace) -> int:
     }
     data_run.mkdir(parents=True, exist_ok=False)
     model_run.mkdir(parents=True, exist_ok=False)
+    total_started = time.monotonic()
     for condition_id, condition in CONDITIONS.items():
         condition_started = time.monotonic()
         model_condition = model_run / condition_id
@@ -205,7 +169,7 @@ def train(args: argparse.Namespace) -> int:
         members: list[dict] = []
         config = PPOConfig()
         for seed in MEMBER_SEEDS:
-            elapsed = time.monotonic() - condition_started
+            elapsed = time.monotonic() - total_started
             remaining_wall = MAX_TOTAL_WALL_SECONDS - elapsed
             if remaining_wall <= 0:
                 members.append({"seed": seed, "status": "not-started-wall-cap"})
