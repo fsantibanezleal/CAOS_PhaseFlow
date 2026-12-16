@@ -84,10 +84,28 @@ jobs:
           if [ "$code" -eq 2 ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
             echo "::error::main is a release: every catalog row must be real"; exit 1; fi
           [ "$code" -eq 0 ] || [ "$code" -eq 2 ]
+      - name: Build the six-route app and materialise the Pages routes
+        run: cd frontend && npm run build
+      - name: Frontend unit, contract, and engine parity tests
+        run: cd frontend && npm test
+      - name: Shared shell baseline and product overrides
+        run: python scripts/check_web_baseline.py
+      - name: Base integrity, template residue, and document paths
+        run: python scripts/check_base_integrity.py && python scripts/check_template_residue.py
+      - name: Bilingual content standards and tracked shell scripts
+        run: |
+          python scripts/check_content_standards.py
+          bad=$(git ls-files -s -- '*.sh' | grep '^100644' || true)
+          if [ -n "$bad" ]; then echo "::error::tracked shell scripts must be executable"; echo "$bad"; exit 1; fi
+      - name: Generated documentation, README facts, and CI budget
+        run: python scripts/docs_tables.py --check && python scripts/check_readme_numbers.py && python scripts/check_ci_budget.py
+      # CI, app tests/build, and integrity gates share one installed toolchain.
+      # This removes a duplicate npm ci and two runner startups without dropping a check.
+      # Keep the CI status context `checks` stable for existing integrations.
 
   # The planted-defect suite tests the guards themselves (minutes, not seconds). It runs on develop only, and only when a push
   # changes a guard implementation, adversarial test, template version or workflow. Product browser verifiers and app tests
-  # do not trigger this suite; their own web job tests them. A manual run always runs it. main never repeats it: main
+  # do not trigger this suite; their own quality job tests them. A manual run always runs it. main never repeats it: main
   # receives develop's tree through a promotion, already checked (ADR-0074).
   product-plants:
     if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/develop'
@@ -131,43 +149,3 @@ jobs:
       - name: Every product guard rejects a planted defect
         if: steps.changed.outputs.guards == 'true'
         run: pip install pytest==9.1.1 && python -m pytest tests/adversarial -q
-
-  web:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install
-        run: cd frontend && npm ci
-      - name: Build the six-route app and materialise the Pages routes
-        run: cd frontend && npm run build
-      - name: Frontend unit, contract, and engine parity tests
-        run: cd frontend && npm test
-      - name: Shared shell baseline and product overrides
-        run: python scripts/check_web_baseline.py
-
-  guards:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Base integrity, template residue, and document paths
-        run: python scripts/check_base_integrity.py && python scripts/check_template_residue.py
-      - name: Bilingual content standards and tracked shell scripts
-        run: |
-          python scripts/check_content_standards.py
-          bad=$(git ls-files -s -- '*.sh' | grep '^100644' || true)
-          if [ -n "$bad" ]; then echo "::error::tracked shell scripts must be executable"; echo "$bad"; exit 1; fi
-      - name: Generated documentation, README facts, and CI budget
-        run: python scripts/docs_tables.py --check && python scripts/check_readme_numbers.py && python scripts/check_ci_budget.py
