@@ -134,6 +134,8 @@ test('published aggregate story reserves its annotation band above the chart', a
       const chart = plot?.getBoundingClientRect();
       const plotBounds = plotArea?.getBoundingClientRect();
       const stage = document.querySelector<HTMLElement>('.caos-story-stage')?.getBoundingClientRect();
+      const viewport = document.querySelector<HTMLElement>('.caos-scene3d-viewport')?.getBoundingClientRect();
+      const tonnage = document.querySelector<HTMLElement>('[data-caos-callout="period-tonnes"]');
       return {
         cardCount: cards.length,
         cardBottom: Math.max(...cardRects.map((rect) => rect.bottom)),
@@ -143,6 +145,12 @@ test('published aggregate story reserves its annotation band above the chart', a
         plotHeight: plotBounds?.height ?? 0,
         chartOverflow: Boolean(plot && plot.scrollHeight > plot.clientHeight + 2),
         stageBottom: stage?.bottom ?? Number.NaN,
+        viewport: viewport ? { left: viewport.left, top: viewport.top, right: viewport.right, bottom: viewport.bottom } : null,
+        linkedChartData: {
+          scene: document.querySelectorAll('.pf-story-aggregate-controls [data-linked-view="scene"][data-linked-id]').length,
+          panel: document.querySelectorAll('.pf-story-panel [data-linked-view="panel"][data-linked-id]').length,
+        },
+        tonnage: { value: tonnage?.dataset.calloutValue ?? '', unit: tonnage?.dataset.calloutUnit ?? '' },
         overlayCount: document.querySelectorAll('.caos-story-stage .caos-scene3d-status, .caos-story-stage .caos-scene3d-legend, .caos-story-stage .pf-story-cursor, .caos-story-stage .pf-story-links').length,
       };
     });
@@ -151,6 +159,15 @@ test('published aggregate story reserves its annotation band above the chart', a
       `${width}px ${lang}/${theme}: chart must begin after the annotation band: ${JSON.stringify(dimensions)}`);
     assert.ok(dimensions.chartBottom <= dimensions.stageBottom + 1,
       `${width}px ${lang}/${theme}: the complete chart must remain inside the story stage: ${JSON.stringify(dimensions)}`);
+    assert.ok(dimensions.viewport && dimensions.chartTop >= dimensions.viewport.top - 1
+      && dimensions.chartBottom <= dimensions.viewport.bottom + 1,
+    `${width}px ${lang}/${theme}: the complete chart control must fit inside the shell's clipping viewport: ${JSON.stringify(dimensions)}`);
+    assert.deepEqual(dimensions.linkedChartData, { scene: 3, panel: 3 },
+      `${width}px ${lang}/${theme}: aggregate results expose three linked chart-data controls paired to panel evidence`);
+    assert.ok(dimensions.tonnage.value && !/\s(?:Mt|kt|t)$/.test(dimensions.tonnage.value),
+      `${width}px ${lang}/${theme}: the callout value omits the unit so the shell can render it once: ${JSON.stringify(dimensions.tonnage)}`);
+    assert.ok(['Mt', 'kt', 't'].includes(dimensions.tonnage.unit),
+      `${width}px ${lang}/${theme}: the callout unit uses the tonnage display scale: ${JSON.stringify(dimensions.tonnage)}`);
     assert.ok(dimensions.plotHeight >= 150, `${width}px ${lang}/${theme}: the plot remains usefully sized`);
     assert.equal(dimensions.chartOverflow, false, `${width}px ${lang}/${theme}: chart labels stay inside the plot`);
     assert.equal(dimensions.overlayCount, 0, `${width}px ${lang}/${theme}: frame captions and cursor badges do not cover the aggregate chart`);

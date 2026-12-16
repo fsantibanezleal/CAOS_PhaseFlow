@@ -139,11 +139,16 @@ export function fmtInt(v: number, lang: string): string {
   return v.toLocaleString(lang === 'es' ? 'es-CL' : 'en-US');
 }
 
-export function fmtTonnes(v: number): string {
+export function fmtTonnesParts(v: number): { value: string; unit: 'Mt' | 'kt' | 't' } {
   const a = Math.abs(v);
-  if (a >= 1e6) return `${dec(v / 1e6, 2)} Mt`;
-  if (a >= 1e3) return `${dec(v / 1e3, 1)} kt`;
-  return `${dec(v, 0)} t`;
+  if (a >= 1e6) return { value: dec(v / 1e6, 2), unit: 'Mt' };
+  if (a >= 1e3) return { value: dec(v / 1e3, 1), unit: 'kt' };
+  return { value: dec(v, 0), unit: 't' };
+}
+
+export function fmtTonnes(v: number): string {
+  const parts = fmtTonnesParts(v);
+  return `${parts.value} ${parts.unit}`;
 }
 
 /** A wall time in the unit a reader can hold: ms, s, min, or h above an hour. */

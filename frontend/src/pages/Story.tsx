@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { createPortal } from 'react-dom';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { Callout, Scene3DFrame, SceneCallouts, StoryFrame, type StoryStep } from '@fasl-work/caos-app-shell';
-import { dec, fmtInt, fmtMoney, fmtTonnes, resourceLabel } from '../lib/artifacts.ts';
+import { dec, fmtInt, fmtMoney, fmtTonnes, fmtTonnesParts, resourceLabel } from '../lib/artifacts.ts';
 import { stageLabel, useCase } from '../lib/useCase.ts';
 import { ProductionChart } from '../viz/Charts.tsx';
 import { ScheduleView3D } from '../viz/ScheduleView3D.tsx';
@@ -167,6 +167,7 @@ export default function Story() {
   const steps = useMemo<{ steps: StoryStep[]; stage: ReactNode | null }>(() => {
     if (!trace || !manifest || !method || !period) return { steps: [], stage: null };
     const es = st.lang === 'es';
+    const periodTonnage = fmtTonnesParts(period.minedTonnes);
     const benchBlocks = chosenLevel == null || !trace.blocks ? [] : trace.blocks.level.map((level, index) => ({ level, index })).filter((item) => item.level === chosenLevel).map((item) => item.index);
     const benchTonnage = trace.blocks?.tonnage ? benchBlocks.reduce((sum, index) => sum + trace.blocks!.tonnage[index], 0) : null;
     const benchGrade = benchBlocks.length && trace.blocks?.grade ? benchBlocks.reduce((sum, index) => sum + trace.blocks!.grade[index], 0) / benchBlocks.length : null;
@@ -186,7 +187,7 @@ export default function Story() {
       },
       {
         id: 'period-tonnes', eyebrow: bilingual(es ? 'Movimiento del período' : 'Period movement', es ? 'Movimiento del período' : 'Movimiento del período'),
-        value: fmtTonnes(period.minedTonnes), unit: bilingual('tonnes', 'toneladas'), state: period.blocks ? 'selected' as const : 'inactive' as const,
+        value: periodTonnage.value, unit: bilingual(periodTonnage.unit, periodTonnage.unit), state: period.blocks ? 'selected' as const : 'inactive' as const,
         anchor: { x: 0.52, y: 0.34 }, source: traceSource,
       },
       {
@@ -222,9 +223,25 @@ export default function Story() {
         {es ? `Período ${st.cursor + 1}` : `Period ${st.cursor + 1}`}
       </span>}
     </div> : null;
+    const aggregateControls = !replayable ? <section className="pf-story-linked pf-story-aggregate-controls" aria-label={es ? 'Datos vinculados al gráfico' : 'Data linked to the chart'}>
+      <strong>{es ? 'Datos del gráfico' : 'Chart data'}</strong>
+      <div className="pf-story-linked-list">
+        {linkedMarkers.map((item) => <button
+          key={item.id}
+          type="button"
+          data-linked-view="scene"
+          data-linked-id={item.id}
+          data-linked-selected={selectedLinked === item.id ? 'true' : 'false'}
+          aria-label={es ? `Dato del gráfico: ${item.label.es}` : `Chart data: ${item.label.en}`}
+          aria-pressed={selectedLinked === item.id}
+          onClick={() => setSelectedLinked(item.id)}
+        >{es ? item.label.es : item.label.en}</button>)}
+      </div>
+    </section> : undefined;
     const stage = <Scene3DFrame
       label={es ? `Rajo programado, ${trace.title.es}, ${method.method}, período ${st.cursor + 1}` : `Scheduled pit, ${trace.title.en}, ${method.method}, period ${st.cursor + 1}`}
       legendLabel={es ? 'Evidencia del período' : 'Period evidence'}
+      controls={aggregateControls}
       legend={replayable ? <span>{label.title}: {label.sub}{chosenLevel != null ? ` · ${es ? 'banco resaltado en ámbar' : 'amber highlight marks selected bench'}` : ''}</span> : undefined}
     >
       <PhaseFlowStoryStage items={dataCallouts} className={replayable ? 'pf-story-stage' : 'pf-story-aggregate'} overlay={linkMarkers} onBand={setStoryBand}>
@@ -247,7 +264,7 @@ export default function Story() {
         : binding?.pct == null ? (es ? 'no disponible' : 'not available') : `${dec(binding.pct, 1)}%`;
     const panel = (title: string, body: ReactNode) => <section className="pf-panel pf-story-panel"><h2>{title}</h2>
       <section className="pf-story-linked" aria-label={es ? 'Explorador de datos vinculados' : 'Linked data explorer'}>
-        <h3>{es ? 'Explorar los datos de la escena' : 'Explore the scene data'}</h3>
+        <h3>{replayable ? (es ? 'Explorar los datos de la escena' : 'Explore the scene data') : (es ? 'Explorar los datos del gráfico' : 'Explore the chart data')}</h3>
         <div className="pf-story-linked-list">
           {linkedMarkers.map((item) => <button
             key={item.id}
@@ -316,7 +333,7 @@ export default function Story() {
   const storySteps = steps.steps.map((item) => ({ ...item, stage: <div className="pf-story-stage-slot" data-story-stage-slot="" /> }));
   return <>
     <StoryStagePortal activeStep={activeId}>{steps.stage}</StoryStagePortal>
-    <StoryFrame steps={storySteps} activeId={activeId} mobileStageMinHeight={Math.min(900, Math.max(620, Math.round(storyBand + 490)))} onStepChange={go} onExit={exit}
+    <StoryFrame steps={storySteps} activeId={activeId} mobileStageMinHeight={Math.min(900, Math.max(820, Math.round(storyBand + 620)))} onStepChange={go} onExit={exit}
       labels={{ steps: bilingual('Case story', 'Recorrido del caso'), previous: bilingual('Previous', 'Anterior'), next: bilingual('Next', 'Siguiente'), play: bilingual('Play', 'Reproducir'), pause: bilingual('Pause', 'Pausar'), exit: bilingual('Return to the workbench', 'Volver al espacio de trabajo') }} />
   </>;
 }
