@@ -52,7 +52,7 @@ function PhaseFlowStoryStage({ items, className, children, overlay, onBand }: {
   const [band, setBand] = useState(0);
   const [height, setHeight] = useState(0);
   const [settledCalloutKey, setSettledCalloutKey] = useState('');
-  const settleFrames = useRef<number[]>([]);
+  const settleTimer = useRef<number | null>(null);
   useLayoutEffect(() => {
     const element = host.current;
     if (!element) return undefined;
@@ -66,8 +66,8 @@ function PhaseFlowStoryStage({ items, className, children, overlay, onBand }: {
   useEffect(() => {
     setSettledCalloutKey('');
     return () => {
-      settleFrames.current.forEach((frame) => cancelAnimationFrame(frame));
-      settleFrames.current = [];
+      if (settleTimer.current !== null) window.clearTimeout(settleTimer.current);
+      settleTimer.current = null;
     };
   }, [calloutContentKey]);
   const placed = useMemo(() => items.map((item) => ({
@@ -83,11 +83,9 @@ function PhaseFlowStoryStage({ items, className, children, overlay, onBand }: {
         setBand((previous) => previous === bandHeight ? previous : bandHeight);
         onBand(bandHeight);
         setSettledCalloutKey('');
-        settleFrames.current.forEach((frame) => cancelAnimationFrame(frame));
+        if (settleTimer.current !== null) window.clearTimeout(settleTimer.current);
         const key = calloutContentKey;
-        settleFrames.current = [requestAnimationFrame(() => {
-          settleFrames.current = [requestAnimationFrame(() => setSettledCalloutKey(key))];
-        })];
+        settleTimer.current = window.setTimeout(() => setSettledCalloutKey(key), 32);
       }} />
     </div>
     {overlay?.(band, height)}
