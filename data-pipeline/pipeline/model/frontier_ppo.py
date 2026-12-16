@@ -326,6 +326,10 @@ def select_ensemble_action(
     """Average member logits, then apply the one shared feasibility mask and stable argmax."""
     if not models:
         raise ValueError("at least one frozen ensemble member is required")
+    production_options = (True, True, True, True)
+    if any((m.use_dynamic_state, m.use_message_passing, m.enforce_action_mask, m.use_stop_actions)
+           != production_options for m in models):
+        raise ValueError("the production ensemble selector cannot evaluate ablation-policy checkpoints")
     if any((m.node_feature_count, m.state_feature_count, m.hidden) !=
            (models[0].node_feature_count, models[0].state_feature_count, models[0].hidden) for m in models):
         raise ValueError("ensemble members must share one frozen feature and architecture contract")

@@ -260,6 +260,13 @@ def test_ensemble_averages_unmasked_logits_then_applies_common_action_mask():
         select_ensemble_action((), observation)
 
 
+def test_production_ensemble_selector_refuses_ablation_checkpoints():
+    observation = FrontierPolicyEnv(_instance(), np.ones((3, 2))).observation()
+    ablation = MaskedGraphActorCritic(2, 4, enforce_action_mask=False)
+    with pytest.raises(ValueError, match="cannot evaluate ablation-policy checkpoints"):
+        select_ensemble_action((ablation,), observation)
+
+
 def test_frozen_frontier_replay_is_deterministic_and_independently_validated():
     torch.manual_seed(5519)
     graph = generate_graph(2901, "crosscut", 48)
