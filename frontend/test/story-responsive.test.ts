@@ -11,7 +11,7 @@ let base: string;
 
 before(async () => {
   execFileSync(process.execPath, ['scripts/copy-data-entry.mjs'], { stdio: 'inherit' });
-  server = await createServer({ server: { host: '127.0.0.1', port: 0 } });
+  server = await createServer({ cacheDir: process.env.PHASEFLOW_VITE_CACHE_DIR, server: { host: '127.0.0.1', port: 0 } });
   await server.listen();
   base = server.resolvedUrls!.local[0];
   browser = await chromium.launch();
@@ -71,6 +71,7 @@ test('Spanish phone story callouts remain inside the measured scene on every dir
 
   for (const step of ['deposit', 'method', 'constraints', 'compare']) {
     await page.goto(new URL(`story/${step}`, base.endsWith('/') ? base : `${base}/`).toString(), { waitUntil: 'commit' });
+    await page.waitForFunction(() => document.querySelector('.pf-story-stage, .pf-story-aggregate')?.getAttribute('data-state') === 'ready');
     await page.locator('[data-caos-callout]').nth(2).waitFor({ state: 'visible' });
     await page.waitForFunction(() => document.documentElement.lang === 'es');
 
@@ -112,6 +113,35 @@ test('Spanish phone story callouts remain inside the measured scene on every dir
       await page.waitForTimeout(40);
     }
   }
+  await page.setViewportSize({ width: 901, height: 1024 });
+});
+
+test('story callouts stay hidden until content, locale, card size, and stage size have settled', async () => {
+  await page.evaluate(() => {
+    localStorage.setItem('caos.lang', 'en');
+    localStorage.setItem('caos.theme', 'light');
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(new URL('story/deposit?case=newman1-published', base.endsWith('/') ? base : `${base}/`).toString(), { waitUntil: 'commit' });
+  await page.waitForFunction(() => {
+    const stage = document.querySelector('.pf-story-aggregate');
+    const overlay = stage?.querySelector('.pf-story-callout-settle');
+    return stage?.getAttribute('data-state') === 'ready' && overlay && getComputedStyle(overlay).visibility === 'visible';
+  });
+  await page.evaluate(() => { document.documentElement.style.fontSize = '24px'; });
+  await page.waitForFunction(() => document.querySelector('.pf-story-aggregate')?.getAttribute('data-state') === 'loading');
+  assert.equal(await page.locator('.pf-story-aggregate .pf-story-callout-settle').evaluate((node) => getComputedStyle(node).visibility), 'hidden',
+    'font-driven card reflow hides old positions before replacement measurements');
+  await page.waitForFunction(() => document.querySelector('.pf-story-aggregate')?.getAttribute('data-state') === 'ready');
+  assert.equal(await page.locator('.pf-story-aggregate .pf-story-callout-settle').evaluate((node) => getComputedStyle(node).visibility), 'visible');
+
+  await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+  await page.waitForFunction(() => document.querySelector('.pf-story-aggregate')?.getAttribute('data-state') === 'loading');
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await page.locator('.pf-story-aggregate .pf-story-callout-settle').evaluate((node) => getComputedStyle(node).visibility), 'hidden',
+    'the replacement callouts remain masked through a stage-width change');
+  await page.waitForFunction(() => document.querySelector('.pf-story-aggregate')?.getAttribute('data-state') === 'ready');
+  assert.equal(await page.locator('.pf-story-aggregate .pf-story-callout-settle').evaluate((node) => getComputedStyle(node).visibility), 'visible');
   await page.setViewportSize({ width: 901, height: 1024 });
 });
 
