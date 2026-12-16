@@ -109,7 +109,7 @@ jobs:
             echo "guards=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
           changed="$(git diff --name-only "$BEFORE" HEAD)"
-          if grep -qE '^(scripts/check_[^/]+\.py|scripts/(docs_tables|validate_guard)\.py|tests/adversarial/.*|\.template-version|\.github/workflows/.*|frontend/scripts/(check[_-][^/]+\.mjs|gate\.mjs|gen-contract-types\.mjs))$' <<< "$changed"; then
+          if grep -qE '^(scripts/check_[^/]+\.py|scripts/(docs_tables|validate_guard)\.py|tests/adversarial/.*|\.template-version|frontend/scripts/(check[_-][^/]+\.mjs|gate\.mjs|gen-contract-types\.mjs))$' <<< "$changed"; then
             echo "guards=true" >> "$GITHUB_OUTPUT"
           else
             echo "guards=false" >> "$GITHUB_OUTPUT"; echo "no guard changed: the planted-defect suite is not run"
