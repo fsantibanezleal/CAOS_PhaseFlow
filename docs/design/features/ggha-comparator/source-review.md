@@ -4,11 +4,11 @@
 
 **Tracking:** [CAOS_PhaseFlow #76](https://github.com/fsantibanezleal/CAOS_PhaseFlow/issues/76)
 
-**Review date:** 2026-12-15
+**Review date:** 2026-12-16
 
 ## Question
 
-Can the 2026 Greedy Genetic Hybrid Heuristic (GGHA) be reproduced as a published-method comparator for PhaseFlow, and which other recent large-neighborhood evidence is close enough to affect the next product-method plan?
+Which recently published mine-scheduling methods plausibly affect PhaseFlow's method search or implementation choices, and what contract or data gaps prevent direct comparison? The screen began with the 2026 Greedy Genetic Hybrid Heuristic (GGHA) and large-neighborhood methods; this revision adds recent uncertainty-aware and open-implementation evidence.
 
 The primary GGHA source is Sholqamy and Elwageeh (2026), [“A Greedy Genetic Hybrid Heuristic for Solving the Open-pit Production Scheduling Problem”](https://doi.org/10.1007/s42461-025-01445-4). The source article is CC BY 4.0. Its supporting MATLAB deposit, [Zenodo 17153215](https://doi.org/10.5281/zenodo.17153215), is CC BY-NC-ND 4.0 and explicitly prohibits commercial use and redistribution of modified versions. PhaseFlow is MIT-licensed. Therefore the deposited MATLAB files must not be copied, ported, or modified into this repository. A clean-room implementation may be considered from the paper's published description only, subject to review of applicable licensing and the required plan validation.
 
@@ -64,6 +64,22 @@ This is relevant to scheduling at scale, but its model includes multiple destina
 
 Prior-art implications for a PhaseFlow-owned method are strict: a path-based restricted-MIP neighborhood by itself is already published, as are adaptive destroy/repair and time-aggregation methods. A product method cannot claim novelty for renaming or combining those pieces. Any proposed mechanism must specify a concrete difference, cite the closest prior mechanisms, and define a falsifying matched experiment before implementation.
 
+## Literature update: uncertainty-aware scheduling and open implementations
+
+Two additional primary sources were checked on 2026-12-16. They narrow the next-method search but do not provide a ready-made PhaseFlow comparator.
+
+### Start-triggered information and deliberate probing
+
+Catalán and Canut-de-Bon (2026), [arXiv:2612.18433v1](https://arxiv.org/abs/2612.18433v1), formulate precedence-constrained scheduling where uncertain item values are revealed when work starts. The 72-page preprint develops information-relaxation dual bounds and a commitment-based probing rolling horizon. Its experiments report that passive re-planning is already close to optimal for the studied spatially continuous fields; deliberate probing adds little there. Larger gains arise in designed cases and in MineLib geometries only after adding a pushback-specific grade effect. Those are source results, not PhaseFlow results, and the paper describes its code and per-path data as not yet publicly deposited (available from the authors on request).
+
+The MineLib experiments are not CPIT-equivalent. The paper groups blocks into bench-phases and up to five composites, models log-grade uncertainty and destination choice after grade revelation, and replaces the library's Newman1 mining/processing capacities with a single 0.84-million-tonne period limit and no processing constraint. Its Newman1 and KD cases have 1,060 and 14,153 blocks, respectively; the PhaseFlow records contain 1,059 and 12,154 blocks under different contracts. A replication would require a reviewed uncertainty, observation and probing data contract, source-compatible inputs, a matched baseline and an owner-validated plan. This is relevant to a possible uncertainty study only; it is not a direct result comparator, a method already implemented by PhaseFlow, or a PhaseFlow-originated contribution.
+
+### Cumulative formulation with environmental penalties
+
+Lotsu, Bimpong and Boakye (2026), [Frontiers in Artificial Intelligence 9:1759758](https://doi.org/10.3389/frai.2026.1759758), publish a reproducible Python implementation of a cumulative “by” MIP with 3-D cone precedence and environmental penalties in block values. The paper reports a 602-block synthetic example, 12 periods, PuLP with CBC, a 300-second cap and a 2% gap tolerance; its reported baseline solve is about 120 seconds on an Intel Core i7/16-GB workstation. Its contribution is an open implementation and sustainability extension, not a new scheduling algorithm. The environmental objective and input columns are absent from PhaseFlow's present fixed-destination contract, and the 602-block run does not establish comparable performance at PhaseFlow's case scales. The authors identify Zenodo record [19869809](https://doi.org/10.5281/zenodo.19869809) for code, data and outputs; the record-level license and files were not independently verified in this review, so none are reused.
+
+These sources should appear in future method teaching and source screens when the corresponding uncertainty or sustainability scope is considered. They do not authorize adding either scope to the current app, selecting a new algorithm, opening a consumed split, or weakening the existing method acceptance criteria.
+
 ## Implementation alternatives and measured requirements
 
 No backend choice is made in this research note. If a clean-room GGHA comparator is approved, assess these options against the implementation's actual workload:
@@ -91,3 +107,5 @@ For any later acceptance study, report genome population size and memory, genera
 - Sholqamy, M., and Elwageeh, M. (2026). “A Greedy Genetic Hybrid Heuristic for Solving the Open-pit Production Scheduling Problem.” *Mining, Metallurgy & Exploration*, 43, 829–845. [Article](https://doi.org/10.1007/s42461-025-01445-4). [Restricted code deposit](https://doi.org/10.5281/zenodo.17153215).
 - Blom, M., Pearce, A. R., and Côté, P. (2026). “Long-Term Open-Pit Mine Planning with Large Neighborhood Search.” *INFORMS Journal on Applied Analytics*, 56(2), 115–132. [Published article](https://doi.org/10.1287/inte.2024.0152). [Public preprint, version 3](https://arxiv.org/abs/2403.18213).
 - Nancel-Penard, P., Morales, N., and Cornillier, F. (2022). “A recursive time aggregation-disaggregation heuristic for the multidimensional and multiperiod precedence-constrained knapsack problem: An application to the open-pit mine block sequencing problem.” *European Journal of Operational Research*, 303(3), 1088–1099. [Article](https://doi.org/10.1016/j.ejor.2022.04.005).
+- Catalán, A. H., and Canut-de-Bon, D. A. (2026). “Scheduling with Start-Triggered Revelation: Dual Bounds, Probing Policies, and an Application to Open-Pit Mining.” [arXiv:2612.18433v1](https://arxiv.org/abs/2612.18433v1) (preprint; submitted 2026-12-11).
+- Lotsu, J. S., Bimpong, G. Y., and Boakye, K. (2026). “An open-source optimization model for sustainable open-pit mine production scheduling.” *Frontiers in Artificial Intelligence*, 9:1759758. [Article](https://doi.org/10.3389/frai.2026.1759758). [Code/data record](https://doi.org/10.5281/zenodo.19869809) (record license not verified here).
