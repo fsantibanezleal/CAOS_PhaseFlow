@@ -200,13 +200,12 @@ export default function Story() {
     const label = stageLabel(trace, method, st.cursor, st.lang);
     const linkedMarkers = [
       { id: 'blocks', label: bilingual('Case blocks', 'Bloques del caso'), x: 24, y: 48 },
-      // Aggregate-only cases use an interactive production chart in the stage. Put this linked
-      // target in the chart's clear right margin so it cannot intercept plot input or cover the
-      // period legend; the scientific callout remains anchored to the plotted value above.
-      { id: 'period-tonnes', label: bilingual('Period movement', 'Movimiento del período'), x: replayable ? 52 : 94, y: replayable ? 34 : 58 },
+      // Aggregate-only cases use an interactive production chart in the stage; their linked values
+      // remain available in the evidence panel instead of adding markers over the plot and legend.
+      { id: 'period-tonnes', label: bilingual('Period movement', 'Movimiento del período'), x: 52, y: 34 },
       { id: 'capacity', label: bilingual('Capacity use', 'Uso de capacidad'), x: 76, y: 58 },
     ];
-    const linkMarkers = (band = 0, height = 0) => <div className="pf-story-links" aria-label={es ? 'Objetos vinculados de la escena' : 'Linked scene objects'}>
+    const linkMarkers = (band = 0, height = 0) => replayable ? <div className="pf-story-links" aria-label={es ? 'Objetos vinculados de la escena' : 'Linked scene objects'}>
       {linkedMarkers.map((item, index) => <button
         key={item.id}
         type="button"
@@ -219,15 +218,14 @@ export default function Story() {
         aria-pressed={selectedLinked === item.id}
         onClick={() => setSelectedLinked(item.id)}
       >{index + 1}</button>)}
-      <span className="pf-story-cursor" data-linked-cursor-marker data-linked-cursor-position={st.cursor} aria-hidden="true">
+      {replayable && <span className="pf-story-cursor" data-linked-cursor-marker data-linked-cursor-position={st.cursor} aria-hidden="true">
         {es ? `Período ${st.cursor + 1}` : `Period ${st.cursor + 1}`}
-      </span>
-    </div>;
+      </span>}
+    </div> : null;
     const stage = <Scene3DFrame
       label={es ? `Rajo programado, ${trace.title.es}, ${method.method}, período ${st.cursor + 1}` : `Scheduled pit, ${trace.title.en}, ${method.method}, period ${st.cursor + 1}`}
       legendLabel={es ? 'Evidencia del período' : 'Period evidence'}
-      status={!replayable ? <span>{es ? 'Solo agregados publicados; la geometría por bloque no está disponible para redistribución.' : 'Published aggregates only; block geometry is unavailable for redistribution.'}</span> : undefined}
-      legend={<span>{label.title}: {label.sub}{chosenLevel != null ? ` · ${es ? 'banco resaltado en ámbar' : 'amber highlight marks selected bench'}` : ''}</span>}
+      legend={replayable ? <span>{label.title}: {label.sub}{chosenLevel != null ? ` · ${es ? 'banco resaltado en ámbar' : 'amber highlight marks selected bench'}` : ''}</span> : undefined}
     >
       <PhaseFlowStoryStage items={dataCallouts} className={replayable ? 'pf-story-stage' : 'pf-story-aggregate'} overlay={linkMarkers} onBand={setStoryBand}>
         {replayable
@@ -235,7 +233,7 @@ export default function Story() {
             inPit={trace.blocks!.inPit} periodOfBlock={method.periodOfBlock!} dims={sceneDims}
             nPeriods={trace.scenario.periods} cursor={st.cursor} theme={st.theme} lang={st.lang} highlightLevel={chosenLevel} />
           : <>
-            <StableProductionChart periods={method.periods} bound={method.bound} theme={st.theme} height={360} />
+            <StableProductionChart periods={method.periods} bound={method.bound} theme={st.theme} height={160} />
             <p className="pf-cap pf-muted">{manifest.instance.n_blocks.toLocaleString(st.lang)} {es ? 'bloques declarados; los datos por bloque no se redistribuyen.' : 'declared blocks; block-level data is not redistributed.'} {manifest.instance.n_blocks ? manifest.engine.oreblocks ?? manifest.engine.source ?? '' : ''}</p>
           </>}
       </PhaseFlowStoryStage>
