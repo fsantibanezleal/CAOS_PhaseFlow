@@ -58,6 +58,10 @@
       "paths"
     ]
   },
+  "placeholder": {
+    "tokens": ["PLACEHOLDER", "TODO", "TBD", "FIXME"],
+    "phrases": ["lorem ipsum", "to be written", "write this section", "coming soon", "por completar", "por escribir", "pendiente de redactar", "próximamente"]
+  },
   "filler": [
     "Interpret the method with its units",
     "Trace the evidence from source contract to result",

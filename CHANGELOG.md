@@ -6,6 +6,7 @@ Versions are `X.XX.XXX` (major.minor.patch, zero-padded); the manifests carry th
 ## [0.12.000] - Unreleased
 
 - Adopt the template 0.15.018 bounded contract normalizer and its actual-producer/compiler controls; keep the canonical PhaseFlow contract sources unchanged and require generated browser types to remain byte-current.
+- Adopt the template NB-094 notebook placeholder refusal and bilingual regression plants while preserving PhaseFlow's current proposed-method and method-coverage rules; all 38 committed notebooks pass.
 - Adopt Product Template 0.15.017 and App Shell 0.26.5; validate executive schema 2.1.0 with explicitly unquantified causes, bilingual notes, published-comparison metadata and decoded notebook-source controls. The shell update contains immersive Story layouts on tablets and wraps scene-callout values and units at narrow widths; PhaseFlow renders the schedule comparison as labeled cards through 900 px to keep values legible beside the interactive scene.
 - Adopt Product Template 0.15.016 tracked-text control-character guard and adversarial tests; map readiness-provider and content-integrity requirements RP-032/RP-033 to explicit checks.
 
