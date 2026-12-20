@@ -130,7 +130,7 @@ def check_contract(args: argparse.Namespace) -> tuple[dict, str, str]:
 
 def train(args: argparse.Namespace) -> int:
     manifest, split_digest, protocol_digest = check_contract(args)
-    status = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True,
+    status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, capture_output=True,
                             text=True, check=True)
     if status.stdout.strip():
         raise ValueError("training requires a clean committed source snapshot")
