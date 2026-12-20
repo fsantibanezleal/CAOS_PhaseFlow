@@ -12,8 +12,11 @@ import subprocess
 import sys
 import time
 
-import numpy as np
-import torch
+PROCESS_STARTED_WALL = time.monotonic()
+PROCESS_STARTED_CPU = time.process_time()
+
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "data-pipeline"))
@@ -235,7 +238,11 @@ def _policy_episode(graph, models: list, condition_id: str) -> dict:
 
 
 def _pilot(args: argparse.Namespace) -> int:
+    pilot_entry_wall = time.monotonic()
+    pilot_entry_cpu = time.process_time()
     manifest, split_hash, commit, _, _, state = _load_inputs(args)
+    setup_wall_seconds = time.monotonic() - pilot_entry_wall
+    setup_cpu_seconds = time.process_time() - pilot_entry_cpu
     data_root = state["data_root"]
     output = data_root / args.run_name / "runtime-only-pilot.json"
     if output.exists():
@@ -294,7 +301,12 @@ def _pilot(args: argparse.Namespace) -> int:
         "condition_receipt_sha256": state["receipt_hashes"], "rows": rows,
         "evaluator_sha256": _sha256(EVALUATOR), "statistics_sha256": _sha256(STATISTICS),
         "policy_engine_sha256": _sha256(POLICY_ENGINE),
+        "process_startup_wall_seconds": time.monotonic() - PROCESS_STARTED_WALL,
+        "process_startup_cpu_seconds": time.process_time() - PROCESS_STARTED_CPU,
+        "study_setup_wall_seconds": setup_wall_seconds, "study_setup_cpu_seconds": setup_cpu_seconds,
         "elapsed_wall_seconds": time.monotonic() - started, "max_peak_rss_bytes": max_rss,
+        "cpu_utilization_fraction": (time.process_time() - pilot_entry_cpu)
+        / max(time.monotonic() - pilot_entry_wall, 1e-12),
         "projected_test_wall_seconds": forecast_seconds,
         "test_gate_passed": forecast_seconds <= MAX_TEST_FORECAST_SECONDS and max_rss <= MAX_TEST_RSS_BYTES,
         "interpretation": "runtime-only pilot; no schedule, objective, coverage, or failure-quality outcomes retained",
@@ -416,6 +428,8 @@ def _summarize(rows_by_method: dict[str, dict[int, dict]], manifest: dict) -> di
 
 
 def _test(args: argparse.Namespace) -> int:
+    evaluation_entry_wall = time.monotonic()
+    evaluation_entry_cpu = time.process_time()
     manifest, split_hash, commit, training_data, _, state = _load_inputs(args)
     data_root = state["data_root"]
     pilot_path = training_data / "runtime-only-pilot.json"
@@ -560,7 +574,15 @@ def _test(args: argparse.Namespace) -> int:
     output = {
         "schema_version": "1.0.0", "identity": identity,
         "created_at_utc": datetime.now(UTC).isoformat(),
-            "elapsed_wall_seconds": prior_elapsed + time.monotonic() - elapsed_start, "max_peak_rss_bytes": max_rss,
+        "elapsed_wall_seconds": prior_elapsed + time.monotonic() - elapsed_start,
+        "max_peak_rss_bytes": max_rss,
+        "process_startup_wall_seconds": time.monotonic() - PROCESS_STARTED_WALL,
+        "process_startup_cpu_seconds": time.process_time() - PROCESS_STARTED_CPU,
+        "study_setup_wall_seconds": elapsed_start - evaluation_entry_wall,
+        "study_setup_cpu_seconds": time.process_time() - evaluation_entry_cpu,
+        "evaluation_process_cpu_seconds": time.process_time() - evaluation_entry_cpu,
+        "cpu_utilization_fraction": (time.process_time() - evaluation_entry_cpu)
+        / max(time.monotonic() - evaluation_entry_wall, 1e-12),
         "status": summary["status"], "summary": summary,
         "row_counts": {name: len(rows) for name, rows in rows_by_method.items()},
         "rows": {name: [rows[seed] for seed in sorted(rows)] for name, rows in rows_by_method.items()},
