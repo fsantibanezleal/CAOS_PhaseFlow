@@ -13,6 +13,7 @@ import sys
 import time
 
 import numpy as np
+import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "data-pipeline"))
@@ -35,7 +36,7 @@ from pipeline.model.frontier_policy import validate_schedule  # noqa: E402
 from pipeline.model.frontier_runtime import PeakRSS  # noqa: E402
 from pipeline.model.frontier_splits import manifest_sha256  # noqa: E402
 from evaluate_frontier_policy import _classical_greedy_baseline  # noqa: E402
-from train_frontier_policy import _environment_check  # noqa: E402
+from train_frontier_policy import _check_environment  # noqa: E402
 
 PROTOCOL = ROOT / "docs/design/features/learned-frontier/ablation-protocol-proposal-01.md"
 CASE_INDEX = ROOT / "data/derived/manifests/index.json"
@@ -202,14 +203,15 @@ def _policy_episode(graph, models: list, condition_id: str) -> dict:
             raise TimeoutError(f"one ensemble episode exceeded {INFERENCE_CAP_SECONDS:g} seconds")
         logits = [model(observation, apply_mask=False, graph_embedding=embedding)[0]
                   for model, embedding in zip(models, embeddings, strict=True)]
-        mean_logits = __import__("torch").stack(logits).mean(dim=0)
+        mean_logits = torch.stack(logits).mean(dim=0)
         if CONDITIONS[condition_id]["policy_options"]["enforce_action_mask"]:
-            mean_logits = mean_logits.masked_fill(~observation.admissible, -__import__("torch").inf)
-        if not __import__("torch").isfinite(mean_logits[observation.admissible]).all():
+            mean_logits = mean_logits.masked_fill(~observation.admissible[:len(mean_logits)], -torch.inf)
+        admissible = observation.admissible[:len(mean_logits)]
+        if not torch.isfinite(mean_logits[admissible]).all():
             raise ValueError("ensemble scores are non-finite on an admissible action")
         if condition_id == "no-action-mask" and not __import__("torch").isfinite(mean_logits[:env.action_count]).all():
             raise ValueError("no-mask ensemble failed to emit a finite score for every action")
-        action = int(__import__("torch").argmax(mean_logits).item())
+        action = int(torch.argmax(mean_logits).item())
         observation, _, _, info = env.step(action)
         if info.get("kind") == "invalid-action":
             return {
@@ -452,11 +454,23 @@ def _test(args: argparse.Namespace) -> int:
         }})
         results[key] = {"status": "unavailable", "failure_reason": "process ended after row start; reruns are prohibited"}
 
-    expected = []
+    expected: set[str] = set()
     for row in manifest["test"]:
         seed = int(row["seed"])
-        expected.extend([f"greedy:{seed}", f"stop-only:{seed}"])
-        expected.extend(f"policy:{condition_id}:{seed}" for condition_id in CONDITION_IDS)
+        expected.update((f"greedy:{seed}", f"stop-only:{seed}"))
+        expected.update(f"policy:{condition_id}:{seed}" for condition_id in CONDITION_IDS)
+    if (set(results) - expected) or (started - expected):
+        raise ValueError("the sealed study ledger contains rows outside the frozen test manifest")
+    test_rows = {int(row["seed"]): row for row in manifest["test"]}
+    for key, saved in results.items():
+        try:
+            seed = int(key.rsplit(":", 1)[1])
+            expected_row = test_rows[seed]
+        except (ValueError, IndexError, KeyError) as exc:
+            raise ValueError("the sealed study ledger contains an unparseable row identity") from exc
+        if (saved.get("seed") != seed or saved.get("family") not in (None, expected_row["family"])
+                or saved.get("size") not in (None, expected_row["size"])):
+            raise ValueError(f"the sealed result row {key} differs from the frozen manifest")
     elapsed_start = time.monotonic()
     prior_elapsed = max(0.0, (datetime.now(UTC) - sealed_at).total_seconds())
     max_rss = max((int(row.get("peak_rss_bytes", 0)) for row in results.values()), default=0)
@@ -502,6 +516,8 @@ def _test(args: argparse.Namespace) -> int:
                                 "peak_rss_bytes": memory.peak_bytes})
                 if outcome["elapsed_wall_seconds"] > INFERENCE_CAP_SECONDS and method != "stop-only":
                     raise TimeoutError("row exceeded the declared 900-second cap")
+                if prior_elapsed + time.monotonic() - elapsed_start > MAX_TEST_WALL_SECONDS:
+                    raise TimeoutError("the one-run 24-hour wall-clock cap was exceeded during this row")
                 max_rss = max(max_rss, memory.peak_bytes)
                 if max_rss > MAX_TEST_RSS_BYTES:
                     raise MemoryError("evaluation peak resident memory exceeded 24 GiB")
@@ -570,7 +586,7 @@ def main() -> int:
     parser.add_argument("--approved-model-root", type=Path, default=Path("E:/_Training/CAOS_PhaseFlow/models"))
     args = parser.parse_args()
     try:
-        _environment_check()
+        _check_environment()
         return _pilot(args) if args.pilot else _test(args)
     except (ValueError, OSError, TimeoutError, MemoryError, subprocess.SubprocessError, KeyError, TypeError) as exc:
         print(f"frontier ablation study: {type(exc).__name__}: {exc}", file=sys.stderr)
