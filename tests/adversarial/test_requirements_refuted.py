@@ -31,6 +31,14 @@ def test_a_test_that_writes_a_committed_artifact_fails_the_session(repo: Path) -
     env.pop("PYTEST_CURRENT_TEST", None)
     child_temp = repo.parent / "artifact-child-temp"
     assert not child_temp.resolve().is_relative_to(repo.resolve()) and not repo.resolve().is_relative_to(child_temp.resolve())
+    # This child run exercises only the artifact-write guard. Keep the copied
+    # session hooks, but disable the unrelated autouse pipeline fixture, which
+    # imports SciPy that the light CI guard job intentionally does not install.
+    test_conftest = repo / "tests" / "conftest.py"
+    conftest_source = test_conftest.read_text(encoding="utf-8")
+    autouse_fixture = "@pytest.fixture(autouse=True)\ndef _sandboxed_pipeline"
+    assert autouse_fixture in conftest_source
+    test_conftest.write_text(conftest_source.replace(autouse_fixture, "def _sandboxed_pipeline", 1), encoding="utf-8")
     control = repo / "tests/test_plant_clean.py"
     control.write_text("def test_clean():\n    assert True\n", encoding="utf-8")
     clean = subprocess.run([sys.executable, "-m", "pytest", "tests/test_plant_clean.py", "-v", "-p", "no:cacheprovider",
