@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 import time
@@ -23,7 +24,11 @@ import evaluate_frontier_policy as frontier_evaluator  # noqa: E402
 import build_frontier_recovery_manifest as recovery_split  # noqa: E402
 from pipeline.model.frontier_evaluation import seed_clustered_interval  # noqa: E402
 from pipeline.model.frontier_data import generate_graph  # noqa: E402
-from pipeline.model.frontier_runtime import PeakRSS  # noqa: E402
+from pipeline.model.frontier_runtime import (  # noqa: E402
+    PeakRSS,
+    ProcessTreePeakRSS,
+    _process_tree_resident_bytes,
+)
 
 
 def _baseline(tmp_path: Path) -> tuple[Path, list[str]]:
@@ -94,6 +99,22 @@ def test_peak_rss_sampler_observes_resident_memory_during_case_scope():
         time.sleep(0.06)
         assert allocation[0] == ord("x")
     assert sample.peak_bytes >= 16 * 1024 * 1024
+
+
+def test_process_tree_peak_rss_sampler_records_a_positive_aggregate():
+    baseline = _process_tree_resident_bytes()
+    child = subprocess.Popen([
+        sys.executable, "-c", "import time; payload=bytearray(32*1024*1024); time.sleep(0.25)",
+    ])
+    with ProcessTreePeakRSS(interval_seconds=0.02) as sample:
+        try:
+            time.sleep(0.10)
+            assert child.poll() is None
+            time.sleep(0.20)
+        finally:
+            child.wait(timeout=10)
+    assert sample.peak_bytes > 0
+    assert sample.peak_bytes >= baseline + 16 * 1024 * 1024
 
 
 def test_synthetic_interval_bootstraps_seed_clusters_and_excludes_failures():

@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Train the frozen reference and four frontier ablations, serially and outside CI."""
+"""Train the frozen reference and four frontier ablations outside CI, in bounded isolated workers."""
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict
 import hashlib
 import importlib.metadata
 import json
+import multiprocessing
 from pathlib import Path
 import re
 import subprocess
@@ -28,6 +30,7 @@ from pipeline.model.frontier_features import (  # noqa: E402
     fit_training_normalizer,
     normalizer_contract,
 )
+from pipeline.model.frontier_runtime import ProcessTreePeakRSS  # noqa: E402
 from pipeline.model.frontier_ppo import (  # noqa: E402
     MaskedGraphActorCritic,
     PPOConfig,
@@ -46,6 +49,8 @@ from train_frontier_policy import (  # noqa: E402
 PROTOCOL = ROOT / "docs/design/features/learned-frontier/ablation-protocol-proposal-01.md"
 CASE_INDEX = ROOT / "data/derived/manifests/index.json"
 RUN_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+MAX_TRAINING_WORKERS = 8
+MAX_TRAINING_RSS_BYTES = 24 * 1024**3
 
 
 def _sha256(path: Path) -> str:
@@ -128,6 +133,61 @@ def check_contract(args: argparse.Namespace) -> tuple[dict, str, str]:
     return manifest, digest, protocol_digest
 
 
+def _train_one_member(task: dict) -> dict:
+    """Train one deterministic member in an isolated one-thread worker process."""
+    condition_id, seed = task["condition_id"], task["seed"]
+    condition = CONDITIONS[condition_id]
+    remaining_wall = task["wall_deadline"] - time.monotonic()
+    if remaining_wall <= 60:
+        return {"seed": seed, "status": "not-started-wall-cap"}
+    try:
+        configure_determinism(seed)
+        normalizer_data = task["normalization"]
+        normalizer = np.asarray(normalizer_data["mean"], dtype=np.float64), np.asarray(
+            normalizer_data["scale"], dtype=np.float64,
+        )
+        model = MaskedGraphActorCritic(len(FEATURE_NAMES), 5, **condition["policy_options"])
+        model.set_feature_normalizer(*normalizer)
+        env_options = condition["env_options"]
+        train_rows, validation_rows = task["train_rows"], task["validation_rows"]
+
+        def validate(candidate, budget):
+            return _validate_member(candidate, validation_rows, budget, env_options=env_options)
+
+        member_run = train_member(
+            model, _episode_factory(train_rows, env_options=env_options), validate,
+            seed=seed, model_root=Path(task["model_root"]) / condition_id,
+            approved_model_root=Path(task["approved_model_root"]), repository_root=ROOT,
+            max_cpu_seconds=MAX_CPU_SECONDS, max_wall_seconds=remaining_wall, config=PPOConfig(),
+            validation_interval=32_768, first_validation_after=8_192, patience=5,
+            training_contract={
+                "generator_version": GENERATOR_VERSION, "feature_names": list(FEATURE_NAMES),
+                "feature_contract_sha256": task["feature_digest"],
+                "training_split_sha256": task["split_digest"],
+                "training_data_sha256": task["training_data_digest"],
+                "normalization": task["normalization"], "condition": condition_id,
+                "policy_options": condition["policy_options"],
+            },
+            validation_metric="mean_selection_utility",
+        )
+        validation_complete = bool(member_run.validation_history) and any(
+            np.isfinite(float(row.get("mean_selection_utility", float("nan"))))
+            for row in member_run.validation_history
+        )
+        return {
+            "seed": seed,
+            "status": "trained-to-stop-rule" if validation_complete else "incomplete-validation",
+            "transitions": member_run.transitions, "cpu_seconds": member_run.cpu_seconds,
+            "wall_seconds": member_run.wall_seconds, "stop_reason": member_run.stop_reason,
+            "checkpoint": member_run.selected_checkpoint,
+            "checkpoint_sha256": member_run.selected_checkpoint_sha256,
+            "validation_history": list(member_run.validation_history),
+        }
+    except Exception as exc:  # preserve member failures and do not open test rows
+        return {"seed": seed, "status": "failed", "failure_type": type(exc).__name__,
+                "failure_reason": str(exc)}
+
+
 def train(args: argparse.Namespace) -> int:
     manifest, split_digest, protocol_digest = check_contract(args)
     status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, capture_output=True,
@@ -143,12 +203,17 @@ def train(args: argparse.Namespace) -> int:
     if branch != "develop" or source_commit != develop:
         raise ValueError("the pre-run training source must be the exact merged develop commit")
     model_run, data_run = _validate_roots(args)
-    train_rows = manifest["train"]
-    validation_rows = manifest["validation"]
+    train_rows, validation_rows = manifest["train"], manifest["validation"]
     normalizer, training_data_digest = fit_training_normalizer(train_rows)
     feature_digest = feature_contract_sha256(normalizer, training_data_digest)
     normalization = normalizer_contract(normalizer)
     started = time.monotonic()
+    wall_deadline = started + MAX_TOTAL_WALL_SECONDS
+    config = PPOConfig()
+    member_state = {
+        condition_id: {seed: {"seed": seed, "status": "queued"} for seed in MEMBER_SEEDS}
+        for condition_id in CONDITIONS
+    }
     run_record = {
         "schema_version": "1.0.0", "run_name": args.run_name, "source_commit": source_commit,
         "protocol_sha256": protocol_digest, "split_sha256": split_digest,
@@ -156,84 +221,58 @@ def train(args: argparse.Namespace) -> int:
         "generator_version": GENERATOR_VERSION, "engine": "oreblocks==0.6.6",
         "runtime": {"python": sys.version.split()[0], "torch": torch.__version__,
                     "numpy": np.__version__, "device": "cpu"},
-        "seeds": list(MEMBER_SEEDS), "conditions": {}, "complete": False,
+        "seeds": list(MEMBER_SEEDS), "max_workers": MAX_TRAINING_WORKERS,
+        "worker_torch_threads": 1, "conditions": {}, "complete": False,
         "started_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     data_run.mkdir(parents=True, exist_ok=False)
     model_run.mkdir(parents=True, exist_ok=False)
-    total_started = time.monotonic()
-    for condition_id, condition in CONDITIONS.items():
-        condition_started = time.monotonic()
-        model_condition = model_run / condition_id
-        data_condition = data_run / condition_id
-        members: list[dict] = []
-        config = PPOConfig()
-        for seed in MEMBER_SEEDS:
-            elapsed = time.monotonic() - total_started
-            remaining_wall = MAX_TOTAL_WALL_SECONDS - elapsed
-            if remaining_wall <= 0:
-                members.append({"seed": seed, "status": "not-started-wall-cap"})
-                _atomic_json(data_condition / "member-ledger.json", {
-                    "source_commit": source_commit, "condition": condition_id,
-                    "policy_options": condition["policy_options"], "members": members,
-                })
-                continue
-            try:
-                configure_determinism(seed)
-                model = MaskedGraphActorCritic(
-                    len(FEATURE_NAMES), 5, **condition["policy_options"],
-                )
-                model.set_feature_normalizer(normalizer.mean, normalizer.scale)
-                env_options = condition["env_options"]
 
-                def validate(candidate, budget, rows=validation_rows, options=env_options):
-                    return _validate_member(candidate, rows, budget, env_options=options)
-
-                member_run = train_member(
-                    model, _episode_factory(train_rows, env_options=env_options), validate,
-                    seed=seed, model_root=model_condition,
-                    approved_model_root=Path(args.approved_model_root).expanduser().resolve(),
-                    repository_root=ROOT, max_cpu_seconds=MAX_CPU_SECONDS,
-                    max_wall_seconds=remaining_wall, config=config,
-                    validation_interval=32_768, first_validation_after=8_192, patience=5,
-                    training_contract={
-                        "generator_version": GENERATOR_VERSION,
-                        "feature_names": list(FEATURE_NAMES),
-                        "feature_contract_sha256": feature_digest,
-                        "training_split_sha256": split_digest,
-                        "training_data_sha256": training_data_digest,
-                        "normalization": normalization,
-                        "condition": condition_id,
-                        "policy_options": condition["policy_options"],
-                    },
-                    validation_metric="mean_selection_utility",
-                )
-                validation_complete = bool(member_run.validation_history) and any(
-                    np.isfinite(float(row.get("mean_selection_utility", float("nan"))))
-                    for row in member_run.validation_history
-                )
-                members.append({
-                    "seed": seed,
-                    "status": "trained-to-stop-rule" if validation_complete else "incomplete-validation",
-                    "transitions": member_run.transitions, "cpu_seconds": member_run.cpu_seconds,
-                    "wall_seconds": member_run.wall_seconds, "stop_reason": member_run.stop_reason,
-                    "checkpoint": member_run.selected_checkpoint,
-                    "checkpoint_sha256": member_run.selected_checkpoint_sha256,
-                    "validation_history": list(member_run.validation_history),
-                })
-            except Exception as exc:  # preserve member failures and do not open test rows
-                members.append({"seed": seed, "status": "failed",
-                                "failure_type": type(exc).__name__, "failure_reason": str(exc)})
-            _atomic_json(data_condition / "member-ledger.json", {
+    def persist_progress() -> None:
+        for condition_id, seed_rows in member_state.items():
+            ordered = [seed_rows[seed] for seed in MEMBER_SEEDS]
+            _atomic_json(data_run / condition_id / "member-ledger.json", {
                 "source_commit": source_commit, "condition": condition_id,
-                "policy_options": condition["policy_options"], "members": members,
+                "policy_options": CONDITIONS[condition_id]["policy_options"], "members": ordered,
             })
-        complete = len(members) == len(MEMBER_SEEDS) and all(
-            row.get("status") == "trained-to-stop-rule" and row.get("checkpoint_sha256")
-            and row.get("validation_history")
-            for row in members
-        )
-        _atomic_json(data_condition / "ensemble-receipt.json", {
+            run_record["conditions"][condition_id] = {
+                "members": ordered,
+                "complete": len(ordered) == len(MEMBER_SEEDS) and all(
+                    row.get("status") == "trained-to-stop-rule" and row.get("checkpoint_sha256")
+                    and row.get("validation_history") for row in ordered
+                ),
+            }
+        _atomic_json(data_run / "training-run.json", run_record)
+
+    persist_progress()
+    tasks = [
+        {"condition_id": condition_id, "seed": seed, "wall_deadline": wall_deadline,
+         "train_rows": train_rows, "validation_rows": validation_rows,
+         "normalization": normalization, "feature_digest": feature_digest,
+         "training_data_digest": training_data_digest, "split_digest": split_digest,
+         "model_root": str(model_run), "approved_model_root": str(Path(args.approved_model_root).expanduser().resolve())}
+        for condition_id in CONDITIONS for seed in MEMBER_SEEDS
+    ]
+    with ProcessTreePeakRSS(interval_seconds=1.0) as aggregate_memory:
+        with ProcessPoolExecutor(max_workers=MAX_TRAINING_WORKERS,
+                                 mp_context=multiprocessing.get_context("spawn")) as executor:
+            futures = {executor.submit(_train_one_member, task): (task["condition_id"], task["seed"])
+                       for task in tasks}
+            for future in as_completed(futures):
+                condition_id, seed = futures[future]
+                try:
+                    member_state[condition_id][seed] = future.result()
+                except Exception as exc:
+                    member_state[condition_id][seed] = {
+                        "seed": seed, "status": "failed", "failure_type": type(exc).__name__,
+                        "failure_reason": str(exc),
+                    }
+                persist_progress()
+    memory_gate_passed = aggregate_memory.peak_bytes <= MAX_TRAINING_RSS_BYTES
+
+    for condition_id, condition in CONDITIONS.items():
+        members = [member_state[condition_id][seed] for seed in MEMBER_SEEDS]
+        _atomic_json(data_run / condition_id / "ensemble-receipt.json", {
             "schema_version": "1.0.0", "condition": condition_id,
             "source_commit": source_commit, "protocol_sha256": protocol_digest,
             "split_sha256": split_digest, "training_data_sha256": training_data_digest,
@@ -241,13 +280,16 @@ def train(args: argparse.Namespace) -> int:
             "policy_options": condition["policy_options"], "env_options": condition["env_options"],
             "normalization": normalization, "seeds": list(MEMBER_SEEDS),
             "ppo_config": asdict(config), "validation_metric": "mean_selection_utility",
-            "members": members, "elapsed_wall_seconds": time.monotonic() - condition_started,
-            "complete": complete,
+            "max_workers": MAX_TRAINING_WORKERS, "members": members,
+            "complete": run_record["conditions"][condition_id]["complete"],
         })
-        run_record["conditions"][condition_id] = {"members": members, "complete": complete}
-        _atomic_json(data_run / "training-run.json", run_record)
     run_record["elapsed_wall_seconds"] = time.monotonic() - started
-    run_record["complete"] = all(row["complete"] for row in run_record["conditions"].values())
+    run_record["max_aggregate_peak_rss_bytes"] = aggregate_memory.peak_bytes
+    run_record["max_training_rss_bytes"] = MAX_TRAINING_RSS_BYTES
+    run_record["memory_gate_passed"] = memory_gate_passed
+    run_record["complete"] = memory_gate_passed and all(
+        row["complete"] for row in run_record["conditions"].values()
+    )
     run_record["completed_at_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     _atomic_json(data_run / "training-run.json", run_record)
     print(f"frontier ablation training recorded below {data_run}; complete={run_record['complete']}")
