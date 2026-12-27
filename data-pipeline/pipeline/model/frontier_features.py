@@ -3,12 +3,15 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from typing import Sequence
 
 import numpy as np
 
 from .frontier_data import FEATURE_NAMES, GENERATOR_VERSION, generate_graph
 from .frontier_policy import FeatureNormalizer
+
+_ROW_DIGEST = re.compile(r"^[0-9a-f]{64}$")
 
 
 def fit_training_normalizer(rows: Sequence[dict]) -> tuple[FeatureNormalizer, str]:
@@ -19,7 +22,10 @@ def fit_training_normalizer(rows: Sequence[dict]) -> tuple[FeatureNormalizer, st
     digest = hashlib.sha256()
     seen_seeds: set[int] = set()
     for row in rows:
-        if not isinstance(row, dict) or set(row) != {"seed", "family", "size", "generator_version"}:
+        required = {"seed", "family", "size", "generator_version"}
+        if (not isinstance(row, dict) or not required.issubset(row)
+                or set(row) - required not in (set(), {"row_digest"})
+                or ("row_digest" in row and not _ROW_DIGEST.fullmatch(str(row["row_digest"])) )):
             raise ValueError("training generator rows must match the frozen manifest schema")
         if row["generator_version"] != GENERATOR_VERSION:
             raise ValueError(
