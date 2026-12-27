@@ -454,7 +454,7 @@ def _test(args: argparse.Namespace) -> int:
         "pilot_sha256": _sha256(pilot_path), "generator_version": GENERATOR_VERSION,
         "evaluator_sha256": _sha256(EVALUATOR), "statistics_sha256": _sha256(STATISTICS),
         "policy_engine_sha256": _sha256(POLICY_ENGINE),
-        "test_seed_range": [720_000, 720_499], "rows": 3_500,
+        "test_seed_range": [820_000, 820_499], "rows": 3_500,
     }
     if not ledger_path.exists():
         sealed_at = datetime.now(UTC)

@@ -83,8 +83,8 @@ def main() -> int:
     ))
     inventory = scan_seed_metadata(args.repo_root.resolve(), roots)
     files = tracked_metadata_files(args.repo_root.resolve()) + external_metadata_files(roots)
-    proposed = set(range(700_000, 701_000)) | set(range(710_000, 710_200))
-    proposed |= set(range(720_000, 720_500)) | set(range(730_000, 730_040))
+    proposed = set(range(800_000, 801_000)) | set(range(810_000, 810_200))
+    proposed |= set(range(820_000, 820_500)) | set(range(830_000, 830_040))
     reused = sorted(proposed & inventory.keys())
     print(f"metadata-only frontier seed scan: {len(inventory)} distinct seeds across tracked and external receipts")
     if reused:
@@ -111,8 +111,8 @@ def main() -> int:
             "scanner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             "scanned_file_count": len({path.resolve() for path in files}),
             "distinct_seed_metadata_count": len(inventory),
-            "proposed_ranges": [[700_000, 700_999], [710_000, 710_199],
-                                [720_000, 720_499], [730_000, 730_039]],
+            "proposed_ranges": [[800_000, 800_999], [810_000, 810_199],
+                                [820_000, 820_499], [830_000, 830_039]],
             "collisions": [],
         }
         receipt.parent.mkdir(parents=True, exist_ok=True)

@@ -11,10 +11,10 @@ from .frontier_data import GENERATOR_VERSION, generate_graph
 from .frontier_policy import validate_split_manifest
 from .frontier_splits import manifest_sha256
 
-TRAIN_SEED_OFFSET = 600_000
-VALIDATION_SEED_OFFSET = 510_000
-TEST_SEED_START = 720_000
-PILOT_SEED_START = 730_000
+TRAIN_SEED_OFFSET = 700_000
+VALIDATION_SEED_OFFSET = 610_000
+TEST_SEED_START = 820_000
+PILOT_SEED_START = 830_000
 _SIZE_RANGES = ((32, 2047), (2048, 4095), (4096, 6143), (6144, 8192))
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
 
@@ -157,10 +157,10 @@ def validate_ablation_manifest(manifest: dict) -> dict[str, int]:
             if left_families & right_families and {left, right} != {"test", "pilot"}:
                 raise ValueError(f"graph families overlap between {left} and {right}")
     for split, expected_seeds, expected_families in (
-        ("train", set(range(700_000, 701_000)), {"benched", "branching"}),
-        ("validation", set(range(710_000, 710_200)), {"crosscut"}),
-        ("test", set(range(720_000, 720_500)), {"funnel"}),
-        ("pilot", set(range(730_000, 730_040)), {"funnel"}),
+        ("train", set(range(800_000, 801_000)), {"benched", "branching"}),
+        ("validation", set(range(810_000, 810_200)), {"crosscut"}),
+        ("test", set(range(820_000, 820_500)), {"funnel"}),
+        ("pilot", set(range(830_000, 830_040)), {"funnel"}),
     ):
         rows = manifest[split]
         if {row["seed"] for row in rows} != expected_seeds:
