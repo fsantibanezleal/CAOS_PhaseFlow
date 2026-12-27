@@ -124,7 +124,7 @@ The table records every pinned direct dependency of the scientific, development,
 | frontend | `playwright` | `1.64.1` | browser verification (`frontend/package-lock.json`) | No substitute is retained; changing this pin requires the named contract and release gates. |
 | frontend | `tsx` | `4.23.11` | direct application or build dependency; see its imports and named gates (`frontend/package-lock.json`) | No substitute is retained; changing this pin requires the named contract and release gates. |
 | frontend | `typescript` | `5.9.3` | static type checking (`frontend/package-lock.json`) | No substitute is retained; changing this pin requires the named contract and release gates. |
-| frontend | `vite` | `8.3.5` | development and production build (`frontend/package-lock.json`) | No substitute is retained; changing this pin requires the named contract and release gates. |
+| frontend | `vite` | `8.3.8` | development and production build (`frontend/package-lock.json`); 8.3.8 is outside the reported critical advisory range 8.3.0–8.3.6 | No substitute is retained; changing this pin requires the named contract and release gates. |
 ## Method scope and boundaries
 
 PhaseFlow evaluates published scheduling methods and the proposed BS-1 expected-time policy on bounded cases. No universal algorithmic novelty or field-wide performance claim is made.
