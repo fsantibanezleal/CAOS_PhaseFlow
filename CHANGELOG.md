@@ -12,6 +12,7 @@ Versions are `X.XX.XXX` (major.minor.patch, zero-padded); the manifests carry th
 - Allow a dated release entry below `[Unreleased]` on develop while refusing an unreleased changelog on main or an explicit release check.
 - Adopt template 0.15.018 contract-catalog union validation and classify typed raw numeric buffers as binary, including when their bytes decode as UTF-8; PhaseFlow keeps its current single catalog and its existing product-specific method roles.
 - Pin the Redocly matcher compatibility guard and its consumer integration check to the reviewed `minimatch` 11.0.10 lock entry; keep source-byte, local-path and pre-mutation refusal controls.
+- Update Vite to 8.3.8 to close the critical development-server advisory affecting 8.3.0–8.3.6.
 
 ## [0.12.000] - Unreleased
 
