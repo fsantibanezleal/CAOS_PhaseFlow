@@ -22,6 +22,7 @@ from evaluate_frontier_product_cases import (  # noqa: E402
 )
 import evaluate_frontier_policy as frontier_evaluator  # noqa: E402
 import build_frontier_recovery_manifest as recovery_split  # noqa: E402
+import frontier_source_guard as source_guard  # noqa: E402
 from pipeline.model.frontier_evaluation import seed_clustered_interval  # noqa: E402
 from pipeline.model.frontier_data import generate_graph  # noqa: E402
 from pipeline.model.frontier_runtime import (  # noqa: E402
@@ -161,6 +162,33 @@ def test_adversarial_frozen_training_commit_may_have_result_only_evaluation_revi
     )
     with pytest.raises(ValueError, match="frozen training method"):
         frontier_evaluator._validate_frozen_method_source("a" * 40, "b" * 40)
+
+
+def test_adversarial_ablation_source_guard_allows_non_scientific_updates_and_rejects_changed_inputs(monkeypatch):
+    def unchanged(*args, **kwargs):
+        del kwargs
+        command = args[0]
+        return SimpleNamespace(returncode=0, stdout="" if "diff" in command else "", stderr="")
+
+    monkeypatch.setattr(source_guard.subprocess, "run", unchanged)
+    source_guard.validate_frozen_training_source("a" * 40, "b" * 40)
+
+    def changed_training_input(*args, **kwargs):
+        del kwargs
+        command = args[0]
+        changed = "data-pipeline/pipeline/model/frontier_ppo.py\n" if "diff" in command else ""
+        return SimpleNamespace(returncode=0, stdout=changed, stderr="")
+
+    monkeypatch.setattr(source_guard.subprocess, "run", changed_training_input)
+    with pytest.raises(ValueError, match="frontier_ppo.py"):
+        source_guard.validate_frozen_training_source("a" * 40, "b" * 40)
+
+
+def test_adversarial_ablation_source_guard_accepts_current_frozen_training_commit():
+    source_guard.validate_frozen_training_source(
+        "f7454f6bb39ca1da078ded516f8032cec353be47",
+        subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip(),
+    )
 
 
 def test_adversarial_synthetic_test_ledger_recovers_completed_cases_without_repeating_started_cases(tmp_path):

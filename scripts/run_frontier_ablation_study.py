@@ -38,12 +38,14 @@ from pipeline.model.frontier_ppo import (  # noqa: E402
 from pipeline.model.frontier_policy import validate_schedule  # noqa: E402
 from pipeline.model.frontier_runtime import PeakRSS  # noqa: E402
 from pipeline.model.frontier_splits import manifest_sha256  # noqa: E402
+from frontier_source_guard import validate_frozen_training_source  # noqa: E402
 from evaluate_frontier_policy import _classical_greedy_baseline  # noqa: E402
 from train_frontier_policy import _check_environment  # noqa: E402
 
 PROTOCOL = ROOT / "docs/design/features/learned-frontier/ablation-protocol-proposal-01.md"
 CASE_INDEX = ROOT / "data/derived/manifests/index.json"
 EVALUATOR = Path(__file__).resolve()
+SOURCE_GUARD = Path(__file__).with_name("frontier_source_guard.py")
 STATISTICS = ROOT / "data-pipeline/pipeline/model/frontier_ablation_statistics.py"
 POLICY_ENGINE = ROOT / "data-pipeline/pipeline/model/frontier_ppo.py"
 MAX_PILOT_WALL_SECONDS = 7_200.0
@@ -154,7 +156,11 @@ def _load_inputs(args: argparse.Namespace) -> tuple[dict, str, str, Path, Path, 
                            capture_output=True, text=True, check=True).stdout.strip()
     if branch != "develop" or commit != develop or dirty:
         raise ValueError("pilot and evaluation require a clean source snapshot exactly at merged origin/develop")
-    if (training_run.get("complete") is not True or training_run.get("source_commit") != commit
+    training_commit = training_run.get("source_commit")
+    if not isinstance(training_commit, str):
+        raise ValueError("complete training receipt must identify its source commit")
+    validate_frozen_training_source(training_commit, commit)
+    if (training_run.get("complete") is not True
             or training_run.get("protocol_sha256") != _sha256(PROTOCOL)
             or training_run.get("split_sha256") != split_digest):
         raise ValueError("five-condition training receipt does not match this protocol, split, and source")
@@ -165,7 +171,7 @@ def _load_inputs(args: argparse.Namespace) -> tuple[dict, str, str, Path, Path, 
         receipt_path = training_data / condition_id / "ensemble-receipt.json"
         receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
         if (receipt.get("complete") is not True or receipt.get("condition") != condition_id
-                or receipt.get("source_commit") != commit or receipt.get("split_sha256") != split_digest
+                or receipt.get("source_commit") != training_commit or receipt.get("split_sha256") != split_digest
                 or receipt.get("protocol_sha256") != _sha256(PROTOCOL)
                 or receipt.get("policy_options") != CONDITIONS[condition_id]["policy_options"]
                 or receipt.get("env_options") != CONDITIONS[condition_id]["env_options"]):
@@ -189,6 +195,7 @@ def _load_inputs(args: argparse.Namespace) -> tuple[dict, str, str, Path, Path, 
         "conditions": conditions, "receipt_hashes": receipt_hashes,
         "data_root": data_root, "model_root": model_root,
         "training_run_sha256": _sha256(run_record_path),
+        "training_source_commit": training_commit,
     }
 
 
@@ -295,11 +302,14 @@ def _pilot(args: argparse.Namespace) -> int:
         for size in cell_sizes
     )
     pilot = {
-        "schema_version": "1.0.0", "status": "complete", "source_commit": commit,
+        "schema_version": "1.1.0", "status": "complete",
+        "training_source_commit": state["training_source_commit"],
+        "evaluation_source_commit": commit,
         "protocol_sha256": _sha256(PROTOCOL), "split_sha256": split_hash,
         "training_run_sha256": state["training_run_sha256"],
         "condition_receipt_sha256": state["receipt_hashes"], "rows": rows,
         "evaluator_sha256": _sha256(EVALUATOR), "statistics_sha256": _sha256(STATISTICS),
+        "source_guard_sha256": _sha256(SOURCE_GUARD),
         "policy_engine_sha256": _sha256(POLICY_ENGINE),
         "process_startup_wall_seconds": time.monotonic() - PROCESS_STARTED_WALL,
         "process_startup_cpu_seconds": time.process_time() - PROCESS_STARTED_CPU,
@@ -437,8 +447,13 @@ def _test(args: argparse.Namespace) -> int:
         raise ValueError("complete the runtime-only pilot before the sealed test split may be opened")
     pilot = json.loads(pilot_path.read_text(encoding="utf-8"))
     if (pilot.get("status") != "complete" or pilot.get("test_gate_passed") is not True
-            or pilot.get("source_commit") != commit or pilot.get("split_sha256") != split_hash
+            or pilot.get("training_source_commit") != state["training_source_commit"]
+            or pilot.get("evaluation_source_commit") != commit or pilot.get("split_sha256") != split_hash
             or pilot.get("protocol_sha256") != _sha256(PROTOCOL)
+            or pilot.get("evaluator_sha256") != _sha256(EVALUATOR)
+            or pilot.get("statistics_sha256") != _sha256(STATISTICS)
+            or pilot.get("source_guard_sha256") != _sha256(SOURCE_GUARD)
+            or pilot.get("policy_engine_sha256") != _sha256(POLICY_ENGINE)
             or pilot.get("projected_test_wall_seconds", MAX_TEST_FORECAST_SECONDS + 1) > MAX_TEST_FORECAST_SECONDS
             or pilot.get("max_peak_rss_bytes", MAX_PILOT_RSS_BYTES + 1) > MAX_TEST_RSS_BYTES):
         raise ValueError("runtime pilot identity, forecast, or memory gate failed; test data stays sealed")
@@ -447,12 +462,15 @@ def _test(args: argparse.Namespace) -> int:
     if result_path.exists():
         raise ValueError("the one-shot ablation test summary already exists")
     identity = {
-        "run_name": args.run_name, "source_commit": commit,
+        "run_name": args.run_name,
+        "training_source_commit": state["training_source_commit"],
+        "evaluation_source_commit": commit,
         "protocol_sha256": _sha256(PROTOCOL), "split_sha256": split_hash,
         "training_run_sha256": state["training_run_sha256"],
         "condition_receipt_sha256": state["receipt_hashes"],
         "pilot_sha256": _sha256(pilot_path), "generator_version": GENERATOR_VERSION,
-        "evaluator_sha256": _sha256(EVALUATOR), "statistics_sha256": _sha256(STATISTICS),
+        "evaluator_sha256": _sha256(EVALUATOR), "source_guard_sha256": _sha256(SOURCE_GUARD),
+        "statistics_sha256": _sha256(STATISTICS),
         "policy_engine_sha256": _sha256(POLICY_ENGINE),
         "test_seed_range": [820_000, 820_499], "rows": 3_500,
     }
